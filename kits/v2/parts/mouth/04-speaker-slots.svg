@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="mouth" data-part="speaker-slots" data-name="Speaker slots">
+<rect x="106" y="113" width="44" height="20" rx="3" fill="@metal" stroke="@ink" stroke-width="4"/>
+<path d="M113 118.5L143 118.5M113 123L143 123M113 127.5L143 127.5" stroke="@ink" stroke-width="2" stroke-linecap="round"/>
+</svg>

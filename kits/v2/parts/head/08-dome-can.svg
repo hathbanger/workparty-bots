@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="dome-can" data-name="Dome-capped can">
+<path d="M78 70L78 136A50 10 0 0 0 178 136L178 70A50 10 0 0 0 78 70Z" fill="@body"/>
+<path d="M149 70L149 145.08A50 10 0 0 0 178 136L178 70Z" fill="@shade"/>
+<rect x="86" y="74" width="5" height="60" fill="@light"/>
+<path d="M78 70L78 136A50 10 0 0 0 178 136L178 70A50 10 0 0 0 78 70Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M78 70A50 26 0 0 1 178 70Z" fill="@body"/>
+<path d="M146 46.5A50 26 0 0 1 178 70L146 70Z" fill="@shade"/>
+<path d="M94 60A40 20 0 0 1 122 49" fill="none" stroke="@light" stroke-width="5" stroke-linecap="round"/>
+<path d="M78 70A50 26 0 0 1 178 70Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M78 66A50 10 0 0 0 178 66L178 72A50 10 0 0 1 78 72Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<rect x="68" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="73" cy="93" r="2" fill="@ink"/>
+<rect x="178" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="183" cy="93" r="2" fill="@ink"/>
+</svg>

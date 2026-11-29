@@ -5,7 +5,10 @@ import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'parts');
+// bots.workparty.dev: kits/ is released and frozen, so this writes to $OUT (default shots/authoring-v1/), never into kits/.
+// Copy a part you draw with these helpers into a NEW draft kit (npm run kit:new) by hand.
+const ROOT = process.env.OUT ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'shots', 'authoring-v1');
+if (/(^|[\\/])kits([\\/]|$)/.test(ROOT)) throw new Error('Refusing to write into kits/: released kits are frozen');
 const c = 128;
 const n = (v) => +v.toFixed(2);
 const INK = 'stroke="@ink" stroke-linejoin="round" stroke-linecap="round"';
@@ -157,7 +160,7 @@ const bodies = [
 ];
 
 const SETS = { head: heads, eyes, mouth: mouths, antenna: antennas, body: bodies };
-rmSync(ROOT, { recursive: true, force: true });
+// v1 files are frozen; this script only rewrites them byte-identically. v2 parts come from build-parts-v2.mjs.
 for (const [slot, parts] of Object.entries(SETS)) {
   parts.forEach(([id, name, draw], i) => {
     const file = join(ROOT, slot, `${String(i + 1).padStart(2, '0')}-${id}.svg`);

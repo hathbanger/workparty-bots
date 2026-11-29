@@ -1,6 +1,15 @@
 import { AVATAR_VIEWBOX, FACE_ZONES, ORNAMENT_LINE } from '../src/kit';
 import { lum, type Raster } from './raster';
 
+/** Gate 4 thresholds, calibrated on kit v1 (worst case measured, then ~20-30% headroom). */
+export const LEGIBILITY = {
+  minRmsContrast: 0.25, // whole 32px avatar, luminance std (v1 worst 0.349)
+  inkShare: [0.04, 0.3] as const, // share of near-ink pixels at 32px (v1 0.052-0.131)
+  minEyeContrast: 0.04, // luminance std inside the eye zone at 32px (v1 worst 0.050)
+  maxEdgeDensity: 0.32, // hard luminance jumps between neighbours at 32px; noise is ~0.5 (v1 max 0.251)
+  minPartDistance: 0.025, // mean abs pixel difference between two parts of a slot, inside that slot's zone
+};
+
 export type Box = { x0: number; y0: number; x1: number; y1: number };
 export function stats(r: Raster, box?: Box) {
   const b = box ?? { x0: 0, y0: 0, x1: r.w, y1: r.h };

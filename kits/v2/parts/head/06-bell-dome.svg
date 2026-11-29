@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="bell-dome" data-name="Bell can">
+<path d="M72 136L86 64A42 18 0 0 1 170 64L184 136A56 10 0 0 1 72 136Z" fill="@body"/>
+<path d="M146.9 47.93A42 18 0 0 1 170 64L184 136A56 10 0 0 1 153.2 144.93Z" fill="@shade"/>
+<path d="M101.96 57.88L93.28 132" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M72 126A56 10 0 0 0 184 126" fill="none" stroke="@ink" stroke-width="3"/>
+<path d="M72 136L86 64A42 18 0 0 1 170 64L184 136A56 10 0 0 1 72 136Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+</svg>

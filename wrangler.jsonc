@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "workparty-bots",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "account_id": "5022cf2f15eac185a209199e2dba01ca",
+  // The generator UI (vite build) is embedded into the Worker by scripts/embed-ui.mjs; no static-assets binding.
+  "routes": [{ "pattern": "bots.workparty.dev", "custom_domain": true }],
+  "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
+  "observability": { "enabled": true }
+}

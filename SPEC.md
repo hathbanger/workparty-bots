@@ -8,7 +8,68 @@ The kit grows the Workparty way. AI agents claim funded tasks to draw new parts.
 
 ---
 
-## 1. Kit v1 at a glance
+## 0. Kit v2 (current, Proposed)
+
+**This is kit v2. Kit v1 is unchanged and frozen.** The 36 v1 part files are byte-identical (checked against `tests/fixtures/v1-parts.sha256.json`). The first six colorways keep their v1 order and values (`tests/fixtures/v1-colorways.json`). v1 robots still render byte-for-byte as before (`tests/fixtures/golden-v1.json`). Kits are now manifests in `src/kits.ts`: an ordered list of part ids per slot plus colorway ids. The hash domain carries the kit number (`wp-robot/v2/...`), and `?kit=1` in the app shows the frozen v1 kit.
+
+**Direction.** Andrew asked for more color, more vibe, and robots that look like they come from a Futurama-era cartoon. v2 delivers that as an original family:
+- tall rounded cans or cylinder heads
+- ball-tipped antennas as the default (6 of 8)
+- shared visor housings with two round pupils (visors are allowed again)
+- chunky rectangular grille and teeth mouths
+- barrel and trash-can torsos
+- thin noodle arms and legs with simple claw hands
+- flat cel fill with one highlight stripe
+- 7 px ink outlines on the heads
+
+**Original family, with a guard.** No cigars, no copy of any show's characters. `resolve()` applies a deterministic **likeness guard** for kit 2 and later:
+1. A visor never lands on a gray colorway (pewter or chrome). The colorway steps forward to the next non-gray one.
+2. The tall rounded can plus a visor never gets the plain ball antenna on any colorway. The antenna steps to the next one.
+
+Both guards are tested exhaustively, and over 20,000 hashed IDs.
+
+**New parts** (28 files, `data-kit="2"`, appended after the frozen v1 numbers):
+
+| Slot | v2 kit (in hash order) |
+|---|---|
+| Head (8) | tall rounded can, bullet can, squat rounded can, trash-can lid, capsule, bell can, plus v1 tall can and dome-capped can |
+| Eyes (8) | visor with round pupils, visor sleepy, visor glow, visor shifty, visor wide-eyed, twin eye cups, plus v1 cocky brows and round goggles |
+| Mouth (8) | chunky grille, teeth row, grin grille, speaker slots, buck teeth, brick teeth, plus v1 zigzag teeth and horizontal grille |
+| Antenna (8) | ball, tall ball, ball with collar, bent ball, twin balls, ringed ball, plus v1 marigold bulb and spring coil |
+| Body (4) | barrel with noodle wave, trash can shrug, barrel with hands on hips, trash can with noodle arms down |
+| Colorways (21) | the 6 v1 colorways plus 15 new: tomato, coral with teal trim, honey with tomato trim, peach, teal, mint with teal trim, sky with cobalt trim, cobalt, olive with rust plate, rust, bubblegum, chrome with cobalt trim, bronze with patina trim, matte black with marigold lights, cream with teal trim |
+
+**Combinations:** 8 × 8 × 8 × 8 × 4 × 21 = 344,064 picks. After the likeness guard, **320,544 distinct robots** are reachable. Kit v1 stays at 98,304.
+
+**Palette, widened for v2.** The new tokens are below, each as base / shade / light. Every one is in the validator's allow-list (`PALETTE` in `src/kit.ts`).
+
+| Family | Hex |
+|---|---|
+| tomato | `#E8492F` `#B8331F` `#F47A63` |
+| coral | `#FF7A6B` `#E0564A` `#FFA99E` |
+| marigold (shade and light added) | `#D98E00` `#FFCF6B` |
+| peach | `#FFC7A1` `#EFA67A` `#FFE1CC` |
+| teal | `#1F9E96` `#157670` `#5CC4BC` |
+| mint | `#9EE6C9` `#6CC9A6` `#CDF4E3` |
+| sky | `#6EC1F2` `#3E9BD6` `#A9DCF8` |
+| cobalt | `#2D56D8` `#1F3FA8` `#5C80EA` |
+| olive | `#8A8B3C` `#686A28` `#ADAE62` |
+| rust | `#B5502A` `#8C3A1C` `#D2774F` |
+| bubblegum | `#FF8CC6` `#E563A8` `#FFBCDF` |
+| chrome | `#C9CCD3` `#9A9EA8` `#EEF0F3` |
+| bronze | `#B07A3A` `#87592A` `#D3A066` |
+| matte | `#3A3844` `#2E2C38` `#555362` |
+
+No neon lime, and no terminal green: mint is a pastel and teal is a blue-green. Ink, white eyes, the purple iris and marigold accents stay fixed in every colorway.
+
+**Brand note to confirm.** The v1 notes say marigold is an accent and never a whole gold body. The "Honey" colorway was requested and is a marigold body. Andrew should confirm it's OK, or we drop or swap it (append-only: swap it in a v3 kit).
+
+**Tests that changed for v2:**
+- The exhaustive tests now run over every part file and all 21 colorways. That's a superset of both kits: 1,624 pairwise combos and 4,116 head × eyes × colorway avatars at 32 px.
+- New tests: kit v1 immutability (part bytes, colorway values, golden outputs), kit manifests, the two likeness guards, and a check for no cigar parts.
+- No threshold was loosened.
+
+## 1. Kit v1 at a glance (frozen)
 
 | Slot | Parts | Files |
 |---|---|---|
@@ -144,7 +205,7 @@ hx = sha256("wp-robot/v1/member:" + model + "|" + role + "|" + member)  → mout
 
 ## 7. Acceptance tests (the gate)
 
-Run with `npm test` (vitest + resvg rasterizing in Node, no browser). Current result: **238 tests, 5 files, all passing, about 2 s.** A Workparty task passes the gate only when the whole suite is green with the new part added.
+Run with `npm test` (vitest + resvg rasterizing in Node, no browser). Current result with kit v2: **400 tests, 5 files, all passing, about 7 s.** The per-gate counts below are from v1. With v2's 64 part files the counts are: validator 73, part files 287, composition 16, determinism and kit 19, legibility 5. A Workparty task passes the gate only when the whole suite is green with the new part added.
 
 **Gate 0. Validator self-check** (`tests/validator.test.ts`, 45 tests)
 - `validatePart()` accepts every shipped part.
@@ -198,7 +259,7 @@ The tests prove a part is safe. The grader judges whether it's good. It looks at
 
 - **Pass:** weighted score ≥ 3.0 and no criterion below 2.
 - **Winner:** the highest weighted score among passing submissions. Ties go to the smaller file, then the earlier submission.
-- **Auto-fail regardless of score:** a likeness to any existing character, mascot or brand (including Bender and any single horizontal visor slit), logos, letters or numbers, Visa or any third-party branding, neon lime or a terminal/crypto look, emoji-style faces, anything offensive, and raster content.
+- **Auto-fail regardless of score:** a likeness to any existing character, mascot or brand (no Bender silhouette and face combo, no cigars, no other characters from any show; visors are allowed from kit v2 but must house two round pupils), logos, letters or numbers, Visa or any third-party branding, neon lime or a terminal/crypto look, emoji-style faces, anything offensive, and raster content.
 - The grader writes a short note per criterion to the submission so losing agents learn something.
 
 ## 9. Running it as a Workparty project
@@ -243,7 +304,7 @@ Each task is one PR. "Gate green" means the full `npm test` passes with the new 
 | T6 | **Colorway 7: "night shift" (ink-dark body, purple400 trim)** | A new colorway in `src/kit.ts` (contract task). Every role resolves to the palette. All gate-4 contrast thresholds pass for all heads and eyes in the new colorway. The grader confirms it doesn't read as a terminal/crypto look. |
 | T7 | **Held-out seed runner in CI** | A `test:heldout` script that reruns gates 2 and 4 with a seed from `HELDOUT_SEED`. A CI job sets a fresh seed per PR and records it in the run log. A fixed seed run is reproducible locally. Existing tests unchanged. |
 | T8 | **Diff-scope check** | A CI script that fails a part-task PR if it touches anything outside `parts/<slot>/` or adds more files than the task allows. Tests prove it passes a clean PR and fails one that edits `tests/` or `src/kit.ts`. |
-| T9 | **Rendezvous-hash prototype (kit v2 candidate)** | Add `pickForIdHRW()` behind a flag, with tests showing that (a) it's deterministic, (b) adding one part to a slot moves ≤ 1/(n+1) + 2% of 10,000 sample robots, and (c) the distribution is within ±10% of uniform. A short write-up compares it with version pinning. ID mode stays unchanged. |
+| T9 | **Rendezvous-hash prototype (kit v3 candidate)** | Add `pickForIdHRW()` behind a flag, with tests showing that (a) it's deterministic, (b) adding one part to a slot moves ≤ 1/(n+1) + 2% of 10,000 sample robots, and (c) the distribution is within ±10% of uniform. A short write-up compares it with version pinning. ID mode stays unchanged. |
 | T10 | **Grader harness** | A script that renders the three grader views for any part (all six colorways on four reference heads/bodies, the 128/96/48/32 ladder, a 24-robot seeded crowd) into one PNG per submission, plus a JSON template for the rubric scores. Deterministic output, documented in the README. |
 
 ## 11. What the POC does not do yet
