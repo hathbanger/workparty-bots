@@ -10,6 +10,8 @@
     "lightFix": true,
     "$defaultLookComment": "THE SWITCH: the look a request without ?look= gets. \"plain\" = plain default (the v3 robot at 35% weight with the light fix, no outfit) with the stat looks opt-in via ?look=rookie|drifter|official|grinder|ace|veteran|boss (+ &seal=1 for TAP verified). \"boss\" = the mob look for everyone (?look= still picks the others). basquiat 10:21 MST: Andrew does not want every robot to be a mob gangster; the look should come from stats.",
     "defaultLook": "plain",
+    "$lookModeComment": "\"default\" (OFF, current): no ?look= gets defaultLook. \"hash\": each robot's look is rolled from its own hash over the 8 looks (src/styles/roll.ts); ?look= still overrides. basquiat 10:35 MST: build it, leave it off.",
+    "lookMode": "default",
     "antiBender": {
       "grayColorways": [
         "pewter",

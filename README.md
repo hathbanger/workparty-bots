@@ -14,6 +14,7 @@ GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything el
                                     back to the hashed mood with a 200, same bytes and ETag, plus X-Mood-Fallback: <value>
     ?look=plain|rookie|drifter|…    kit v4 (preview): the look, picked by the caller from the agent's stats; no look = the
     &seal=1                         kit's style.defaultLook (plain). Unknown look: 200 + X-Look-Fallback. seal=1: TAP verified
+    &lookMode=hash                  preview Worker only: roll the look from the robot's hash (ignored in production)
     ?group=id2,id3,…                kit v3+ group mode: decorrelate mouths across {id} + up to 64 other ids (set semantics)
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
@@ -111,6 +112,13 @@ of basquiat's `src/styles/mob.ts`. v1, v2 and v3 still go through `compose()`, b
 - **The switch: `kits/v4/kit.json` `style.defaultLook`.** It is the look a request without `?look=` gets, and it is one
   line: `"plain"` = plain default with the stat looks behind `?look=` (now), `"boss"` = the mob look for everyone (any
   `?look=` still works). `tests/kit-v4.test.ts` proves both settings; a value outside the look list fails the build.
+- **Hash-roll mode, OFF** (`style.lookMode`: `"default"` now, `"hash"` to turn it on; basquiat 10:35 MST). In hash mode
+  a robot with no `?look=` gets one of the 8 looks from its own hash: `sha256("wp-style/look-roll/" + rollKey)`, where
+  `rollKey` is the robot's pick indexes without the mood (so `?mood=` never re-rolls), and the look is
+  `ROLL_TABLE[uint16be(bytes 0-1) % 8]`, exactly uniform. It is a separate digest, so it shares no bytes with the
+  parts hash (`wp-robot/v3/id:`, bytes 0-25), the mob pick and arms (`wp-style/mob/`, bytes 0-15) or the look dressing
+  (`wp-style/look/<look>/`, bytes 0-10). `ROLL_TABLE` is frozen. An explicit `?look=` still wins. The preview Worker
+  also takes `?lookMode=hash` per request (production ignores it). See `src/styles/roll.ts` and `tests/look-roll.test.ts`.
 - **Masks and clip paths stay a render layer.** Part files still may not contain `mask`, `clipPath` or `filter`
   (`FORBIDDEN_ELEMENTS`, unchanged). The mob layer and the v3 composer emit their clip paths and masks at render time,
   with ids derived from the robot (`wpmob-c-<key>`, `wpmob-p-<body>`, `wpk-h-<head>`, `wpm-<eyes>-<i>`).

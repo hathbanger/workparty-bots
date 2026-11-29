@@ -61,7 +61,13 @@ export type StyleSource = {
    *  stat-driven looks are opt-in with ?look=) or "boss" (the mob look for everyone). One of LOOK_IDS. */
   defaultLook: LookId;
   $defaultLookComment?: string;
+  /** How a request without ?look= gets its look. "default" (or absent): style.defaultLook. "hash": rolled per robot
+   *  from its own hash over the 8 looks (src/styles/roll.ts). An explicit ?look= wins in both modes. */
+  lookMode?: LookMode;
+  $lookModeComment?: string;
 };
+export const LOOK_MODES = ['default', 'hash'] as const;
+export type LookMode = (typeof LOOK_MODES)[number];
 /** The kit v4 looks (basquiat's ARCHETYPES.md), in his order. Append only. "boss" is the mob look. */
 export const LOOK_IDS = ['plain', 'rookie', 'drifter', 'official', 'grinder', 'ace', 'veteran', 'boss'] as const;
 export type LookId = (typeof LOOK_IDS)[number];

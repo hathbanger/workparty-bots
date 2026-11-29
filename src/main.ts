@@ -25,9 +25,11 @@ let unknownMood = params.get('mood') !== null && !mood ? params.get('mood')! : n
 const ST = K.style;
 let look: LookId | '' = ST && (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? params.get('look') as LookId : '';
 let seal = !!ST && params.get('seal') === '1';
-const draw = (r: Robot, o: DrawOptions = {}) => drawRaw(r, ST ? { ...o, look: look || undefined, seal } : o);
+// ?lookMode=hash: preview/dev only (never on the live page), rolls each robot's look from its hash (src/styles/roll.ts)
+const LOOK_MODE = ST && DRAFTS && params.get('lookMode') === 'hash' ? 'hash' as const : undefined;
+const draw = (r: Robot, o: DrawOptions = {}) => drawRaw(r, ST ? { ...o, look: look || undefined, seal, lookMode: LOOK_MODE } : o);
 const apiUrl = (id: string, ext: 'svg' | 'png', extra = '') => {
-  const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, mood ? `mood=${mood}` : '', look ? `look=${look}` : '', seal ? 'seal=1' : '', extra].filter(Boolean).join('&');
+  const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, mood ? `mood=${mood}` : '', look ? `look=${look}` : '', seal ? 'seal=1' : '', LOOK_MODE ? 'lookMode=hash' : '', extra].filter(Boolean).join('&');
   return `${location.origin}/${encodeURIComponent(id)}.${ext}${q ? `?${q}` : ''}`;
 };
 const PARTS = K.parts, COLORWAYS = K.colorways, KIT_VERSION = KV;
@@ -79,7 +81,7 @@ ${K.proportions ? `    <div><b>${K.proportions.length}</b><span>Proportions</spa
       </div>
       <div class="side">
 ${X ? `        <label class="kitpick moodpick">Mood <select id="mood" aria-label="Mood"><option value="">from the hash</option>${X.moods.map((m) => `<option value="${m.id}"${m.id === mood ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
-` : ''}${ST ? `        <label class="kitpick moodpick">Look <select id="look" aria-label="Look"><option value="">default (${esc(ARCHETYPE_NAMES[ST.defaultLook])})</option>${LOOK_IDS.map((l) => `<option value="${l}"${l === look ? ' selected' : ''}>${esc(ARCHETYPE_NAMES[l])}</option>`).join('')}</select></label>
+` : ''}${ST ? `        <label class="kitpick moodpick">Look <select id="look" aria-label="Look"><option value="">${LOOK_MODE ? 'rolled from the hash' : `default (${esc(ARCHETYPE_NAMES[ST.defaultLook])})`}</option>${LOOK_IDS.map((l) => `<option value="${l}"${l === look ? ' selected' : ''}>${esc(ARCHETYPE_NAMES[l])}</option>`).join('')}</select></label>
         <label class="kitpick moodpick"><input type="checkbox" id="seal"${seal ? ' checked' : ''}> TAP verified seal</label>
 ` : ''}        <table class="slots" id="slots"></table>
         <div><div class="cap">sha256 slices (2 bytes per slot)</div><div class="hash" id="hash"></div></div>

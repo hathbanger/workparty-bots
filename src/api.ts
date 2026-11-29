@@ -42,7 +42,7 @@ function json(body: unknown, cache = 'public, max-age=300'): Response {
   return new Response(JSON.stringify(body, null, 2) + '\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
 }
 
-export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; mood?: string; group?: string[]; look?: string; seal: boolean };
+export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; mood?: string; group?: string[]; look?: string; seal: boolean; lookMode?: string };
 
 /** Parse and validate an image request. Returns a Response for client errors. */
 export function parseImageRequest(url: URL): ParsedImage | Response | null {
@@ -78,7 +78,7 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
   }
   // ?look= (style kits, v4): the caller picks the look from the agent's stats (archetypeFor in src/styles/archetypes.ts);
   // this service never reads stats, so a look is part of the URL and the image stays immutable. ?seal=1: TAP verified.
-  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, mood, group, look: q.get('look') ?? undefined, seal: q.get('seal') === '1' };
+  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, mood, group, look: q.get('look') ?? undefined, seal: q.get('seal') === '1', lookMode: q.get('lookMode') ?? undefined };
 }
 
 export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
@@ -126,7 +126,10 @@ async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response>
   // with a 200 and X-Look-Fallback. Kits without looks ignore ?seal= too, so v1-v3 bytes never depend on either.
   let look: LookId | undefined, lookFallback: string | undefined;
   if (parsed.look !== undefined) { if (kit.style && (LOOK_IDS as readonly string[]).includes(parsed.look)) look = parsed.look as LookId; else lookFallback = parsed.look; }
-  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, mood, group: parsed.group, look, seal: kit.style ? parsed.seal : undefined });
+  // ?lookMode=hash is a PREVIEW-ONLY review switch (ctx.preview, the preview Worker's PREVIEW=1): it rolls the look per
+  // robot as if kits/v4 style.lookMode were "hash". Production ignores it, so a prod URL never depends on it.
+  const lookMode = ctx.preview && kit.style && parsed.lookMode === 'hash' ? 'hash' as const : undefined;
+  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, mood, group: parsed.group, look, seal: kit.style ? parsed.seal : undefined, lookMode });
   const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
@@ -143,8 +146,8 @@ async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response>
   // the requested value, percent-encoded so any input is a valid header value, capped at 64 bytes
   if (moodFallback !== undefined) headers['X-Mood-Fallback'] = encodeURIComponent(moodFallback).slice(0, 64);
   if (lookFallback !== undefined) headers['X-Look-Fallback'] = encodeURIComponent(lookFallback).slice(0, 64);
-  const drawn = lookFor(kit, look);
-  if (drawn) headers['X-Robot-Look'] = drawn + (parsed.seal ? '+seal' : '');
+  const drawn = lookFor(robot, look, lookMode);
+  if (drawn) headers['X-Robot-Look'] = drawn + (parsed.seal ? '+seal' : '') + (lookMode && !look ? ' (hash roll)' : '');
   if (parsed.ext === 'svg') headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
   const inm = req.headers.get('If-None-Match');
   if (inm && inm.split(',').map((s) => s.trim().replace(/^W\//, '')).includes(etag)) return new Response(null, { status: 304, headers });

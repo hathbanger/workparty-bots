@@ -2,7 +2,7 @@
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
 import type { ColorwaySource, EyeSocketsSource, HatsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodPaintSource, MoodSource, ProportionSource, StyleSource } from './kit-source';
-import { LOOK_IDS } from './kit-source';
+import { LOOK_IDS, LOOK_MODES } from './kit-source';
 import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
@@ -197,6 +197,7 @@ export function deriveStyleKit(base: Kit, src: KitSource): Kit {
   for (const c of ab.grayColorways) if (!base.colorways.some((x) => x.id === c)) throw new Error(`kit v${src.version} style.antiBender: no colorway "${c}" in kit v${base.version}`);
   for (const h of [...ab.roundedHeads, ...src.style.noCigarHeads]) if (!ids('head').has(h)) throw new Error(`kit v${src.version} style: no head "${h}" in kit v${base.version}`);
   for (const a of ab.roundTipAntennas) if (!ids('antenna').has(a)) throw new Error(`kit v${src.version} style.antiBender: no antenna "${a}" in kit v${base.version}`);
+  if (src.style.lookMode !== undefined && !(LOOK_MODES as readonly string[]).includes(src.style.lookMode)) throw new Error(`kit v${src.version} style.lookMode: "${src.style.lookMode}" is not one of ${LOOK_MODES.join(', ')}`);
   if (!(LOOK_IDS as readonly string[]).includes(src.style.defaultLook)) throw new Error(`kit v${src.version} style.defaultLook: "${src.style.defaultLook}" is not one of ${LOOK_IDS.join(', ')}`);
   if (base.parts.antenna.every((p) => ab.roundTipAntennas.includes(p.id))) throw new Error(`kit v${src.version} style.antiBender: every antenna is round-tipped`);
   return { ...base, version: src.version, hashVersion: base.hashVersion, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes, base, style: src.style };
