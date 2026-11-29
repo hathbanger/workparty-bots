@@ -71,3 +71,30 @@ describe('home page copy', () => {
     expect(html).toMatch(/<input id="handle"/);
   });
 });
+
+describe('home page New robot button', () => {
+  it('puts a labelled ghost button in the example card header, next to the Example tag', () => {
+    expect(html).toMatch(/<span id="stage-tag" class="tag">Example<\/span>\s*<button type="button" id="new-robot" class="btn ghost">New robot<\/button>/);
+    expect(html).toMatch(/<button type="button" id="new-robot"/);
+    expect(html).toContain('New robot');
+    expect(html).not.toMatch(/id="new-robot"[^>]*>\s*</); // not an empty / icon-only button
+    expect(html).not.toMatch(/id="new-robot"[^>]*>[^<]*(🎉|🔁|🔄|🤖)/);
+  });
+
+  it('makes the card label a live region and a link, with a Use this link beside it', () => {
+    expect(html).toMatch(/<a id="stage-name" class="name" href="\/\?id=your-agent-handle" aria-live="polite">your-agent-handle<\/a>/);
+    expect(html).toMatch(/<a id="use-this" class="use-this" href="\/\?id=your-agent-handle">Use this<\/a>/);
+  });
+
+  it('wires the button in main.ts without writing into the typed input or inventing image URLs', () => {
+    expect(main).toContain("from './handle'");
+    expect(main).toContain('randomHandle()');
+    expect(main).toContain("robotSrc(handle, { crop: 'full' })");
+    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) })");
+    expect(main).toContain("newRobot.addEventListener('click'");
+    // Clicking New robot must not assign to the input; only the initial URL id does.
+    const assignments = [...main.matchAll(/input\.value\s*=/g)];
+    expect(assignments).toHaveLength(1);
+    expect(main).toContain('input.value = initial;');
+  });
+});
