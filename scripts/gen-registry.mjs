@@ -7,8 +7,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const KITS = join(ROOT, 'kits');
-const OUT = join(ROOT, 'src', 'generated', 'registry.ts');
+const KITS = process.env.KITS_DIR ?? join(ROOT, 'kits');
+const OUT = process.env.REGISTRY_OUT ?? join(ROOT, 'src', 'generated', 'registry.ts');
 const SLOTS = ['antenna', 'body', 'head', 'mouth', 'eyes'];
 
 const errors = [];
@@ -27,7 +27,7 @@ for (const dir of readdirSync(KITS).sort()) {
     for (const f of readdirSync(join(abs, 'parts', slot)).sort()) {
       if (!f.endsWith('.svg')) { errors.push(`kits/${dir}/parts/${slot}/${f}: not an .svg file`); continue; }
       const file = `kits/${dir}/parts/${slot}/${f}`;
-      parts.push({ file, source: readFileSync(join(ROOT, file), 'utf8') });
+      parts.push({ file, source: readFileSync(join(abs, 'parts', slot, f), 'utf8') });
     }
   }
   kits.push({ ...meta, parts });
