@@ -3,15 +3,16 @@
 // worker/index.ts), so swapping the templates means editing this file plus the font assets (src/og/fonts/*.ttf and
 // src/og/metrics.json) and bumping OG_TEMPLATE_VERSION.
 //
-// Final art (Andrew 2026-11-29): direction C1 for home and the site default, A1 for the generator page, and agent card
-// direction B with a contrast-picked field for /?id=. Ported from basquiat's redesign/bots-seo/og-build (og-scenes.mjs,
-// og-directions.mjs, contrast.mjs); siteCard() and generatorCard() render pixel-identical to mocks/v3/C1.png and A1.png
-// (tests/og-pixels.test.ts).
+// Final art (Andrew 2026-11-29): C1 for home and the site default, A1 for the generator page, and Option B for the
+// per-agent share card (/og/card/{handle}.png): the Slack-safe square (x 285 to 915) is a color tile, handle on the
+// darker floor (paper on purple, ink on yellow or lavender). Agent layout is ported from basquiat's
+// redesign/bots-seo/og-build/og-v4.mjs (sceneB, fitSafe). siteCard() and generatorCard() stay pixel-identical to
+// mocks/v3/C1.png and A1.png (tests/og-pixels.test.ts). Agent cards pin to mocks/v4-square/B-*.png.
 import metricsJson from './metrics.json';
 import { checkContrast } from './contrast';
 
 /** Bump whenever a card's pixels change. It is the ?v= on every og:image URL, so Slack/X/iMessage refetch. */
-export const OG_TEMPLATE_VERSION = 2;
+export const OG_TEMPLATE_VERSION = 3;
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 
@@ -38,14 +39,12 @@ export const FIELD_ORDER: readonly FieldName[] = ['purple', 'yellow', 'lavender'
 export type AgentCardData = {
   /** The exact handle, already trimmed and checked with cardCanDraw(). */
   handle: string;
-  /** The handle's v5 full-crop robot SVG (viewBox 0 0 256 256). */
+  /** Full-crop robot SVG (viewBox 0 0 256 256). Callers pass the live /claims/{id}.json image (chips or unlit tray). */
   robotSvg: string;
-  /** Background field, from pickField(robotSvg, ...). */
+  /** Background field, from pickField()/fieldFor() against this Option B scene. */
   field: FieldName;
-  /** Reserved for the signed chest plate (later, server-confirmed claims only). null/undefined = unsigned. */
-  signature?: { keyLabel: string; date: string | null } | null;
-  /** Mocks only: the SAMPLE tag basquiat's agent mocks carry. Never set in production. */
-  sample?: boolean;
+  /** When true, a SIGNED tag sits in the right cream wing (outside the Slack-safe crop). */
+  signed?: boolean;
 };
 /** Rasterizer injected by the caller: SVG -> RGBA pixels at width round(1200 * scale). */
 export type RenderPixels = (svg: string, scale: number) => Uint8Array;
@@ -107,6 +106,52 @@ function fitBig(h: string, maxW: number) {
   for (const size of [136, 120, 104]) if (measure(h, 'WPDisplay', size, -0.045) <= maxW) return { text: [h], size };
   return fitHandle(h, maxW);
 }
+
+// Option B handle fit (og-v4.mjs fitSafe): shrink on one line down to 88px, then wrap at a separator, never ellipsize
+// or clip. The agent card uses maxW 582 (24px inset inside the 630px safe square) and starts the size ladder at 136.
+const LS = -0.045;
+const LEAD = 0.85;
+// WP Display (upm 1000): cap 660, x-height 528, i/f/j up to 719, g/j/y down to -164.
+function tightEm(s: string): { top: number; bot: number } {
+  let top = 0.528, bot = 0;
+  if (/[A-Z0-9]/.test(s)) top = Math.max(top, 0.66);
+  if (/[bdfhijklt]/.test(s)) top = Math.max(top, 0.72);
+  if (/[gjpqy]/.test(s)) bot = -0.164;
+  return { top, bot };
+}
+/** Shrink to fit, wrap at a separator if a one-line setting would drop below 88px. Never ellipsize or clip. */
+export function fitSafe(h: string, maxW: number, sizes: number[] = [128, 120, 112, 104, 96, 88, 80, 72, 64, 56]): { text: string[]; size: number } {
+  const oneLineMin = 88;
+  for (const size of sizes.filter((s) => s >= oneLineMin))
+    if (measure(h, 'WPDisplay', size, LS) <= maxW) return { text: [h], size };
+  const cuts = [...h.matchAll(/[-_.]/g)].map((m) => m.index! + 1)
+    .sort((a, b) => Math.abs(a - h.length / 2) - Math.abs(b - h.length / 2));
+  for (const size of [88, 80, 72, 64, 56, 50, 44, 40]) for (const c of cuts.slice(0, 4)) {
+    const a = h.slice(0, c).replace(/[-_.]$/, ''), b = h.slice(c);
+    if (!a || !b) continue;
+    if (measure(a, 'WPDisplay', size, LS) <= maxW && measure(b, 'WPDisplay', size, LS) <= maxW)
+      return { text: [a, b], size };
+  }
+  for (const size of sizes.filter((s) => s < oneLineMin).concat([50, 44, 40, 36, 32, 28, 24, 22]))
+    if (measure(h, 'WPDisplay', size, LS) <= maxW) return { text: [h], size };
+  // Pathological no-hyphen max-length handles: keep shrinking so the full handle still fits (never clip).
+  for (let size = 21; size >= 1; size--)
+    if (measure(h, 'WPDisplay', size, LS) <= maxW) return { text: [h], size };
+  return { text: [h], size: 1 };
+}
+export const inkOn = (fieldName: FieldName) => (fieldName === 'purple' ? C.paper : C.ink);
+const handleLines = (lines: { text: string[]; size: number }, x: number, y0: number, fill: string, lead = LEAD) => lines.text.map((t, i) =>
+  `<text text-anchor="middle" x="${x}" y="${(y0 + lines.size * lead * i).toFixed(1)}" font-family="WP Display" font-size="${lines.size}" letter-spacing="${(lines.size * LS).toFixed(2)}" fill="${fill}">${esc(t)}</text>`
+).join('');
+/** First baseline so the tight letter box of a 1- or 2-line handle is optically centered in [top, bot). */
+function baselineIn(bandTop: number, bandBot: number, lines: { text: string[]; size: number }): number {
+  const boxes = lines.text.map(tightEm);
+  const top0 = boxes[0].top * lines.size;
+  const botN = ((lines.text.length - 1) * lines.size * LEAD) - boxes[boxes.length - 1].bot * lines.size;
+  const visualH = top0 + botN;
+  const mid = (bandTop + bandBot) / 2;
+  return mid - visualH / 2 + top0;
+}
 /** Nest a robot SVG (viewBox 0 0 256 256) at x,y with side s. Robot markup has no ids, so nesting several is safe. */
 function placeRobot(svg: string, x: number, y: number, s: number): string {
   const inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
@@ -166,21 +211,31 @@ const FIELDS: Record<FieldName, { field: string; floor: string; shadow: number }
   yellow: { field: C.celebrate, floor: '#EE9E12', shadow: 0.22 },
   lavender: { field: C.okBg, floor: '#D3C9FF', shadow: 0.16 },
 };
-function agentScene(robot: string, handle: string, fieldName: FieldName, { sig = null as AgentCardData['signature'], sample = false } = {}): Scene {
+/** Slack-safe square: x 285 to 915. The whole robot and the full handle stay inside it. */
+export const SAFE = { x: 285, w: 630, y: 0, h: 630 };
+const CX = 600;
+const NAME_Y = 470, FLOOR_Y = 430, FY = 454, ROBOT_S = 440;
+const HANDLE_MAX_W = 582; // 630 - 2*24 inset from the crop edges
+
+/** Option B (og-v4.mjs sceneB): the whole safe square is the color field, handle on a darker floor band. */
+function agentScene(robot: string, handle: string, fieldName: FieldName, { signed = false } = {}): Scene {
   const field = FIELDS[fieldName];
-  const lines = fitBig(handle, 576), lh = lines.size, hy = 300, top = hy - lh * (lines.text.length - 1);
-  const fg = [eyebrow(64, 64)];
-  if (sample) fg.push(tag(318, 66, 'SAMPLE'));
-  lines.text.forEach((t, i) => fg.push(`<text x="60" y="${top + lh * i}" font-family="WP Display" font-size="${lines.size}" letter-spacing="${(lines.size * -0.045).toFixed(2)}" fill="${C.ink}">${esc(t)}</text>`));
-  fg.push(`<text x="64" y="${hy + 52}" font-family="WP UI" font-size="27" fill="${C.dim}">A Workparty bot</text>`);
-  if (sig) {
-    fg.push(tag(64, 428, 'SIGNED', C.okBg, C.okInk));
-    fg.push(`<text x="${64 + measure('SIGNED', 'WPUISemi', 15, 0.1) + 36}" y="449" font-family="WP UI" font-size="21" fill="${C.ink}">by its own TAP key</text>`);
-    fg.push(`<text x="64" y="492" font-family="WP Mono" font-size="19" fill="${C.dim}">${esc(`key ${sig.keyLabel}${sig.date ? ` \u00b7 ${sig.date}` : ''}`)}</text>`);
+  const lines = fitSafe(handle, HANDLE_MAX_W, [136, 128, 120, 112, 104, 96, 88, 80, 72, 64, 56]);
+  const y0 = baselineIn(NAME_Y + 6, 622, lines);
+  const fill = inkOn(fieldName);
+  const bg = [
+    `<rect width="${W}" height="${H}" fill="${CREAM}"/>`,
+    `<rect x="285" width="630" height="${H}" fill="${field.field}"/>`,
+    `<rect x="285" y="${FLOOR_Y}" width="630" height="${H - FLOOR_Y}" fill="${field.floor}"/>`,
+  ];
+  const fg = [eyebrow(28, 52)];
+  fg.push(`<text text-anchor="end" x="${W - 28}" y="590" font-family="WP Mono" font-size="20" fill="${C.ink}">bots.workparty.dev</text>`);
+  if (signed) {
+    const tw = measure('SIGNED', 'WPUISemi', 15, 0.1) + 22;
+    fg.push(tag(W - 28 - tw, 538, 'SIGNED', C.okBg, C.okInk));
   }
-  fg.push(url(64, 590));
-  return { bg: [`<rect width="${W}" height="${H}" fill="${CREAM}"/>`, `<rect x="720" width="480" height="${H}" fill="${field.field}"/>`, `<rect x="720" y="566" width="480" height="${H - 566}" fill="${field.floor}"/>`],
-    robots: [{ svg: robot, cx: 912, fy: 612, s: 610, shadow: field.shadow }], fg };
+  fg.push(handleLines(lines, CX, y0, fill));
+  return { bg, robots: [{ svg: robot, cx: CX, fy: FY, s: ROBOT_S, shadow: field.shadow }], fg };
 }
 
 /** Site default and home card (/og-image.png): direction C1, the crowd. */
@@ -193,9 +248,9 @@ export function generatorCard(data: GeneratorCardData): string {
   return compose({ bg: [`<rect width="${W}" height="${H}" fill="${C.paper}"/>`, `<rect y="548" width="${W}" height="${H - 548}" fill="#EBE6DB"/>`],
     robots: SLOTS_A.map(([cx, fy, s], i) => ({ svg: data.robotSvgs[i], cx, fy, s, shadow: 0.16 })), fg: textLeft() });
 }
-/** Per-agent card (/og/card/{handle}.png): direction B, the robot on the field pickField() chose. */
+/** Per-agent card (/og/card/{handle}.png): Option B, the robot on the field pickField()/fieldFor() chose. */
 export function agentCard(data: AgentCardData): string {
-  return compose(agentScene(data.robotSvg, data.handle, data.field, { sig: data.signature ?? null, sample: data.sample ?? false }));
+  return compose(agentScene(data.robotSvg, data.handle, data.field, { signed: data.signed ?? false }));
 }
 
 /**
@@ -204,15 +259,18 @@ export function agentCard(data: AgentCardData): string {
  */
 export function pickField(robotSvg: string, render: RenderPixels, scale = 0.5): { field: FieldName; tried: { field: FieldName; pass: boolean; failFrac: number }[] } {
   const tried: { field: FieldName; pass: boolean; failFrac: number }[] = [];
-  const w = Math.round(W * scale), h = Math.round(H * scale), band = Math.max(2, Math.round(610 * scale * 10 / 256));
+  const w = Math.round(W * scale), h = Math.round(H * scale);
   for (const name of FIELD_ORDER) {
     const scene = agentScene(robotSvg, 'x', name);
+    const band = Math.max(2, Math.round(scene.robots[0].s * scale * 10 / 256));
     const r = checkContrast(render(compose(scene, { only: 0 }), scale), render(compose(scene, { upto: 0, fieldOnly: true }), scale), w, h, band);
     tried.push({ field: name, pass: r.pass, failFrac: r.failFrac });
     if (r.pass) return { field: name, tried };
   }
   return { field: 'lavender', tried };
 }
+/** Alias used in the Option B spec (og-v4.mjs fieldFor): same contrast pick, run against the new scene. */
+export const fieldFor = pickField;
 
 // Bender guard (basquiat): used when casting default cards; the fixed casts above already pass it.
 const GRAY = new Set(['pewter', 'chrome', 'matte']);

@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
 import { handle } from '../src/api';
 import { DEFAULT_KIT, UI_KIT } from '../src/kits';
-import { CARD_CACHE, DEFAULT_CARD_CACHE, RESERVED_IDS, handleSite, isReservedImagePath, pageHtml, type SiteContext } from '../src/site';
+import { AGENT_CARD_CACHE, DEFAULT_CARD_CACHE, RESERVED_IDS, handleSite, isReservedImagePath, pageHtml, type SiteContext } from '../src/site';
 import { LLMS_TXT, ROBOTS_TXT, escHtml, headBlock, handleTitle, injectHead, normalizeHandle } from '../src/seo';
 import { CARD_HEIGHT, CARD_WIDTH, DEFAULT_FONT_FAMILY, OG_TEMPLATE_VERSION, agentCard, siteCard } from '../src/og/templates';
 import { OG_FONT_BASE64 } from '../src/generated/og-fonts';
@@ -97,9 +97,9 @@ describe('share cards', () => {
     expect(pngSize(b)).toEqual({ sig: 'PNG', w: 1200, h: 630 });
     expect(sha(b)).not.toBe(sha(await bytes(await get('/og-image.png'))));
   });
-  it('/og/card/{handle}.png: per-handle 1200x630 card, immutable, deterministic, differs per handle', async () => {
+  it('/og/card/{handle}.png: per-handle 1200x630 card, short cache (follows the live claim), deterministic, differs per handle', async () => {
     const a = await get('/og/card/goozeman.png?v=1');
-    expect(a.headers.get('cache-control')).toBe(CARD_CACHE);
+    expect(a.headers.get('cache-control')).toBe(AGENT_CARD_CACHE);
     const ab = await bytes(a);
     expect(pngSize(ab)).toEqual({ sig: 'PNG', w: 1200, h: 630 });
     expect(sha(await bytes(await get('/og/card/goozeman.png')))).toBe(sha(ab));
@@ -117,13 +117,23 @@ describe('share cards', () => {
     for (const h of ['taskmarket-tempo-agent-1-6f574fe4ed-extra-long-handle', `<script>&"'`, 'a b/c?#', 'x'.repeat(256)]) {
       const r = await get(`/og/card/${encodeURIComponent(h)}.png`);
       expect(pngSize(await bytes(r)), h).toEqual({ sig: 'PNG', w: 1200, h: 630 });
-      expect(r.headers.get('cache-control')).toBe(CARD_CACHE);
+      expect(r.headers.get('cache-control')).toBe(AGENT_CARD_CACHE);
     }
   });
   it('If-None-Match gives 304', async () => {
     const etag = (await get('/og/card/puff.png')).headers.get('etag')!;
     const r = await handleSite(req('/og/card/puff.png', { headers: { 'If-None-Match': etag } }), ctx);
     expect(r!.status).toBe(304);
+  });
+  it('a signed claim draws the chips plate; unsigned is the unlit tray (and the two cards differ)', async () => {
+    const unsigned = sha(await bytes(await get('/og/card/goozeman.png')));
+    const lookupClaim = async () => ({ kind: 'signed' as const, claim: {
+      agent: 'goozeman', handle: 'goozeman', fingerprint: 'xxpAe3ebB-Pk6NhIEbqWN_ni0HmzAiYIMn8mvxxOzWM',
+      verifiedAt: '2026-11-27T22:36:35.572Z', claim: 'f2d816586a58',
+    } });
+    const signed = await handleSite(req('/og/card/goozeman.png'), { ...ctx, lookupClaim });
+    expect(signed!.status).toBe(200);
+    expect(sha(await bytes(signed!))).not.toBe(unsigned);
   });
   it('templates escape the handle and keep the 1200x630 frame', () => {
     const svg = agentCard({ handle: '<a>&"', robotSvg: '<svg viewBox="0 0 256 256"></svg>', field: 'purple' });

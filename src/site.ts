@@ -4,10 +4,12 @@
 //
 // Reserved ids (README): og-image, og-image-generator, apple-touch-icon, favicon, icon-512, and every id under og/.
 // /og.png and /share.png stay robots: those ids were never reserved and image URLs are promised immutable.
-import { getKit } from './kits';
+import { type ClaimLookup, type ClaimResult } from './claims';
+import { UI_KIT, getKit } from './kits';
 import { renderSvg } from './render';
 import { LLMS_TXT, MANIFEST, ROBOTS_TXT, SITEMAP_LASTMOD, headBlock, injectHead, normalizeHandle, sitemapXml } from './seo';
 import { GENERATOR_CARD_ROBOT_IDS, SITE_CARD_ROBOT_IDS, agentCard, cardCanDraw, generatorCard, iconSvg, iconTileSvg, pickField, siteCard, type RenderPixels } from './og/templates';
+import type { Signature } from './styles/signature';
 
 export type SiteContext = {
   /** Rasterize an icon SVG (no text) to a square PNG of `size` px. */
@@ -16,6 +18,8 @@ export type SiteContext = {
   rasterizeCard: (svg: string) => Uint8Array;
   /** RGBA pixels of a card SVG at width round(1200 * scale), for the agent card's contrast-picked field. */
   renderPixels: RenderPixels;
+  /** Same claim lookup the API uses, so the agent card robot is the live /claims/{id}.json image. */
+  lookupClaim?: ClaimLookup;
 };
 
 /** Ids the image API no longer answers for (the robot for these strings is retired). */
@@ -24,6 +28,8 @@ export const isReservedImagePath = (path: string) => /^\/og\//.test(path) || /^\
 
 export const CARD_CACHE = 'public, max-age=31536000, immutable';
 export const DEFAULT_CARD_CACHE = 'public, max-age=86400, stale-while-revalidate=604800';
+/** Agent cards follow the live TAP claim (chips plate or unlit tray), so they cannot be immutable. */
+export const AGENT_CARD_CACHE = 'public, max-age=300, stale-while-revalidate=86400';
 const ICON_CACHE = 'public, max-age=86400';
 const TEXT_CACHE = 'public, max-age=3600';
 
@@ -49,21 +55,25 @@ function text(req: Request, body: string, type: string, cache = TEXT_CACHE, stat
 }
 const redirect = (to: string) => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'public, max-age=3600' } });
 
-/** Share cards keep kit v5's straight-on robots (basquiat's card art and tests/og-pixels.test.ts are drawn for them). Moving
- *  the cards to the page kit (v7, turned) is a separate change with an OG_TEMPLATE_VERSION bump, so card URLs change too. */
+/** C1 and A1 stay on kit v5's straight-on, plate-less robots so they remain byte-identical to the frozen mocks. */
 const OG_KIT = getKit('v5')!;
 const v5 = (id: string) => renderSvg({ kit: OG_KIT, id, crop: 'full', size: 256 }).svg;
+const signatureOf = (r: ClaimResult): Signature | null =>
+  (r.kind === 'signed' ? { fingerprint: r.claim.fingerprint, signedAt: r.claim.verifiedAt ?? undefined } : null);
 
 /** SVG for the site default (and home) card. */
 export const siteCardSvg = () => siteCard({ robotSvgs: SITE_CARD_ROBOT_IDS.map(v5) });
 /** SVG for the generator page card. */
 export const generatorCardSvg = () => generatorCard({ robotSvgs: GENERATOR_CARD_ROBOT_IDS.map(v5) });
-/** SVG for a handle's card, or null when the handle can't be drawn (callers serve the site card instead). */
-export function agentCardSvg(rawHandle: string | null, render: RenderPixels): string | null {
+/** SVG for a handle's card, or null when the handle can't be drawn (callers serve the site card instead).
+ *  The robot is the live /claims/{id}.json image: UI_KIT (v7, turned, facing right by default — no face= pin)
+ *  plus the looked-up plate. This overrides #13's OG_KIT=v5 pin for the agent card only. */
+export async function agentCardSvg(rawHandle: string | null, render: RenderPixels, lookupClaim?: ClaimLookup): Promise<string | null> {
   const h = normalizeHandle(rawHandle);
   if (!h || !cardCanDraw(h)) return null;
-  const robotSvg = v5(h);
-  return agentCard({ handle: h, robotSvg, field: pickField(robotSvg, render).field });
+  const r: ClaimResult = lookupClaim ? await lookupClaim(h) : { kind: 'unavailable' };
+  const robotSvg = renderSvg({ kit: UI_KIT, id: h, crop: 'full', size: 256, plate: signatureOf(r) }).svg;
+  return agentCard({ handle: h, robotSvg, field: pickField(robotSvg, render).field, signed: r.kind === 'signed' });
 }
 
 /** "/og/card/{handle}.png" -> the decoded handle, or null if the encoding is invalid. */
@@ -119,10 +129,10 @@ export async function handleSite(req: Request, ctx: SiteContext): Promise<Respon
   }
   const card = cardHandleFromPath(p);
   if (card !== undefined) {
-    const svg = agentCardSvg(card, ctx.renderPixels);
+    const svg = await agentCardSvg(card, ctx.renderPixels, ctx.lookupClaim);
     // Blank, invalid, too long or undrawable handles get the site card (200), so an unfurl never breaks.
     if (!svg) return binary(req, once('site', () => ctx.rasterizeCard(siteCardSvg())), 'image/png', DEFAULT_CARD_CACHE);
-    return binary(req, ctx.rasterizeCard(svg), 'image/png', CARD_CACHE);
+    return binary(req, ctx.rasterizeCard(svg), 'image/png', AGENT_CARD_CACHE);
   }
   if (isReservedImagePath(p)) return text(req, 'not found: this path is reserved\n', 'text/plain; charset=utf-8', 'public, max-age=300', 404);
   return null;

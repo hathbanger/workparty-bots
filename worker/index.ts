@@ -78,7 +78,8 @@ export default {
     const page = url.pathname === '/index.html' ? undefined : UI[url.pathname === '/' ? '/index.html' : url.pathname];
     if (page && (req.method === 'GET' || req.method === 'HEAD')) return servePage(url, page, req.method);
     const isPng = needsRaster(url.pathname);
-    // Cache rendered PNGs at the edge; the output is pure (a ?claim= response carries its own short Cache-Control), so a cached copy is always correct.
+    // Cache rendered PNGs at the edge. Pure kit images are immutable; ?claim= and /og/card/ responses carry a short
+    // Cache-Control because they follow the live TAP claim.
     const cache = (caches as unknown as { default: Cache }).default;
     if (isPng && req.method === 'GET' && !req.headers.has('If-None-Match')) {
       const hit = await cache.match(req);
@@ -87,7 +88,7 @@ export default {
     if (isPng) await init();
     claims ??= workpartyClaimLookup({ cache });
     // Reserved routes (share cards, icons, robots.txt, llms.txt, ...) first, so they are never read as robot ids.
-    const res = noindex((await handleSite(req, { rasterize, rasterizeCard, renderPixels })) ?? (await handle(req, { rasterize, commit: env.COMMIT, lookupClaim: claims })));
+    const res = noindex((await handleSite(req, { rasterize, rasterizeCard, renderPixels, lookupClaim: claims })) ?? (await handle(req, { rasterize, commit: env.COMMIT, lookupClaim: claims })));
     if (isPng && req.method === 'GET' && res.status === 200) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   },

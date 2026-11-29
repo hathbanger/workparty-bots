@@ -59,10 +59,12 @@ recommended and keep noindex until launch").
 - **Reserved ids:** `og-image`, `og-image-generator`, `apple-touch-icon`, `favicon`, `icon-512` and ids under `og/` are reserved
   (`src/site.ts`, checked before the image API). `/og.png` and `/share.png` stay robots.
 - **Card artwork lives only in `src/og/templates.ts`** (`siteCard()` = C1, `generatorCard()` = A1, `agentCard()` =
-  direction B on the field `pickField()` picks with the contrast check in `src/og/contrast.ts`; pure SVG strings) plus
-  its fonts (`src/og/fonts/*.ttf`, `src/og/metrics.json`). `tests/og-pixels.test.ts` pins the renders to basquiat's
-  mocks pixel for pixel. Bump `OG_TEMPLATE_VERSION` when pixels change: it is
-  the `?v=` on every `og:image`. Cards are rasterized in the Worker with the same resvg-wasm and edge-cached.
+  Option B: the Slack-safe square is a color tile, handle on the darker floor, field from `pickField()` / `fieldFor()`
+  in `src/og/contrast.ts`; long handles shrink then wrap at a hyphen and are never clipped). Fonts are
+  `src/og/fonts/*.ttf` and `src/og/metrics.json`. `tests/og-pixels.test.ts` pins C1 and A1 to basquiat's mocks pixel
+  for pixel. The agent card robot is the live `/claims/{id}.json` image (v7 turned, facing right, chips plate or
+  unlit tray), so it is no longer pixel-identical to the v5 B mocks. Bump `OG_TEMPLATE_VERSION` when pixels change:
+  it is the `?v=` on every `og:image` (currently 3). Agent cards use a short cache because the claim can change.
 - **Meta at the edge:** `src/seo.ts` builds title, description, canonical, Open Graph, Twitter, JSON-LD and the GA4
   tag (`G-4Z4QRQ1W1X`, only on bots.workparty.dev) for `/`, `/?id=<handle>` and `/generator.html`; the Worker injects
   it into the built HTML. All HTML is `noindex` (header and meta) until launch; images, `/kits.json` and `/healthz`
@@ -108,8 +110,10 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   URL (`X-Robot-Face`). Pinned to basquiat's `composePose` / `v5Svg` by `tests/pose.test.ts`. v6 is left for his v6 draft.
 - **Page kit vs API default.** `kits/config.json` `uiKit` (now **v7**, was v5) is what the home page and
   `/generator.html` show; both always send `?kit=v7`, so the move gives every page image a new URL (no stale v5 cache).
-  `defaultKit` (v2, immutable) is still what a URL without `?kit=` draws. Share cards keep kit v5's robots
-  (`src/site.ts` `OG_KIT`). The chest plate (`claim=`) works on v5 and v7; `/claims/{id}.json` names the page kit.
+  `defaultKit` (v2, immutable) is still what a URL without `?kit=` draws. The C1 home and A1 generator share cards
+  keep kit v5's straight-on robots (`src/site.ts` `OG_KIT`) so they stay byte-identical to the frozen mocks. The
+  per-agent Option B card uses the live `/claims/{id}.json` image (page kit v7, turned, facing right by default; no
+  `face=` pin). The chest plate (`claim=`) works on v5 and v7; `/claims/{id}.json` names the page kit.
   `uiKit` must be a released kit (check-kits). `/kits.json` reports both (`default`, `uiKit`).
 - **Served notes.** `/kits.json` serves each kit's notes with the old "Tin Can Crew" prefix shown as "Workparty
   bots" (`servedNotes()` in `src/api.ts`); released kit.json files are frozen, so the text on disk stays.
