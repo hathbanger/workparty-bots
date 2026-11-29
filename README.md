@@ -58,8 +58,10 @@ v3 adds modifier slots on top of the five part slots. They are data in `kits/v3/
   decalCount, decalA, decalB, mood, panel. Crew and group mode follow basquiat's PORTING-v3.md.
 - **Proportion** (`proportions`, `headMeta`): the head group scales about the neck, clamped per head; p0 emits no
   transform. **Mood** (`moods`, `eyeSockets`): pupils, lids, brows and an arm pose (`poseBodies`), applied over any
-  eyes part. **Accessory** (`data-anchor`, `data-z`): index 0 is none; a head-top accessory replaces the antenna;
-  face pieces need two eyes. **Decals** (`data-target`, `data-spot`): 0-2, distinct, never two on one spot; decals
+  eyes part; lids and brow halos paint with per-colorway tokens (`moodPaint`, so gray faces get a colored lid), and
+  brows drop by `headMeta.browDy` on low-top heads. **Accessory** (`data-anchor`, `data-z`): index 0 is none; a
+  head-top accessory replaces the antenna, scales with the head (`headMeta.hat[proportion]`, 0.92-1.35, strokes kept)
+  and lifts until its brim (`data-brim`, `hats`) clears the brow band; face pieces need two eyes. **Decals** (`data-target`, `data-spot`): 0-2, distinct, never two on one spot; decals
   and accessories may paint with `neutrals` as well as colorway roles.
 - **Parity.** `tests/parity-v3.test.ts` renders the same robots through the reference generator and ours and compares
   bytes: 1,000 fixed IDs plus 300 held-out IDs from the run's SEED, every `?mood=`, both crops, crew mode, group mode,

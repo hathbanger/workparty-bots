@@ -197,6 +197,13 @@ describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
       ['?kit=3&mood=bogus&crop=avatar&size=48', '?kit=3&crop=avatar&size=48', 'bogus'],
       ['?kit=3&mood=bogus&model=m&role=r', '?kit=3&model=m&role=r', 'bogus'],
       ['?kit=3&mood=bogus&group=a2,a3', '?kit=3&group=a2,a3', 'bogus'],
+      // matching is exact and case-sensitive (basquiat's reference contract)
+      ['?kit=3&mood=NEUTRAL', '?kit=3', 'NEUTRAL'],
+      ['?kit=3&mood=%20smug', '?kit=3', encodeURIComponent(' smug')],
+      ['?kit=3&mood=..%2Fetc', '?kit=3', encodeURIComponent('../etc')],
+      ['?kit=3&mood=constructor', '?kit=3', 'constructor'],
+      ['?kit=3&mood=__proto__', '?kit=3', '__proto__'],
+      ['?kit=3&mood=7', '?kit=3', '7'],
       ['?mood=smug', '', 'smug'], // the default kit (v2) has no moods
       ['?kit=1&mood=smug', '?kit=1', 'smug'],
     ];

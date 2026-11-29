@@ -1,7 +1,7 @@
 // Kit v3 extras loaded from parts/accessory/*.svg and parts/decal/*.svg (drop-in format plus anchor metadata).
 export type Anchor = 'head-top' | 'ears' | 'neck' | 'face' | 'back';
 export const ANCHORS_V3: Anchor[] = ['head-top', 'ears', 'neck', 'face', 'back'];
-export type Accessory = { id: string; name: string; file: string; order: number; source: string; inner: string; anchor: Anchor; z: number };
+export type Accessory = { id: string; name: string; file: string; order: number; source: string; inner: string; anchor: Anchor; z: number; brim?: number };
 export type DecalTarget = 'head' | 'body';
 export type Decal = { id: string; name: string; file: string; order: number; source: string; inner: string; target: DecalTarget; spot: string };
 
@@ -15,7 +15,7 @@ const base = (file: string, source: string) => {
   return { id: m[2], name: attr(source, 'data-name') ?? m[2], file: file.replace(/^\.\.\//, ''), order: Number(m[1]), source, inner };
 };
 export const ACCESSORIES: Accessory[] = Object.entries(rawA).sort(([a], [b]) => a.localeCompare(b)).map(([f, s]) => ({
-  ...base(f, s), anchor: attr(s, 'data-anchor') as Anchor, z: Number(attr(s, 'data-z')),
+  ...base(f, s), anchor: attr(s, 'data-anchor') as Anchor, z: Number(attr(s, 'data-z')), ...(attr(s, 'data-brim') ? { brim: Number(attr(s, 'data-brim')) } : {}),
 }));
 export const DECALS: Decal[] = Object.entries(rawD).sort(([a], [b]) => a.localeCompare(b)).map(([f, s]) => ({
   ...base(f, s), target: attr(s, 'data-target') as DecalTarget, spot: attr(s, 'data-spot')!,

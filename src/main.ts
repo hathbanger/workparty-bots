@@ -13,6 +13,8 @@ const KV = K.version;
 const KIT_CHOICES = DRAFTS ? KITS : SERVED_KITS;
 const X = K.extras;
 let mood = X && X.moods.some((m) => m.id === params.get('mood')) ? params.get('mood')! : '';
+// an unknown ?mood= never breaks anything: the API and this page both fall back to the hashed mood, and say so
+let unknownMood = params.get('mood') !== null && !mood ? params.get('mood')! : null;
 const apiUrl = (id: string, ext: 'svg' | 'png', extra = '') => {
   const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, mood ? `mood=${mood}` : '', extra].filter(Boolean).join('&');
   return `${location.origin}/${encodeURIComponent(id)}.${ext}${q ? `?${q}` : ''}`;
@@ -111,7 +113,7 @@ function renderSingle() {
     (robot.stretch ? `<tr><td>proportion</td><td>${esc(robot.stretch.name)} <span class="cap">${robot.stretch.id}</span></td></tr>` : '') +
     (robot.extras ? `<tr><td>accessory</td><td>${robot.extras.accessory ? esc(robot.extras.accessory.name) : 'none'}${robot.extras.antennaHidden ? ' <span class="cap">replaces antenna</span>' : ''}</td></tr>` +
       `<tr><td>decals</td><td>${robot.extras.decals.length ? robot.extras.decals.map((d) => esc(d.name) + (d.id === 'panel-number' ? ` ${String(robot.extras!.panel).padStart(2, '0')}` : '')).join(', ') : 'none'}</td></tr>` +
-      `<tr><td>mood</td><td>${esc(robot.extras.mood.name)}${mood ? ' <span class="cap">?mood=</span>' : ''}</td></tr>` : '');
+      `<tr><td>mood</td><td>${esc(robot.extras.mood.name)}${mood ? ' <span class="cap">?mood=</span>' : unknownMood !== null ? ` <span class="cap">unknown ?mood=${esc(unknownMood.slice(0, 64))}, using the hashed mood</span>` : ''}</td></tr>` : '');
   const h = hash(K, 'id', id);
   const used = ID_SLICES.filter((s) => (s !== 'proportion' || K.proportions) && (!['accessory', 'decalCount', 'decalA', 'decalB', 'mood', 'panel'].includes(s) || X));
   const hex = Array.from(h.slice(0, 2 * used.length), (b) => b.toString(16).padStart(2, '0'));
@@ -132,7 +134,7 @@ const slug = () => (input.value || 'empty').replace(/[^a-z0-9-_]+/gi, '_').slice
 const ro = () => (mood ? { mood } : {});
 $('#dl').onclick = () => download(`robot-${slug()}.svg`, svgForId(K, input.value, { size: 512, background: true }, ro()));
 $('#dlA').onclick = () => download(`robot-${slug()}-avatar.svg`, svgForId(K, input.value, { mode: 'avatar', size: 256 }, ro()));
-if (X) $<HTMLSelectElement>('#mood').onchange = (e) => { mood = (e.target as HTMLSelectElement).value; renderSingle(); };
+if (X) $<HTMLSelectElement>('#mood').onchange = (e) => { mood = (e.target as HTMLSelectElement).value; unknownMood = null; renderSingle(); };
 
 // ---------- grid ----------
 let seed = Number(params.get('seed') ?? 7);

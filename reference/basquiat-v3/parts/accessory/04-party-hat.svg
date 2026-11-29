@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="party-hat" data-name="Party hat" data-anchor="head-top" data-z="70">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="party-hat" data-name="Party hat" data-anchor="head-top" data-z="70" data-brim="3.5">
 <path d="M108 47L128 22L148 47Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
 <circle cx="123" cy="38" r="2.5" fill="@eyeWhite"/>
 <circle cx="134" cy="42" r="2.5" fill="@accent"/>

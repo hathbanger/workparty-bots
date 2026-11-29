@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="hard-hat" data-name="Hard hat" data-anchor="head-top" data-z="70">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="hard-hat" data-name="Hard hat" data-anchor="head-top" data-z="70" data-brim="5.5">
 <path d="M100 44C100 26 112 17 128 17C144 17 156 26 156 44Z" fill="@safety" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
 <path d="M128 18L128 43" stroke="@safetyLight" stroke-width="7"/>
 <path d="M121 19L121 43M135 19L135 43" stroke="@ink" stroke-width="2"/>
-<rect x="90" y="42" width="76" height="8" rx="3" fill="@safety" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<rect x="90" y="42" width="76" height="7" rx="3" fill="@safety" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
 </svg>

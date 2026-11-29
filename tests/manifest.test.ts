@@ -98,3 +98,36 @@ describe('registry: manifest rules', () => {
     expect(k.parts.mouth.map((p) => p.id)).toEqual([...v3json.manifest.mouth.slice(0, 7), v3json.manifest.mouth[7]]);
   });
 });
+
+// Polish re-sync (basquiat's 23:03 MST export): the precomputed data in kit.json must agree with the rules and the files.
+describe('kit v3 mood paint and hat data are consistent', () => {
+  const X = V3.extras!, paint = X.moodPaint!, hats = X.hats!;
+  it('moodPaint.perColorway is exactly what the lid and halo rules pick for every colorway', async () => {
+    const { moodTokens } = await import('../src/moods');
+    expect(Object.keys(paint.perColorway).sort()).toEqual(V3.colorways.map((c) => c.id).sort());
+    for (const c of V3.colorways) expect(moodTokens(c.roles as Record<string, string>, paint), c.id).toEqual(paint.perColorway[c.id]);
+    // the six gray-ish or low-contrast faces get a colored lid; brow halos stay eyeWhite everywhere
+    expect(Object.entries(paint.perColorway).filter(([, t]) => t.lid !== 'metal').map(([id]) => id).sort()).toEqual(['chrome', 'cream', 'cream-teal', 'marigold', 'matte', 'pewter']);
+    expect(new Set(Object.values(paint.perColorway).map((t) => t.halo))).toEqual(new Set(['eyeWhite']));
+  });
+  it('moodPaint.browTop matches the moods, and browDy stays within maxBrowDy', async () => {
+    const { browTopFor } = await import('../src/moods');
+    expect(browTopFor(X.moods)).toBe(paint.browTop);
+    for (const [h, m] of Object.entries(V3.headMeta!)) expect(m.browDy ?? 0, h).toBeGreaterThanOrEqual(0), expect(m.browDy ?? 0, h).toBeLessThanOrEqual(paint.maxBrowDy);
+  });
+  it('every head-top accessory carries data-brim equal to hats.brim, and every head has a hat scale per proportion inside scaleRange', () => {
+    const tops = X.accessories.filter((a) => a.anchor === 'head-top');
+    expect(Object.fromEntries(tops.map((a) => [a.id, a.brim]))).toEqual(hats.brim);
+    for (const a of X.accessories.filter((a) => a.anchor !== 'head-top')) expect(a.brim, a.id).toBeUndefined();
+    for (const h of V3.parts.head) {
+      const hat = V3.headMeta![h.id].hat!;
+      expect(hat, h.id).toHaveLength(V3.proportions!.length);
+      for (const s of hat) expect(s, h.id).toBeGreaterThanOrEqual(hats.scaleRange[0]), expect(s, h.id).toBeLessThanOrEqual(hats.scaleRange[1]);
+    }
+  });
+  it('a data-brim that disagrees with kit.json hats.brim fails the kit build', () => {
+    const parts = V3.all.concat(V3.extras!.accessories as any, V3.extras!.decals as any).map((p) => ({ file: p.file, source: p.source }));
+    expect(() => buildKit({ ...v3json, parts })).not.toThrow();
+    expect(() => buildKit({ ...v3json, hats: { ...v3json.hats, brim: { ...v3json.hats.brim, bowler: 9 } }, parts })).toThrow(/data-brim 7.5 disagrees with kit.json hats.brim \(9\)/);
+  });
+});

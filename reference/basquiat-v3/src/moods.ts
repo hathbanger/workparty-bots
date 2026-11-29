@@ -74,8 +74,52 @@ export function moodPupils(eyesId: string, inner: string, mood: Mood): string {
   });
 }
 
+// ---------- mood contrast tokens ----------
+// Lids default to @metal and brow halos to @eyeWhite. On low-chroma bodies (pewter, chrome, matte, the creams) a gray lid melts
+// into the gray face and the gray goggle rims, so lids switch to the first colorway role that passes LID_RULE. Brow halos
+// switch only if ink-on-body and eyeWhite-on-body both fall under BROW_RULE.
+const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+export const luminance = (h: string) => { const [r, g, b] = rgb(h).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+/** WCAG contrast ratio. */
+export const contrast = (a: string, b: string) => { const x = luminance(a), y = luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+/** CIE L*a*b* (D65). */
+export function lab(h: string) {
+  const [r, g, b] = rgb(h).map(lin);
+  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const X = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), Y = f(0.2126 * r + 0.7152 * g + 0.0722 * b), Z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)];
+}
+export const deltaE = (a: string, b: string) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+export const chroma = (h: string) => { const [, a, b] = lab(h); return Math.hypot(a, b); };
+/** A lid must read against the eye white it covers and the head around it; on a low-chroma face it must also be colored. */
+/** dE76 vs the eye white it covers and vs the head; on low-chroma (gray) faces also a minimum lid chroma and a WCAG step vs the head. */
+export const LID_RULE = { dEEyeWhite: 35, dEBody: 30, wcagBody: 1.5, lowChroma: 15, minChroma: 20 };
+/** A brow (ink stroke over a halo) must reach this contrast against the body through either its ink or its halo. */
+export const BROW_RULE = { vsBody: 4.5 };
+export const LID_CANDIDATES = ['metal', 'trim', 'glass', 'plate', 'accent', 'shade'] as const;
+export const HALO_CANDIDATES = ['eyeWhite', 'trim', 'accent', 'light'] as const;
+type Roles = Record<string, string>;
+export const lidOk = (roles: Roles, token: string) => {
+  const c = roles[token], body = roles.body;
+  const gray = chroma(body) < LID_RULE.lowChroma;
+  // on a colored face, hue separates a gray lid; on a gray face the lid needs its own color and a luminance step too
+  return deltaE(c, roles.eyeWhite) >= LID_RULE.dEEyeWhite && deltaE(c, body) >= LID_RULE.dEBody && (!gray || (chroma(c) >= LID_RULE.minChroma && contrast(c, body) >= LID_RULE.wcagBody));
+};
+export const browContrast = (roles: Roles, halo: string) => Math.max(contrast(roles.ink, roles.body), contrast(roles[halo], roles.body));
+export function moodTokens(roles: Roles): { lid: string; halo: string } {
+  const lid = LID_CANDIDATES.find((t) => lidOk(roles, t)) ?? 'metal';
+  const halo = browContrast(roles, 'eyeWhite') >= BROW_RULE.vsBody ? 'eyeWhite' : [...HALO_CANDIDATES].sort((a, b) => contrast(roles[b], roles.body) - contrast(roles[a], roles.body))[0];
+  return { lid, halo };
+}
+/** Highest point (head space) any brow, halo or sweat drop reaches, before the per-head browDy shift. */
+export const BROW_TOP = Math.min(61, ...MOODS.flatMap((m) => (m.brows ?? []).map((b) => b.y - Math.abs(b.t) / 2 - 4.5)));
+/** How far brows may move down on a low-top head: they stop short of the highest eye socket. */
+export const MAX_BROW_DY = 4;
+
 /** Lids, brows and glitch marks drawn over the eyes, in head space. */
-export function moodOverlay(eyesId: string, mood: Mood): string {
+export type MoodPaint = { lid?: string; halo?: string; browDy?: number };
+export function moodOverlay(eyesId: string, mood: Mood, { lid: lidT = 'metal', halo = 'eyeWhite', browDy = 0 }: MoodPaint = {}): string {
   const meta = EYE_SOCKETS[eyesId];
   if (!meta || mood.id === 'neutral') return '';
   let out = '';
@@ -89,7 +133,7 @@ export function moodOverlay(eyesId: string, mood: Mood): string {
       const xl = s.cx - c.rx - 3, xr = s.cx + c.rx + 3;
       const yl = yc + (inner > 0 ? -t / 2 : t / 2), yr = yc + (inner > 0 ? t / 2 : -t / 2);
       const edge = top ? s.cy - c.ry - 4 : s.cy + c.ry + 4;
-      return `<path d="M${f2(xl)} ${f2(yl)}L${f2(xr)} ${f2(yr)}L${f2(xr)} ${f2(edge)}L${f2(xl)} ${f2(edge)}Z" fill="@metal"/>` +
+      return `<path d="M${f2(xl)} ${f2(yl)}L${f2(xr)} ${f2(yr)}L${f2(xr)} ${f2(edge)}L${f2(xl)} ${f2(edge)}Z" fill="@${lidT}"/>` +
         `<path d="M${f2(xl)} ${f2(yl)}L${f2(xr)} ${f2(yr)}" stroke="@ink" stroke-width="3"/>`;
     };
     const glitch = mood.glitch ? `<rect x="${f2(s.cx - c.rx - 2)}" y="${f2(s.cy - 4)}" width="${f2(2 * c.rx + 4)}" height="3" fill="@glass"/><rect x="${f2(s.cx - c.rx * 0.2)}" y="${f2(s.cy + 3)}" width="${f2(c.rx + 2)}" height="3" fill="@accent"/>` : '';
@@ -99,13 +143,14 @@ export function moodOverlay(eyesId: string, mood: Mood): string {
     const b = mood.brows?.[k];
     if (b && !meta.ownBrows) {
       const xl = s.cx - 10, xr = s.cx + 10;
-      const yl = b.y + (inner > 0 ? -b.t / 2 : b.t / 2), yr = b.y + (inner > 0 ? b.t / 2 : -b.t / 2);
+      const by = b.y + browDy;
+      const yl = by + (inner > 0 ? -b.t / 2 : b.t / 2), yr = by + (inner > 0 ? b.t / 2 : -b.t / 2);
       const d = `M${f2(xl)} ${f2(yl)}L${f2(xr)} ${f2(yr)}`;
       // light halo under the ink so brows read on dark bodies too
-      out += `<path d="${d}" stroke="@eyeWhite" stroke-width="9" stroke-linecap="round"/><path d="${d}" stroke="@ink" stroke-width="5" stroke-linecap="round"/>`;
+      out += `<path d="${d}" stroke="@${halo}" stroke-width="9" stroke-linecap="round"/><path d="${d}" stroke="@ink" stroke-width="5" stroke-linecap="round"/>`;
     }
   });
   // a sweat drop on the brow (panicked)
-  if (mood.sweat) out += `<path d="M157 62Q163 69 163 74A5.5 5.5 0 0 1 152 74Q152 69 157 62Z" fill="@eyeWhite" stroke="@ink" stroke-width="2"/>`;
+  if (mood.sweat) out += `<path d="M157 62Q163 69 163 74A5.5 5.5 0 0 1 152 74Q152 69 157 62Z" fill="@eyeWhite" stroke="@ink" stroke-width="2"${browDy ? ` transform="translate(0 ${browDy})"` : ''}/>`;
   return out;
 }

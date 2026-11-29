@@ -1,7 +1,7 @@
 {
   "version": 3,
   "status": "draft",
-  "notes": "Tin Can Crew v3 DRAFT (basquiat, port-v3 export 2026-11-28 22:30 MST): 16 heads, 5 proportions, 11 accessories (+none), 0-2 decals, 8 moods, opt-in group mode. Hash order comes from manifest below, not from file names. Parts keep data-kit = the kit that introduced them.",
+  "notes": "Tin Can Crew v3 DRAFT (basquiat, port-v3 export 2026-11-28 22:30 MST, polish re-sync 23:03 MST): 16 heads, 5 proportions, 11 accessories (+none), 0-2 decals, 8 moods, opt-in group mode. Hash order comes from manifest below, not from file names. Parts keep data-kit = the kit that introduced them.",
   "palette": {
     "tomato": "#E8492F",
     "tomatoShade": "#B8331F",
@@ -229,7 +229,16 @@
         1.22
       ],
       "brow": 4,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 50,
+      "browDy": 0,
+      "hat": [
+        1,
+        0.92,
+        1,
+        1.14,
+        1.22
+      ]
     },
     "bullet": {
       "hw": 48,
@@ -244,7 +253,16 @@
         1.22
       ],
       "brow": 4,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 46,
+      "browDy": 0,
+      "hat": [
+        0.92,
+        0.92,
+        0.92,
+        1.05,
+        1.12
+      ]
     },
     "squat-dome": {
       "hw": 70,
@@ -259,7 +277,16 @@
         1.02
       ],
       "brow": 4,
-      "cheek": 0
+      "cheek": 0,
+      "crownHw": 62,
+      "browDy": 0,
+      "hat": [
+        1.24,
+        1.09,
+        1.24,
+        1.26,
+        1.26
+      ]
     },
     "trash-lid": {
       "hw": 59,
@@ -274,7 +301,16 @@
         1.22
       ],
       "brow": 12,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 59,
+      "browDy": 0,
+      "hat": [
+        1.17,
+        1.04,
+        1.18,
+        1.33,
+        1.35
+      ]
     },
     "capsule": {
       "hw": 57,
@@ -289,7 +325,16 @@
         1.22
       ],
       "brow": 4,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 49,
+      "browDy": 0,
+      "hat": [
+        0.98,
+        0.92,
+        0.98,
+        1.12,
+        1.2
+      ]
     },
     "bell-dome": {
       "hw": 60,
@@ -304,7 +349,16 @@
         1.2
       ],
       "brow": 4,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.13
+      ]
     },
     "tall-can": {
       "hw": 56,
@@ -319,7 +373,16 @@
         1.22
       ],
       "brow": 14,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.15
+      ]
     },
     "dome-can": {
       "hw": 62,
@@ -334,7 +397,16 @@
         1.15
       ],
       "brow": -4,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 53,
+      "browDy": 0,
+      "hat": [
+        1.06,
+        0.93,
+        1.06,
+        1.21,
+        1.22
+      ]
     },
     "bell-jar": {
       "hw": 63,
@@ -349,7 +421,16 @@
         1.11
       ],
       "brow": 4,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.04,
+        1.04
+      ]
     },
     "trapezoid": {
       "hw": 66,
@@ -364,7 +445,16 @@
         1.09
       ],
       "brow": 8,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 66,
+      "browDy": 2,
+      "hat": [
+        1.32,
+        1.16,
+        1.32,
+        1.35,
+        1.35
+      ]
     },
     "lightbulb": {
       "hw": 56,
@@ -379,7 +469,16 @@
         1.22
       ],
       "brow": 4,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 50,
+      "browDy": 0,
+      "hat": [
+        1,
+        0.92,
+        1,
+        1.14,
+        1.22
+      ]
     },
     "two-tier": {
       "hw": 62,
@@ -394,7 +493,16 @@
         1.15
       ],
       "brow": 4,
-      "cheek": 0
+      "cheek": 0,
+      "crownHw": 48,
+      "browDy": 0,
+      "hat": [
+        0.96,
+        0.92,
+        0.96,
+        1.09,
+        1.1
+      ]
     },
     "octo-nut": {
       "hw": 62,
@@ -409,7 +517,16 @@
         1.16
       ],
       "brow": 4,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 56,
+      "browDy": 0,
+      "hat": [
+        1.08,
+        0.99,
+        1.12,
+        1.24,
+        1.3
+      ]
     },
     "toaster": {
       "hw": 68,
@@ -424,7 +541,16 @@
         1.03
       ],
       "brow": 12,
-      "cheek": 0
+      "cheek": 0,
+      "crownHw": 68,
+      "browDy": 4,
+      "hat": [
+        1.35,
+        1.2,
+        1.35,
+        1.35,
+        1.35
+      ]
     },
     "tall-narrow": {
       "hw": 47,
@@ -439,7 +565,16 @@
         1.22
       ],
       "brow": 10,
-      "cheek": 4
+      "cheek": 4,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.15
+      ]
     },
     "sphere-neck": {
       "hw": 68,
@@ -454,7 +589,16 @@
         1.05
       ],
       "brow": 4,
-      "cheek": 2
+      "cheek": 2,
+      "crownHw": 54,
+      "browDy": 0,
+      "hat": [
+        1.08,
+        0.95,
+        1.08,
+        1.13,
+        1.13
+      ]
     }
   },
   "eyeSockets": {
@@ -904,6 +1048,137 @@
     "y0": 60,
     "x1": 170,
     "y1": 112
+  },
+  "moodPaint": {
+    "lidRule": {
+      "dEEyeWhite": 35,
+      "dEBody": 30,
+      "wcagBody": 1.5,
+      "lowChroma": 15,
+      "minChroma": 20
+    },
+    "browRule": {
+      "vsBody": 4.5
+    },
+    "lidCandidates": [
+      "metal",
+      "trim",
+      "glass",
+      "plate",
+      "accent",
+      "shade"
+    ],
+    "haloCandidates": [
+      "eyeWhite",
+      "trim",
+      "accent",
+      "light"
+    ],
+    "browTop": 61,
+    "maxBrowDy": 4,
+    "perColorway": {
+      "grape": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "violet": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "lilac": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "cream": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "pewter": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "marigold": {
+        "lid": "glass",
+        "halo": "eyeWhite"
+      },
+      "tomato": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "coral": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "honey": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "peach": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "teal": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "mint": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "sky": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "cobalt": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "olive": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "rust": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "bubblegum": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "chrome": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "bronze": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "matte": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "cream-teal": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      }
+    }
+  },
+  "hats": {
+    "scaleRange": [
+      0.92,
+      1.35
+    ],
+    "headroomPx": 6,
+    "avatarCropX": [
+      44,
+      212
+    ],
+    "brim": {
+      "bowler": 7.5,
+      "propeller-beanie": 4.5,
+      "hard-hat": 5.5,
+      "party-hat": 3.5
+    }
   },
   "colorways": [
     {

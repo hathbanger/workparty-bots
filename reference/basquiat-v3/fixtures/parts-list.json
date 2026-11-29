@@ -566,8 +566,9 @@
       "data-name": "Bowler",
       "data-anchor": "head-top",
       "data-z": "70",
+      "data-brim": "7.5",
       "innerGroups": [],
-      "sha256": "e6bad68799e4bc5a7f5136d91a300cb176c4391e292a7bd32eb2469ab1d030fa"
+      "sha256": "ec4feb96345784b4f67a48de85307d0d24df0869ba822d2598478ebd14fa509f"
     },
     {
       "slot": "accessory",
@@ -580,8 +581,9 @@
       "data-name": "Propeller beanie",
       "data-anchor": "head-top",
       "data-z": "70",
+      "data-brim": "4.5",
       "innerGroups": [],
-      "sha256": "c753ffe89a315441272c28f6cc6a5fb38c3d5a8da46536955aa9ea0ab6e554dc"
+      "sha256": "c71fdaec365d76572ddb7fae77ed11f1de5062fbf8f35ce2c4b92c0d7c2d3810"
     },
     {
       "slot": "accessory",
@@ -594,8 +596,9 @@
       "data-name": "Hard hat",
       "data-anchor": "head-top",
       "data-z": "70",
+      "data-brim": "5.5",
       "innerGroups": [],
-      "sha256": "30e4163ab7a42e70d0e27231521e03605093ee2a0b01ae6f9b72b4fca67d2cf9"
+      "sha256": "01fca823068098435fac874f1e160cab51831a89c49f4aba422d4ed341c58a90"
     },
     {
       "slot": "accessory",
@@ -608,8 +611,9 @@
       "data-name": "Party hat",
       "data-anchor": "head-top",
       "data-z": "70",
+      "data-brim": "3.5",
       "innerGroups": [],
-      "sha256": "b8a9647c285d844e2cfe104044930c485f42db7545e259c02697a9cb0b3b1cd3"
+      "sha256": "d3e09ce377b450db807d982921405a4704397b055d306094def648129f70cda6"
     },
     {
       "slot": "accessory",

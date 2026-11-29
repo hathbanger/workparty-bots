@@ -1,12 +1,13 @@
-// Ported from basquiat's reference suite (generator/tests/extras.test.ts), imports pointed at ./src (a shim over our
-// kit v3). One adaptation, marked 'port:' below.
+// Ported from basquiat's reference suite (generator/tests/extras.test.ts, polish export 23:03 MST), imports pointed at
+// ./src (a shim over our kit v3). Adaptations are marked 'port:' below.
 // Gate 7 (kit v3): accessories, wear & decals, moods. Every check runs on all 16 v3 heads x 5 proportions.
 import { describe, expect, it } from 'vitest';
-import { compose, headXf, pickForCrew, pickForId, picksForGroup, resolve, robotForId, robotsForGroup, type Layer, type Pick } from './src/generator';
+import { compose, hatXf, headXf, pickForCrew, pickForId, picksForGroup, resolve, robotForId, robotsForGroup, type Layer, type Pick } from './src/generator';
 import { COLORWAYS, NEUTRALS, PALETTE_HEX, ROLES, STROKE_WIDTHS, ALLOWED_ELEMENTS, VIEWBOX } from './src/kit';
 import { KITS } from './src/kits';
 import { ACCESSORIES, ANCHORS_V3, DECALS } from './src/extras';
-import { EYE_SOCKETS, MOODS, MOOD_ZONE, POSE_BODIES, moodPupils, posedBody } from './src/moods';
+import { EYE_SOCKETS, MOODS, MOOD_ZONE, POSE_BODIES, moodPupils, posedBody, moodTokens, deltaE, contrast, chroma, LID_RULE, BROW_RULE } from './src/moods';
+import HEAD_META from './src/head-meta'; // port: kits/v3/kit.json headMeta
 import { PARTS } from './src/parts';
 import { alpha, bbox, breathe, raster, type Raster } from './raster';
 import { elements, parseSvg } from './helpers';
@@ -79,6 +80,45 @@ describe('accessories sit correctly on every head x proportion', () => {
         expect(overlap(hat, eyes), `${a.id} covers eyes on ${tag}`).toBe(0);
         expect(R(p).extras!.antennaHidden).toBe(true);
         expect(compose(R(p))).not.toMatch(/data-slot="antenna"/);
+      }
+    }
+  });
+  it('hats scale with the head: brim width tracks crown width x proportion (per-head clamp 0.92-1.35), strokes stay ~5px', () => {
+    const bow = accIndex('bowler');
+    const ratio = (hi: number, pr: number) => { const bb = bbox(L({ head: hi, proportion: pr, accessory: bow }, ['accessory'])); const r = R({ head: hi, proportion: pr }); return (bb.x1 - bb.x0) / (2 * (HEAD_META as any)[K.parts.head[hi].id].crownHw * r.stretch!.sx); };
+    const ref = ratio(K.parts.head.findIndex((h) => h.id === 'tall-dome'), 0);
+    for (const { hi, pr, tag } of combos()) {
+      const s = hatXf(R({ head: hi, proportion: pr, accessory: bow })).s;
+      expect(s, tag).toBeGreaterThanOrEqual(0.92); expect(s, tag).toBeLessThanOrEqual(1.35);
+      if (s > 0.921 && s < 1.349) expect(Math.abs(ratio(hi, pr) / ref - 1), `bowler width vs crown on ${tag}`).toBeLessThan(0.12);
+      const svg = compose(R({ head: hi, proportion: pr, accessory: bow }), { only: ['accessory'] });
+      for (const w of svg.matchAll(/stroke-width="([\d.]+)"/g)) expect(+w[1] * s, tag).toBeLessThanOrEqual(5.01);
+    }
+  });
+  it('mood brows read under every hat: head x hat x mood x proportion, no brow pixel under a brim, and every mood still differs from neutral at 48px', async () => {
+    const hats = X.accessories.filter((a) => a.anchor === 'head-top').map((a) => accIndex(a.id));
+    const browEyes = ['round-goggles', 'visor-pupils'].map((id) => K.parts.eyes.findIndex((e) => e.id === id));
+    for (const { hi, pr, tag } of combos()) {
+      await breathe();
+      const xf = headXf(R({ head: hi, proportion: pr }));
+      const browLine = xf.sy * 84 + xf.ty; // brows live above the eye sockets (socket tops >= y 79 in head space)
+      const moods = browEyes.flatMap((e) => MOODS.slice(1).filter((m) => m.brows || m.sweat).map((m) => ({ m, e, r: L({ head: hi, proportion: pr, eyes: e }, ['mood'], m.id) })));
+      for (const a of hats) {
+        const hat = L({ head: hi, proportion: pr, accessory: a }, ['accessory']);
+        for (const { m, e, r } of moods) {
+          let brow = 0, hid = 0;
+          each(r, (x, y) => { if (y < browLine) { brow++; if (alpha(hat, x, y) > 8) hid++; } });
+          expect(brow, `${m.id} has brows on ${tag}`).toBeGreaterThan(30);
+          expect(hid, `${X.accessories[a - 1].id} hides ${m.id} brows (${K.parts.eyes[e].id}) on ${tag}`).toBe(0);
+        }
+      }
+    }
+    // and every mood still reads at 48px with each hat on (standard proportion, two eyes families)
+    for (let hi = 0; hi < K.parts.head.length; hi++) for (const a of hats) for (const e of browEyes) {
+      const base = raster(compose(R({ head: hi, eyes: e, accessory: a }, 'neutral'), { mode: 'avatar' }), 48);
+      for (const m of MOODS.slice(1)) {
+        const d = meanAbsDiff(base, raster(compose(R({ head: hi, eyes: e, accessory: a }, m.id), { mode: 'avatar' }), 48), toAvatar({ x0: 86, y0: 60, x1: 170, y1: 112 }, 48));
+        expect(d, `${m.id} under ${X.accessories[a - 1].id} on ${K.parts.head[hi].id}`).toBeGreaterThanOrEqual(LEGIBILITY.minPartDistance);
       }
     }
   });
@@ -178,7 +218,27 @@ describe('moods', () => {
       }
     }
   });
+  it('lids and brows meet a minimum contrast on every v3 colorway (gray faces get a colored lid token)', () => {
+    for (const c of K.colorways) {
+      const r = c.roles as Record<string, string>, t = moodTokens(r), lid = r[t.lid];
+      const gray = chroma(r.body) < LID_RULE.lowChroma;
+      expect(deltaE(lid, r.eyeWhite), `${c.id} lid vs eye white`).toBeGreaterThanOrEqual(LID_RULE.dEEyeWhite);
+      expect(deltaE(lid, r.body), `${c.id} lid vs body`).toBeGreaterThanOrEqual(LID_RULE.dEBody);
+      if (gray) {
+        expect(chroma(lid), `${c.id} gray face needs a colored lid`).toBeGreaterThanOrEqual(LID_RULE.minChroma);
+        expect(contrast(lid, r.body), `${c.id} lid luminance step`).toBeGreaterThanOrEqual(LID_RULE.wcagBody);
+        expect(deltaE(lid, r.metal), `${c.id} lid must not melt into gray rims`).toBeGreaterThanOrEqual(LID_RULE.dEBody);
+      }
+      expect(Math.max(contrast(r.ink, r.body), contrast(r[t.halo], r.body)), `${c.id} brow`).toBeGreaterThanOrEqual(BROW_RULE.vsBody);
+      // the rendered lid really uses the token
+      const ci = K.colorways.indexOf(c);
+      const svg = compose(R({ colorway: ci, eyes: K.parts.eyes.findIndex((e) => e.id === 'round-goggles') }, 'sleepy'), { only: ['mood'] });
+      expect(svg, c.id).toContain(`fill="${lid}"`);
+    }
+    for (const id of ['pewter', 'chrome', 'matte']) expect(moodTokens(K.colorways.find((c) => c.id === id)!.roles as any).lid, id).not.toBe('metal');
+  });
   it('?mood= override wins, unknown moods fall back to the hashed mood, and overrides are deterministic', () => {
+    for (const bad of ['nope', '', 'NEUTRAL', ' smug', '../etc', 'constructor', '__proto__', '7']) expect(robotForId('quincy', 3, { mood: bad }).key, JSON.stringify(bad)).toBe(robotForId('quincy').key);
     for (const m of MOODS) expect(robotForId('quincy', 3, { mood: m.id }).extras!.mood.id).toBe(m.id);
     expect(robotForId('quincy', 3, { mood: 'nope' }).key).toBe(robotForId('quincy').key);
     expect(compose(robotForId('quincy', 3, { mood: 'glitching' }))).toBe(compose(robotForId('quincy', 3, { mood: 'glitching' })));

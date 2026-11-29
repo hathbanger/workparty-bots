@@ -4,7 +4,7 @@ import type { ComposeOptions, Pick, ResolveOptions } from '../../../src/generato
 import type { Kit } from '../../../src/kits';
 import { KITS } from './kits';
 const kitOf = (v: number | Kit) => (typeof v === 'number' ? KITS[v] : v);
-export { compose, headXf, antennaDrop, paint, slice, ID_SLICES, DECAL_COUNT_TABLE } from './passthrough';
+export { compose, headXf, hatXf, antennaDrop, paint, slice, ID_SLICES, DECAL_COUNT_TABLE } from './passthrough';
 export type { Pick, Layer, ComposeOptions, ResolveOptions, Robot, Stretch } from '../../../src/generator';
 export const hash = (domain: string, value: string, kit = 3) => G.hash(KITS[kit], domain, value);
 export const pickForId = (id: string, kit = 3) => G.pickForId(KITS[kit], id);

@@ -1,7 +1,7 @@
 // Kit loader. Every kit lives in kits/vN/ (kit.json + parts/<slot>/NN-id.svg) and is picked up by the
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
-import type { EyeSocketsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodSource, ProportionSource } from './kit-source';
+import type { EyeSocketsSource, HatsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodPaintSource, MoodSource, ProportionSource } from './kit-source';
 import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
@@ -41,7 +41,8 @@ export type Kit = {
   extras?: Extras;
 };
 export type Anchor = 'head-top' | 'ears' | 'neck' | 'face' | 'back';
-export type Accessory = { id: string; name: string; file: string; order: number; source: string; inner: string; since: number; anchor: Anchor; z: number };
+/** brim (head-top only, data-brim): how far the hat reaches below its base line y 46, ink included. */
+export type Accessory = { id: string; name: string; file: string; order: number; source: string; inner: string; since: number; anchor: Anchor; z: number; brim?: number };
 export type DecalTarget = 'head' | 'body';
 export type Decal = { id: string; name: string; file: string; order: number; source: string; inner: string; since: number; target: DecalTarget; spot: string };
 export type Mood = MoodSource;
@@ -51,6 +52,8 @@ export type Extras = {
   decalCountTable: number[];
   poseBodies: Part[];
   moodZone?: { x0: number; y0: number; x1: number; y1: number };
+  moodPaint?: MoodPaintSource;
+  hats?: HatsSource;
 };
 
 const PART_PATH = /^kits\/v(\d+)\/parts\/([a-z]+)\/(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/;
@@ -137,7 +140,10 @@ export function buildKit(src: KitSource): Kit {
       const anchor = rootAttr(p.source, 'data-anchor') as Anchor, z = Number(rootAttr(p.source, 'data-z'));
       if (!['head-top', 'ears', 'neck', 'face', 'back'].includes(anchor)) throw new Error(`${p.file}: data-anchor must be head-top, ears, neck, face or back`);
       if (!Number.isFinite(z)) throw new Error(`${p.file}: data-z must be a number`);
-      return { id: p.id, name: rootAttr(p.source, 'data-name') ?? p.id, file: p.file, order: p.order, source: p.source, inner: p.inner, since: p.since, anchor, z };
+      const brimA = rootAttr(p.source, 'data-brim'), brim = brimA ? Number(brimA) : undefined;
+      if (brim !== undefined && (!Number.isFinite(brim) || anchor !== 'head-top')) throw new Error(`${p.file}: data-brim must be a number, on head-top accessories only`);
+      if (brim !== undefined && src.hats?.brim[p.id] !== undefined && src.hats.brim[p.id] !== brim) throw new Error(`${p.file}: data-brim ${brim} disagrees with kit.json hats.brim (${src.hats.brim[p.id]})`);
+      return { id: p.id, name: rootAttr(p.source, 'data-name') ?? p.id, file: p.file, order: p.order, source: p.source, inner: p.inner, since: p.since, anchor, z, ...(brim !== undefined ? { brim } : {}) };
     });
     const dec = extraFiles.filter((p) => (p.slot as string) === 'decal').map((p): Decal => {
       const target = rootAttr(p.source, 'data-target') as DecalTarget, spot = rootAttr(p.source, 'data-spot');
@@ -153,7 +159,7 @@ export function buildKit(src: KitSource): Kit {
       decals: ordered(src.version, 'decals', dec, man?.decals),
       moods, eyeSockets: src.eyeSockets ?? {}, decalCountTable: src.decalCountTable ?? [0, 1, 1, 2],
       poseBodies: poseIds.map((id) => all.find((p) => p.slot === 'body' && p.id === id)!),
-      moodZone: src.moodZone,
+      moodZone: src.moodZone, moodPaint: src.moodPaint, hats: src.hats,
     };
   }
   if (src.proportions) {

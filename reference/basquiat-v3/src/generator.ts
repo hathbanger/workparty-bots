@@ -5,7 +5,7 @@ import { isVisor, KITS, LATEST_KIT, LIKENESS_V2, MAX_HEAD_HALF_WIDTH, type Kit, 
 import HEAD_META from './head-meta.json';
 import { PARTS, type Part } from './parts';
 import type { Accessory, Decal } from './extras';
-import { moodOverlay, moodPupils, posedBody, EYE_SOCKETS, type Mood } from './moods';
+import { moodOverlay, moodPupils, moodTokens, posedBody, BROW_TOP, EYE_SOCKETS, type Mood } from './moods';
 
 export type Pick = Record<Slot, number> & { colorway: number; proportion?: number; accessory?: number; decalCount?: number; decalA?: number; decalB?: number; mood?: number; panel?: number };
 export type Stretch = { index: number; id: string; name: string; sx: number; sy: number };
@@ -112,7 +112,7 @@ function resolveExtras(pick: Pick, kit: Kit, parts: Record<Slot, Part>, moodOver
 }
 
 /** Proportion for a head, with widening clamped to the head's measured half-width. */
-export type HeadMeta = { hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; sx?: number[] };
+export type HeadMeta = { hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; crownHw?: number; hat?: number[]; browDy?: number; sx?: number[] };
 /** Head-top accessories are authored with their crown base on y 46; the composer moves that line onto the head's seat. */
 export const HAT_SEAT = 46;
 export function stretchFor(head: Part, props: Proportion[], index: number): Stretch {
@@ -188,6 +188,20 @@ export function headXf(robot: Robot) {
   return st ? { sx: st.sx, sy: st.sy, tx: NECK.x * (1 - st.sx), ty: NECK.y * (1 - st.sy) + grow } : { sx: 1, sy: 1, tx: 0, ty: 0 };
 }
 
+/** Head-top accessory placement: scale s (crown width x proportion, clamped per head in head-meta hat[]) about (128, 46),
+ *  base line on the head's seat, lifted only as far as needed to keep the brim (data-brim) above the mood brow band. */
+export function hatXf(robot: Robot) {
+  const acc = robot.extras?.accessory;
+  const meta = (HEAD_META as Record<string, HeadMeta>)[robot.parts.head.id];
+  const xf = headXf(robot), mapY = (y: number) => xf.sy * y + xf.ty;
+  const pi = (robot.pick.proportion ?? 0) % 5;
+  const s = meta?.hat?.[pi] ?? 1;
+  const seat = mapY(meta?.seat ?? meta?.top ?? 40);
+  const browTop = mapY(BROW_TOP + (meta?.browDy ?? 0));
+  const base = Math.min(seat, browTop - 1 - (acc?.brim ?? 0) * s);
+  return { s, base, lift: seat - base };
+}
+
 export function compose(robot: Robot, opts: ComposeOptions = {}): string {
   const mode = opts.mode ?? 'full';
   const vb = mode === 'avatar' ? AVATAR_VIEWBOX : { x: 0, y: 0, w: 256, h: 256 };
@@ -256,7 +270,7 @@ export function compose(robot: Robot, opts: ComposeOptions = {}): string {
     }
   }
   // mood marks over the eyes, then face, ears, neck and head-top pieces
-  if (X && want('mood')) { const m = moodOverlay(robot.parts.eyes.id, X.mood); if (m) layers.push(`<g data-slot="mood" data-part="${X.mood.id}"${headT}>${comp(m)}</g>`); }
+  if (X && want('mood')) { const m = moodOverlay(robot.parts.eyes.id, X.mood, { ...moodTokens(robot.colorway.roles), browDy: meta?.browDy ?? 0 }); if (m) layers.push(`<g data-slot="mood" data-part="${X.mood.id}"${headT}>${comp(m)}</g>`); }
   if (acc && want('accessory')) {
     if (acc.anchor === 'face') layers.push(accG(comp(clipHead(flat(acc.inner))), headT));
     if (acc.anchor === 'ears') {
@@ -264,7 +278,7 @@ export function compose(robot: Robot, opts: ComposeOptions = {}): string {
       layers.push(accG(`<g transform="translate(${f3(-(e.off - 56))} ${f3(e.dy)})">${flat(sideGroup(acc.inner, 'left'))}</g><g transform="translate(${f3(e.off - 56)} ${f3(e.dy)})">${flat(sideGroup(acc.inner, 'right'))}</g>`));
     }
     if (acc.anchor === 'neck') layers.push(accG(flat(acc.inner)));
-    if (acc.anchor === 'head-top') layers.push(accG(flat(acc.inner), ` transform="translate(0 ${f3(mapY(meta?.seat ?? top) - HAT_SEAT)})"`));
+    if (acc.anchor === 'head-top') { const h = hatXf(robot); layers.push(accG(h.s === 1 ? flat(acc.inner) : flat(acc.inner).replace(/stroke-width="([\d.]+)"/g, (_m, w) => `stroke-width="${f3(+w / h.s)}"`), ` transform="${h.s === 1 ? `translate(0 ${f3(h.base - HAT_SEAT)})` : `matrix(${f3(h.s)} 0 0 ${f3(h.s)} ${f3(128 * (1 - h.s))} ${f3(h.base - HAT_SEAT * h.s)})`}"`)); }
   }
   return paint(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" width="${size}" height="${size}" data-kit="${robot.kit}" data-robot="${robot.key}">` +

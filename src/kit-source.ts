@@ -27,6 +27,8 @@ export type KitSource = {
   eyeSockets?: Record<string, EyeSocketsSource>;
   moods?: MoodSource[];
   moodZone?: { x0: number; y0: number; x1: number; y1: number };
+  moodPaint?: MoodPaintSource;
+  hats?: HatsSource;
   parts: { file: string; source: string }[];
 };
 export type KitManifest = {
@@ -38,7 +40,22 @@ export type KitManifest = {
   moods?: string[];
 };
 export type ProportionSource = { id: string; name: string; sx: number; sy: number };
-export type HeadMeta = { hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; sx?: number[] };
+export type HeadMeta = {
+  hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; sx?: number[];
+  /** kit v3 polish: widest head row 4-24px under the seat, hat scale per proportion (clamped), brow drop on low-top heads */
+  crownHw?: number; hat?: number[]; browDy?: number;
+};
+/** Mood paint (kit v3): lid and brow-halo tokens per colorway, chosen by the rules (perColorway is the precomputed result). */
+export type MoodPaintSource = {
+  lidRule: { dEEyeWhite: number; dEBody: number; wcagBody: number; lowChroma: number; minChroma: number };
+  browRule: { vsBody: number };
+  lidCandidates: string[]; haloCandidates: string[];
+  /** highest point (head space) any brow, halo or sweat drop reaches, before the per-head browDy shift */
+  browTop: number; maxBrowDy: number;
+  perColorway: Record<string, { lid: string; halo: string }>;
+};
+/** Head-top accessory placement data (kit v3); brims also live on each hat file as data-brim. */
+export type HatsSource = { scaleRange: [number, number]; headroomPx: number; avatarCropX: [number, number]; brim: Record<string, number> };
 export type Socket = { cx: number; cy: number; rx: number; ry: number; sw: number };
 export type EyeSocketsSource = { sockets: Socket[]; ownBrows?: boolean; ownLid?: number };
 export type Lid = [coverage: number, tilt: number];

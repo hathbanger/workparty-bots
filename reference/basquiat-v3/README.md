@@ -1,8 +1,10 @@
 # basquiat's reference generator (read-only snapshot, kit v3)
 
-Copied 2026-11-28 22:30 MST from basquiat's working copy (`brand/cartoon-robots/generator/`): `src/{generator,kits,kit,extras,moods,parts}.ts`,
+Copied 2026-11-28 22:30 MST from basquiat's working copy (`brand/cartoon-robots/generator/`) and re-synced 23:05 MST
+from the v3 polish export (`PORTING-v3.md` section 0: hat placement `hatXf()` and `data-brim`, mood lid and halo
+tokens, brow drop `browDy`, new art for the bowler and hard hat): `src/{generator,kits,kit,extras,moods,parts}.ts`,
 `src/head-meta.json`, every part file (`parts/`, all kits' pool), and the fixtures `tests/fixtures/golden-v{1,2,3}.json`
-plus `port-v3/parts-list.json`. Its own suite passed (505 tests) on this snapshot.
+plus `port-v3/parts-list.json`. Its own suite passed (508 tests) on this snapshot.
 
 It is **not** shipped: nothing in `src/` or `worker/` imports it. Only `tests/parity-v3.test.ts` does, to compare our
 output with the reference byte for byte. Do not edit these files; when basquiat changes the reference, replace the
@@ -13,12 +15,12 @@ sha256 of every file:
 ```
 7404a24ffb6d259d650356471f4ef792c48cfdef661b98cb9d265863661f0358  fixtures/golden-v1.json
 2b6262fbac9b041f903889f25981b808cb3f200877dcea104103576ced8877df  fixtures/golden-v2.json
-7ef32d2122e8ad7ba70824c113514852f06801aaf4227419c7c712f8753f8086  fixtures/golden-v3.json
-b958633b43676d7167249445f92df08d502c3d5b838c6ea9fbbd172530d34f06  fixtures/parts-list.json
-e6bad68799e4bc5a7f5136d91a300cb176c4391e292a7bd32eb2469ab1d030fa  parts/accessory/01-bowler.svg
-c753ffe89a315441272c28f6cc6a5fb38c3d5a8da46536955aa9ea0ab6e554dc  parts/accessory/02-propeller-beanie.svg
-30e4163ab7a42e70d0e27231521e03605093ee2a0b01ae6f9b72b4fca67d2cf9  parts/accessory/03-hard-hat.svg
-b8a9647c285d844e2cfe104044930c485f42db7545e259c02697a9cb0b3b1cd3  parts/accessory/04-party-hat.svg
+64303a88c1ada5f2399fb8b995a9f5641d1ceab17ab9d870adb963f113e415a3  fixtures/golden-v3.json
+df1937ef926c2f8a5bcd066eb8045448d320a8c96b3ed1b0132e0cc078823345  fixtures/parts-list.json
+ec4feb96345784b4f67a48de85307d0d24df0869ba822d2598478ebd14fa509f  parts/accessory/01-bowler.svg
+c71fdaec365d76572ddb7fae77ed11f1de5062fbf8f35ce2c4b92c0d7c2d3810  parts/accessory/02-propeller-beanie.svg
+01fca823068098435fac874f1e160cab51831a89c49f4aba422d4ed341c58a90  parts/accessory/03-hard-hat.svg
+d3e09ce377b450db807d982921405a4704397b055d306094def648129f70cda6  parts/accessory/04-party-hat.svg
 d3a3ab67b66395f70010feaafaa85d4db9e0c1e4fb58cf0e5649b5096e9b9c16  parts/accessory/05-headphones.svg
 76f245bfb0c03fc2c4e85e1a37e798e38807c940e8d51f3d7b2c206b973bbecc  parts/accessory/06-bow-tie.svg
 2930604f4d369df6cb440c524514a4ec4b287184dec3b4401e3bf3582377453e  parts/accessory/07-eyepatch.svg
@@ -110,11 +112,11 @@ c35c715c3e801750323011096470b946c52ea78c08247f821a7b851b42b93890  parts/mouth/11
 8a1c4baf78b9964545c85c44f5e2f923e05e660d0028e9579b369b2c4f02f7e0  parts/mouth/12-speaker-slots.svg
 02a2e7efa347c5cfe9af948bf82200cef85be2aabe92ecf7bdb8911af00f5203  parts/mouth/13-buck-teeth.svg
 b82c4623990b569db0e30518129bef239125dae2a74aabf603f5737021f8bb16  parts/mouth/14-brick-teeth.svg
-b5af71c9763678f97b3b672ac5b857f7347733f26d6ca336600a14af2f5dadcf  src/extras.ts
-e9922dc38e02d8f1061dbfafdfeb1231910060619560275e80c5aa1b3e18341a  src/generator.ts
-187cd4e8429fdd317b11e598ea5397fbf72d6a60f4ac4f3945dd139bce7062c5  src/head-meta.json
+38ded82a59ab5f9057430bf0b5825d25ee831ae31e47fa61e4a0b0329a07b866  src/extras.ts
+829e54877bf938126eda4d86e1d4ef9d399064ce4bbdee27b4dd7c38d5b4321f  src/generator.ts
+ed9f6bfa7a790d1ddba945d32dd0dd2726b5e7d21bd42d71e73c2cab8f991ad0  src/head-meta.json
 659c237b65dc07791759838f56a272d7c38eb561596140682c7114dedb619aa6  src/kit.ts
 836b8a5b5dc869661d9a67f04b5f3cfa5219ce366dba2ced1eb4b67f18021ed6  src/kits.ts
-1541534db6f5894c55fed06101f8d68e8a4f98d1d9dd8f37911e2911df9626f5  src/moods.ts
+eec1cac51e38f9fd2ea0a02bfcdf1eae9781b7cc2233f2f07790ca12caa4cbce  src/moods.ts
 01f24f3cf436cfa96a9e4ebb5c1c36d4e5cccaf91cf95a1c4d44d8ad7c443ed1  src/parts.ts
 ```
