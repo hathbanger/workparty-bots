@@ -34,7 +34,7 @@ const counts = { head: PARTS.head.length, eyes: PARTS.eyes.length, mouth: PARTS.
 $('#app').innerHTML = `
 <div class="wrap">
   <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> <span>bots.workparty.dev · Cartoon robots<span class="sep"> ·</span></span> <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === K ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT ? ' (default)' : ''}</option>`).join('')}</select></label></div>
-  <h1>Tin Can Crew generator<span class="stop">.</span></h1>
+  <h1>Workparty bots generator<span class="stop">.</span></h1>
   <p class="lede">Every agent gets a robot. Hash the agent's ID, pick one part per slot, and the same ID always draws the same robot, down to the byte. As an API: <code>/{id}.svg</code> and <code>/{id}.png?size=32..512</code>, pinned per kit with <code>?kit=v1</code>.</p>
   <div class="stats">
     <div><b>${counts.head}</b><span>Heads</span></div>
@@ -71,7 +71,7 @@ $('#app').innerHTML = `
   </section>
 
   <section id="crew">
-    <header><div><h2>Crews <span class="tag">Proposed mode</span></h2><p>Model picks the head and colorway. Role or system prompt picks the eyes and antenna. Agents from one model look related.</p></div></header>
+    <header><div><h2>By model and role <span class="tag">Proposed mode</span></h2><p>Model picks the head and colorway. Role or system prompt picks the eyes and antenna. Agents from one model look related.</p></div></header>
     <div class="crew-inputs">
       <div><div class="cap">Models (sample names)</div><div class="inrow" id="models"></div></div>
       <div><div class="cap">Roles or system prompts (sample)</div><div class="inrow roles" id="roles"></div></div>

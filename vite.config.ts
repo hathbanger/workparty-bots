@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-// Two pages: / is the home page (index.html), /generator.html is the Tin Can Crew generator.
+// Two pages: / is the home page (index.html), /generator.html is the robot generator.
 export default defineConfig({
   build: { rollupOptions: { input: { index: 'index.html', generator: 'generator.html' } } },
 });

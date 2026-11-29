@@ -55,7 +55,7 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
   if (crop !== 'full' && crop !== 'avatar') return error(400, 'crop must be "avatar" or "full"');
 
   const model = q.get('model') ?? undefined, role = q.get('role') ?? undefined;
-  if ((model === undefined) !== (role === undefined)) return error(400, 'crew mode needs both model and role');
+  if ((model === undefined) !== (role === undefined)) return error(400, 'model and role must be given together');
   if (model !== undefined && (model.length > MAX_ID_LENGTH || role!.length > MAX_ID_LENGTH)) return error(400, `model and role must be at most ${MAX_ID_LENGTH} characters`);
 
   return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role };
