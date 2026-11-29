@@ -36,7 +36,7 @@ describe('golden self-test (proves the comparison catches drift, on a scratch co
       for (const c of readCases(dir)) expect(compareCase(kit, dir, c)).toBeNull();
       const victim = cases[3];
       const svg = renderSvg({ kit, ...victim }).svg;
-      writeFileSync(join(dir, victim.file), svg.replace('stroke-width="6"', 'stroke-width="5"'));
+      writeFileSync(join(dir, victim.file), svg.replace(/stroke-width="[\d.]+"/, 'stroke-width="99"'));
       expect(compareCase(kit, dir, victim)).toMatch(/differs from golden/);
       rmSync(join(dir, cases[0].file));
       expect(compareCase(kit, dir, cases[0])).toMatch(/missing/);

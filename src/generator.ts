@@ -10,7 +10,7 @@ export type Robot = { kit: Kit; pick: Pick; parts: Record<Slot, Part>; colorway:
 const enc = new TextEncoder();
 /** Domain-separated, kit-versioned hash: sha256("wp-robot/v<kit>/<domain>:" + NFC(value)). */
 export function hash(kit: Kit, domain: string, value: string): Uint8Array {
-  return sha256(enc.encode(`wp-robot/v${kit.version}/${domain}:${value.normalize('NFC')}`));
+  return sha256(enc.encode(`wp-robot/v${kit.hashVersion}/${domain}:${value.normalize('NFC')}`));
 }
 /** Big-endian uint16 at byte offset 2*k, reduced mod count. */
 export const slice = (h: Uint8Array, k: number, count: number) => ((h[2 * k] << 8) | h[2 * k + 1]) % count;

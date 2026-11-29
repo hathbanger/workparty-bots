@@ -8,7 +8,7 @@ robot, down to the byte. It does the job RoboHash does today, in Workparty's own
 GET /{id}.svg                       full-body robot, 256 px, transparent background
 GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything else is a 400
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
-    ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
+    ?kit=v1 | ?kit=1                pin a kit version (v1, v2, v5); unknown kits are a 404; default is kits/config.json (v2)
     ?model=…&role=…                 model + role mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
@@ -24,8 +24,9 @@ and cached at the edge. The UI is the vite build, embedded into the Worker at bu
 ## Home page
 
 `index.html` + `src/home/` (design: basquiat's "Face check", redesign/bots-tap-home). Every robot image on it comes
-from `robotSrc()` in `src/home/robot.ts`, which calls the render API with no `?kit=` (so the default kit draws it).
-When the look model changes, change that one function. Setup commands and the prompt in `src/home/content.ts` are
+from `robotSrc()` in `src/home/robot.ts`, which always asks the render API for the page kit explicitly
+(`?kit=<uiKit>`, now `?kit=v5`; embed snippets too). A bare `/<id>.svg` means `defaultKit` (v2) and is cached
+immutable for a year, so the page never relies on it. When the look model changes, change that one function. Setup commands and the prompt in `src/home/content.ts` are
 copied verbatim from https://workparty.dev/agents/setup.md and pinned by `tests/home.test.ts`. There is no gallery
 of agents until a real list of production-verified agents exists.
 
@@ -46,7 +47,17 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   Workparty adopts this service it should store the kit version with each agent the first time it draws one and
   always pass `?kit=` (or keep using the default), so new kits never change an existing face.
 - **Released now:** v1 (basquiat's first 36 parts, 6 colorways) and v2 (basquiat's retro-cartoon kit, 36 parts,
-  21 colorways, likeness guard that keeps visors off gray bodies). Both were released 2026-11-28.
+  21 colorways, likeness guard that keeps visors off gray bodies), both released 2026-11-28; and v5 (2026-11-29).
+- **Style kits.** A kit.json with `"base": N` and a `"style"` has no parts folder: it draws exactly kit vN's robots
+  (same hash domain `wp-robot/vN/`, parts, colorways, guard and combinations) and restyles the drawing in
+  `src/render.ts` `draw()`. **v5** = v2 + style `thin` (weight 0.35, light fix): every ink stroke through
+  `applyWeight` (`src/styles/weight.ts`, basquiat's mob-layer weight pass); fills and shapes never change. It is
+  released and frozen like any kit, and pinned to basquiat's `composeThin` by `tests/parity-v5.test.ts`.
+- **Page kit vs API default.** `kits/config.json` `uiKit` (now **v5**) is what the home page and `/generator.html`
+  show; both always send `?kit=v5`. `defaultKit` (v2, immutable) is still what a URL without `?kit=` draws.
+  `uiKit` must be a released kit (check-kits). `/kits.json` reports both (`default`, `uiKit`).
+- **Served notes.** `/kits.json` serves each kit's notes with the old "Tin Can Crew" prefix shown as "Workparty
+  bots" (`servedNotes()` in `src/api.ts`); released kit.json files are frozen, so the text on disk stays.
 
 ## Adding a part (no code edits)
 

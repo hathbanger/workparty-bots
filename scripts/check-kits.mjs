@@ -58,6 +58,11 @@ export function checkKits({ root, baseLock, baseConfig } = {}) {
   if (!dirs.includes(config.defaultKit)) errors.push(`kits/config.json: defaultKit "${config.defaultKit}" does not exist`);
   const released = Object.keys(lock).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
   if (released.length && !released.includes(config.defaultKit)) errors.push(`kits/config.json: defaultKit must be a released kit (${released.join(', ')}), got "${config.defaultKit}"`);
+  // The page kit (uiKit) may move to a newer kit; it never changes what an API URL draws. It must be released.
+  if (config.uiKit !== undefined) {
+    if (!dirs.includes(config.uiKit)) errors.push(`kits/config.json: uiKit "${config.uiKit}" does not exist`);
+    else if (released.length && !released.includes(config.uiKit)) errors.push(`kits/config.json: uiKit must be a released kit (${released.join(', ')}), got "${config.uiKit}"`);
+  }
   if (baseConfig && baseLock && baseLock[baseConfig.defaultKit] && config.defaultKit !== baseConfig.defaultKit) {
     errors.push(`kits/config.json: defaultKit was the released kit ${baseConfig.defaultKit} on the base branch and can never change`);
   }

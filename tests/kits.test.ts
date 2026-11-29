@@ -9,6 +9,8 @@ import { pickForId } from '../src/generator';
 import { DEFAULT_KIT, KITS, KIT_SETTINGS, RELEASED_KITS, SERVED_KITS, buildKit, getKit } from '../src/kits';
 import type { KitSource } from '../src/kit-source';
 
+/** Kits with part files of their own (style kits, kit.json "base", draw their base kit's parts). */
+const PARTS_KITS = KITS.filter((k) => !k.base);
 const scratch = () => {
   const root = mkdtempSync(join(tmpdir(), 'kits-'));
   cpSync('kits', join(root, 'kits'), { recursive: true });
@@ -17,7 +19,7 @@ const scratch = () => {
 const writeJson = (p: string, v: unknown) => writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
 /** In the scratch copy, copy the newest kit to a new version and release it with a valid lock entry. */
 function releaseInScratch(root: string) {
-  const from = KITS[KITS.length - 1], version = from.version + 1, name = `v${version}`, dir = join(root, 'kits', name);
+  const from = PARTS_KITS[PARTS_KITS.length - 1], version = KITS[KITS.length - 1].version + 1, name = `v${version}`, dir = join(root, 'kits', name);
   cpSync(join(root, 'kits', from.name), dir, { recursive: true });
   const meta = JSON.parse(readFileSync(join(dir, 'kit.json'), 'utf8'));
   writeJson(join(dir, 'kit.json'), { ...meta, version, status: 'released', released: '2026-01-01' });
@@ -42,13 +44,14 @@ describe('registry', () => {
       expect(k.name).toBe(`v${k.version}`);
       expect(k.all.length).toBeGreaterThan(0);
       expect(k.colorways.length).toBeGreaterThan(0);
-      for (const p of k.all) expect(p.file.startsWith(`kits/${k.name}/parts/${p.slot}/`)).toBe(true);
+      // a style kit's parts are its base kit's files
+      for (const p of k.all) expect(p.file.startsWith(`kits/${(k.base ?? k).name}/parts/${p.slot}/`)).toBe(true);
     }
   });
   it('dropping a part file into a kit registers it with no code edits', () => {
     const root = scratch();
     try {
-      const kit = KITS[KITS.length - 1];
+      const kit = PARTS_KITS[PARTS_KITS.length - 1];
       const head = kit.parts.head[0];
       const n = kit.parts.head.length + 1;
       const file = join(root, 'kits', kit.name, 'parts', 'head', `${String(n).padStart(2, '0')}-test-drop-in.svg`);
@@ -107,7 +110,7 @@ describe('released-kit immutability (scripts/check-kits.mjs)', () => {
     try {
       const { name, dir } = releaseInScratch(root);
       expect(checkKits({ root })).toEqual([]);
-      const part = join(dir, 'parts', 'head', KITS[KITS.length - 1].parts.head[0].file.split('/').pop()!);
+      const part = join(dir, 'parts', 'head', PARTS_KITS[PARTS_KITS.length - 1].parts.head[0].file.split('/').pop()!);
       const orig = readFileSync(part, 'utf8');
       writeFileSync(part, orig + ' ');
       expect(checkKits({ root }).join('\n')).toMatch(new RegExp(`released kit ${name}: parts/head/.* changed`));
@@ -147,6 +150,24 @@ describe('released-kit immutability (scripts/check-kits.mjs)', () => {
       writeJson(join(root, 'kits', 'config.json'), baseConfig);
       writeJson(lockPath, { ...baseLock, [name]: { ...baseLock[name], tree: '0'.repeat(64) } });
       expect(checkKits({ root }).join('\n')).toMatch(/tree hash/);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+  it('uiKit (the page kit) may differ from defaultKit but must be a released kit, and never moves defaultKit', () => {
+    const root = scratch();
+    try {
+      const cfgPath = join(root, 'kits', 'config.json');
+      const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
+      expect(cfg.uiKit).not.toBe(cfg.defaultKit);
+      expect(checkKits({ root, baseLock: JSON.parse(readFileSync(join(root, 'kits', 'lock.json'), 'utf8')), baseConfig: { ...cfg, uiKit: cfg.defaultKit } })).toEqual([]);
+      writeJson(cfgPath, { ...cfg, uiKit: 'v999' });
+      expect(checkKits({ root }).join('\n')).toMatch(/uiKit "v999" does not exist/);
+      const meta = JSON.parse(readFileSync(join(root, 'kits', cfg.uiKit, 'kit.json'), 'utf8'));
+      const lock = JSON.parse(readFileSync(join(root, 'kits', 'lock.json'), 'utf8'));
+      delete lock[cfg.uiKit];
+      writeJson(join(root, 'kits', 'lock.json'), lock);
+      writeJson(join(root, 'kits', cfg.uiKit, 'kit.json'), { ...meta, status: 'draft' });
+      writeJson(cfgPath, cfg);
+      expect(checkKits({ root }).join('\n')).toMatch(/uiKit must be a released kit/);
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 });
