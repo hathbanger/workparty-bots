@@ -110,7 +110,7 @@ describe('home page New robot button', () => {
     expect(main).toContain("from './handle'");
     expect(main).toContain('randomHandle()');
     expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
-    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) })");
+    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim })");
     expect(main).toContain("newRobot.addEventListener('click'");
     // Clicking New robot must not assign to the input; only the initial URL id does.
     const assignments = [...main.matchAll(/input\.value\s*=/g)];
