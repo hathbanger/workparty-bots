@@ -48,6 +48,7 @@
       </div>
     </div>
     <div class="big">
+      <p class="sig-line" id="sig-line" hidden></p>
       <img id="big" width="440" height="440" alt="Example robot" />
       <p class="state-msg" id="state-msg" hidden></p>
     </div>
@@ -59,6 +60,7 @@
         <figure><img data-size="32" width="32" height="32" alt="" /><figcaption>32</figcaption></figure>
       </div>
     </figcaption>
+    <p class="unsigned-line" id="unsigned-line" hidden>Blank plate: not signed by a TAP key yet. <a href="#claim">Claim it in three steps</a></p>
     <p class="sr-only" id="live" aria-live="polite"></p>
   </figure>
 </div></div></div>
@@ -109,6 +111,7 @@ POST https://workparty.dev/v1/session {}
         <tr><td>GET /{id}.png?size=32..512</td><td>PNG at that size</td></tr>
         <tr><td>&amp;crop=avatar</td><td>Square head-and-shoulders crop</td></tr>
         <tr><td>?kit=v1 · v2 · v5</td><td>Pin a frozen kit (this page draws v5; no ?kit= means v2)</td></tr>
+        <tr><td>?kit=v5&amp;claim=…</td><td>TAP chest plate: the claim id from /claims/{id}.json (signed), latest, or none (blank)</td></tr>
         <tr><td>GET /kits.json</td><td>Kits, the default and part counts</td></tr>
       </tbody>
     </table>

@@ -2,7 +2,7 @@
 // All robot images come from robotSrc() (./robot.ts); this file never builds an image URL itself.
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
 import { randomHandle } from './handle';
-import { MAX_HANDLE_LENGTH, embedSnippets as snippets, robotSrc } from './robot';
+import { MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, robotSrc, signedLine, type ClaimInfo } from './robot';
 import { UI_KIT_NAME } from '../generated/ui-kit';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -20,6 +20,8 @@ const err = $<HTMLElement>('#handle-err');
 const live = $<HTMLElement>('#live');
 const sizes = Array.from(document.querySelectorAll<HTMLImageElement>('#sizes img'));
 const newRobot = $<HTMLButtonElement>('#new-robot');
+const sig = $<HTMLElement>('#sig-line');
+const unsig = $<HTMLElement>('#unsigned-line');
 
 let current = '';
 /** Last handle from "New robot". Shown when the input is empty; never written into the input or the URL. */
@@ -37,8 +39,18 @@ function hrefFor(handle: string): string {
   return `/?id=${encodeURIComponent(handle)}`;
 }
 
+/** The agent's verified TAP claim, looked up by the Worker on workparty.dev. Any failure reads as unsigned (blank plate). */
+async function lookupClaim(handle: string): Promise<ClaimInfo> {
+  try {
+    const r = await fetch(claimUrl(handle), { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return { signed: false, claim: null };
+    const j = (await r.json()) as ClaimInfo;
+    return j.signed && typeof j.claim === 'string' ? j : { signed: false, claim: null };
+  } catch { return { signed: false, claim: null }; }
+}
+
 /** Paint the example card. Does not touch the typed input, the address bar, or embed snippets. */
-function setCard(handle: string, mode: 'example' | 'live') {
+async function setCard(handle: string, mode: 'example' | 'live') {
   name.textContent = handle;
   name.href = hrefFor(handle);
   useThis.href = hrefFor(handle);
@@ -52,8 +64,16 @@ function setCard(handle: string, mode: 'example' | 'live') {
     setState('error', "Couldn't draw this robot right now. Try again.");
     live.textContent = "Couldn't load the robot.";
   };
-  big.src = robotSrc(handle, { crop: 'full' });
-  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) });
+  // Chest plate: examples (and "New robot" handles) are unsigned, so the blank plate with no lookup. A typed handle
+  // asks the Worker for its verified TAP claim first; the Worker draws the signed plate only for that claim.
+  sig.hidden = true; unsig.hidden = true;
+  const info: ClaimInfo = mode === 'live' ? await lookupClaim(handle) : { signed: false, claim: null };
+  if (my !== token) return;
+  const claim = info.signed && info.claim ? info.claim : 'none';
+  if (info.signed) { sig.textContent = signedLine(info.verified_at); sig.hidden = false; }
+  else if (mode === 'live') unsig.hidden = false;
+  big.src = robotSrc(handle, { crop: 'full', claim });
+  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim });
 }
 
 function syncSnippetsAndUrl(handle: string) {
@@ -76,11 +96,11 @@ function render(raw: string, force = false) {
   if (!force && handle === current && stage.dataset.state !== 'error') return;
   current = handle;
   if (handle) {
-    setCard(handle, 'live');
+    void setCard(handle, 'live');
     syncSnippetsAndUrl(handle);
     return;
   }
-  setCard(previewHandle || EXAMPLE, 'example');
+  void setCard(previewHandle || EXAMPLE, 'example');
   syncSnippetsAndUrl('');
 }
 
@@ -90,7 +110,7 @@ form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer)
 
 newRobot.addEventListener('click', () => {
   previewHandle = randomHandle();
-  setCard(previewHandle, 'example');
+  void setCard(previewHandle, 'example');
 });
 
 // Static copy, set from content.ts so it stays verbatim with setup.md.
