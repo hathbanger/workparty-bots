@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "gen": "node scripts/gen-registry.mjs && node scripts/embed-ui.mjs --stub-if-missing",
+    "gen": "node scripts/gen-registry.mjs && node scripts/embed-fonts.mjs && node scripts/embed-ui.mjs --stub-if-missing",
     "predev": "npm run gen",
     "dev": "vite --host 127.0.0.1 --port 5317 --strictPort",
     "pretypecheck": "npm run gen",
