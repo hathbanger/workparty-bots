@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="panel-number" data-name="Panel number" data-target="body" data-spot="torso-right">
+<rect x="142" y="174" width="24" height="20" rx="3" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<g data-digits="07">
+<path d="M146 178L152 178M152 178L152 184M152 184L152 190M146 190L152 190M146 184L146 190M146 178L146 184M156 178L162 178M162 178L162 184M162 184L162 190" fill="none" stroke="@ink" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>

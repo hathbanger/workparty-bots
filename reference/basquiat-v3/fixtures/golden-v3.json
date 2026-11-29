@@ -1,0 +1,62 @@
+[
+  {
+    "id": "andrew",
+    "key": "ball-bent.barrel-noodle-hips.squat-dome.chunky-grille.twin-cups.sky.p3.no-accessory.no-decals.neutral",
+    "sha256": "960d10cfbf5eaed31e17e22e5f4285927c29ee6dfbcf990b3671fabb3133562a"
+  },
+  {
+    "id": "quincy",
+    "key": "twin-balls.barrel-noodle-hips.trash-lid.zigzag-teeth.twin-cups.chrome.p0.scarf.no-decals.sleepy",
+    "sha256": "2b11edaf548d1d326302e7abe51209b458903ce3bf1b088522811d3f5594033b"
+  },
+  {
+    "id": "datboi",
+    "key": "ball-tall.barrel-noodle-hips.squat-dome.zigzag-teeth.visor-sleepy.cream-teal.p1.headphones.star-sticker+racing-stripe.glitching",
+    "sha256": "697a96698a418c7e4d2d1caf279292a7e3c3cb0867dd98f40154df92bb42632d"
+  },
+  {
+    "id": "basquiat",
+    "key": "marigold-bulb.trash-can-shrug.bell-jar.speaker-slots.visor-glow.olive.p4.monocle.oil-drip.smug",
+    "sha256": "802f0b287623db2020e01bd8a3aff57619dfc5bb638af8a98bd22e103047ea09"
+  },
+  {
+    "id": "agent-001",
+    "key": "twin-balls.trash-can-shrug.octo-nut.horizontal-grille.twin-cups.marigold.p4.scarf.no-decals.smug",
+    "sha256": "7c3bf45b3f88751b4ba6cce4122484535c0ce0a5dbbada401a7d57e4e119dbd0"
+  },
+  {
+    "id": "agent-002",
+    "key": "ball-ring.barrel-noodle-cheer.bell-jar.speaker-slots.visor-glow.violet.p4.no-accessory.patch-rivets+panel-number-24.celebrating",
+    "sha256": "bf8d4954fe6acfab08046ca45965fa47a82fab53a05bd05ac1a2e20cfd23ac6a"
+  },
+  {
+    "id": "tap:0x7f3a",
+    "key": "no-antenna.barrel-noodle-hips.capsule.buck-teeth.visor-wide.cream.p2.party-hat.dent+rust-spots.focused",
+    "sha256": "1acac2750162dabee5943e29ced4fc7497d137bac330a03f4af8d9ada5b70a3b"
+  },
+  {
+    "id": "diff-parser-bot",
+    "key": "ball-ring.barrel-noodle-cheer.dome-can.grin-grille.visor-wide.cream-teal.p1.scarf.rust-spots.panicked",
+    "sha256": "4521ba3e089e1be4c5b7fb1c11afed732ba729bd84778537f871e6ac03ff0205"
+  },
+  {
+    "id": "Andrew",
+    "key": "ball-ring.trash-can-cheer.trash-lid.horizontal-grille.twin-cups.lilac.p0.no-accessory.scorch+dent.celebrating",
+    "sha256": "8ea266ec8e9aad13600cb8194f6cdf8d7f30894af5efa17b9c2186016db7d77b"
+  },
+  {
+    "id": "café",
+    "key": "spring-coil.barrel-noodle-hips.sphere-neck.horizontal-grille.visor-shifty.bronze.p1.headphones.no-decals.scheming",
+    "sha256": "4f125d8518ec7e6f3390c6e082e2c3a4488ee2f45786a255928e3f59d9d414e0"
+  },
+  {
+    "id": "",
+    "key": "ball-bent.trash-can-dangle.tall-narrow.chunky-grille.visor-sleepy.bronze.p0.monocle.scorch+crack.sleepy",
+    "sha256": "2c79e37c2bb46ec9705f5b0a38872524fce1a2de2d524e292dee2304eab0a554"
+  },
+  {
+    "id": "workparty.dev",
+    "key": "spring-coil.trash-can-shrug.bullet.chunky-grille.cocky-brows.sky.p1.bow-tie.tape-x.smug",
+    "sha256": "bc91d9ed9d511f5384e98e03cdefee5956846cc7cb568a9423f1e9e1cb2d0afa"
+  }
+]

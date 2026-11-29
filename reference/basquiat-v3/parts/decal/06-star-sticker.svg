@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="star-sticker" data-name="Star sticker" data-target="body" data-spot="torso-left">
+<polygon points="100,173 102.65,179.36 109.51,179.91 104.28,184.39 105.88,191.09 100,187.5 94.12,191.09 95.72,184.39 90.49,179.91 97.35,179.36" fill="@eyeWhite" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<circle cx="100" cy="184" r="2" fill="@accent"/>
+</svg>

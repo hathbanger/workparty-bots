@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="capsule" data-name="Capsule">
+<rect x="82" y="44" width="92" height="98" rx="30" fill="@body"/>
+<path d="M150 46Q174 48 174 74L174 112Q174 140 150 142Z" fill="@shade"/>
+<path d="M96 66L96 120" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<rect x="82" y="44" width="92" height="98" rx="30" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<circle cx="78" cy="92" r="5" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="178" cy="92" r="5" fill="@metal" stroke="@ink" stroke-width="3"/>
+</svg>

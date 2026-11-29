@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="tall-dome" data-name="Tall rounded can">
+<path d="M82 136L82 72A46 28 0 0 1 174 72L174 136A46 10 0 0 1 82 136Z" fill="@body"/>
+<path d="M148.7 47A46 28 0 0 1 174 72L174 136A46 10 0 0 1 148.7 144.93Z" fill="@shade"/>
+<path d="M99.48 58.03L99.48 132" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M82 128A46 10 0 0 0 174 128" fill="none" stroke="@ink" stroke-width="3"/>
+<path d="M82 136L82 72A46 28 0 0 1 174 72L174 136A46 10 0 0 1 82 136Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<circle cx="78" cy="100" r="5" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="178" cy="100" r="5" fill="@metal" stroke="@ink" stroke-width="3"/>
+</svg>

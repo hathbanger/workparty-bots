@@ -147,3 +147,106 @@ describe('validation and other routes', () => {
     expect(((await r.json()) as any).commit).toBe('test');
   });
 });
+
+describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
+  const pv = (path: string, init?: RequestInit) => handle(new Request(`https://workparty-bots-preview.example${path}`, init), { rasterize, commit: 'test', serveDrafts: true, preview: true });
+  const V3 = KITS.find((k) => k.name === 'v3')!;
+  it('production (no serveDrafts) does not serve the draft kit: ?kit=3 is 404, the default stays v2', async () => {
+    expect(V3.status).toBe('draft');
+    expect((await get('/basquiat.svg?kit=3')).status).toBe(404);
+    expect((await get('/basquiat.svg?kit=v3')).status).toBe(404);
+    expect(DEFAULT_KIT.name).toBe('v2');
+    expect((await get('/basquiat.svg')).headers.get('x-robot-kit')).toBe('v2');
+    expect((await get('/healthz')).headers.get('x-robots-tag')).toBeNull();
+  });
+  it('a preview serves v3 for ?kit=3 with a short draft cache, keeps v2 as the default, and is noindex everywhere', async () => {
+    const r = await pv('/basquiat.svg?kit=3');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('x-robot-kit')).toBe('v3');
+    expect(r.headers.get('x-robot-kit-status')).toBe('draft');
+    expect(r.headers.get('cache-control')).toBe(DRAFT_CACHE);
+    expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    expect(await r.text()).toContain('data-kit="3"');
+    const d = await pv('/basquiat.svg');
+    expect(d.headers.get('x-robot-kit')).toBe('v2');
+    expect(await d.text()).toBe(await (await get('/basquiat.svg')).text());
+    const h = await (await pv('/healthz')).json() as any;
+    expect(h.defaultKit).toBe('v2');
+    expect(h.kits).toContain('v3 (draft)');
+    expect(await (await pv('/robots.txt')).text()).toContain('Disallow: /');
+    expect((await pv('/nope')).headers.get('x-robots-tag')).toBe('noindex, nofollow');
+  });
+  it('?mood= overrides the hashed mood on v3', async () => {
+    for (const m of V3.extras!.moods) {
+      const r = await pv(`/datboi.svg?kit=3&mood=${m.id}`);
+      expect(r.status, m.id).toBe(200);
+      expect(r.headers.get('x-mood-fallback'), m.id).toBeNull();
+      expect(r.headers.get('x-robot-key')!.endsWith(`.${m.id}`), m.id).toBe(true);
+      expect(await r.text()).toBe(renderSvg({ kit: V3, id: 'datboi', crop: 'full', size: 256, mood: m.id }).svg);
+    }
+    expect((await pv('/datboi.png?kit=3&mood=smug&size=64')).headers.get('content-type')).toBe('image/png');
+  });
+  it('an unknown ?mood= never breaks the image: 200, the exact no-mood bytes and ETag, same cache policy, and X-Mood-Fallback', async () => {
+    const cases: [string, string, string][] = [
+      // [request suffix, no-mood suffix, expected header]
+      ['?kit=3&mood=bogus', '?kit=3', 'bogus'],
+      ['?kit=3&mood=BAD!', '?kit=3', 'BAD!'],
+      ['?kit=3&mood=', '?kit=3', ''],
+      ['?kit=3&mood=%F0%9F%A4%96%0Ax', '?kit=3', encodeURIComponent('🤖\nx')],
+      ['?kit=3&mood=' + 'z'.repeat(300), '?kit=3', 'z'.repeat(64)],
+      ['?kit=3&mood=bogus&crop=avatar&size=48', '?kit=3&crop=avatar&size=48', 'bogus'],
+      ['?kit=3&mood=bogus&model=m&role=r', '?kit=3&model=m&role=r', 'bogus'],
+      ['?kit=3&mood=bogus&group=a2,a3', '?kit=3&group=a2,a3', 'bogus'],
+      // matching is exact and case-sensitive (basquiat's reference contract)
+      ['?kit=3&mood=NEUTRAL', '?kit=3', 'NEUTRAL'],
+      ['?kit=3&mood=%20smug', '?kit=3', encodeURIComponent(' smug')],
+      ['?kit=3&mood=..%2Fetc', '?kit=3', encodeURIComponent('../etc')],
+      ['?kit=3&mood=constructor', '?kit=3', 'constructor'],
+      ['?kit=3&mood=__proto__', '?kit=3', '__proto__'],
+      ['?kit=3&mood=7', '?kit=3', '7'],
+      ['?mood=smug', '', 'smug'], // the default kit (v2) has no moods
+      ['?kit=1&mood=smug', '?kit=1', 'smug'],
+    ];
+    for (const [q, base, hdr] of cases) for (const ext of ['svg', 'png']) {
+      const r = await pv(`/datboi.${ext}${q}`), b = await pv(`/datboi.${ext}${base}`);
+      expect(r.status, q).toBe(200);
+      expect(r.headers.get('x-mood-fallback'), q).toBe(hdr);
+      expect(b.headers.get('x-mood-fallback'), base).toBeNull();
+      expect(await bytes(r), `${ext}${q}`).toEqual(await bytes(b));
+      for (const h of ['etag', 'cache-control', 'content-type', 'x-robot-key', 'x-robot-kit']) expect(r.headers.get(h), `${h} ${q}`).toBe(b.headers.get(h));
+    }
+    // conditional requests still work on the fallback URL, with the no-mood ETag
+    const etag = (await pv('/datboi.svg?kit=3')).headers.get('etag')!;
+    const nm = await pv('/datboi.svg?kit=3&mood=bogus', { headers: { 'If-None-Match': etag } });
+    expect(nm.status).toBe(304);
+    expect(nm.headers.get('x-mood-fallback')).toBe('bogus');
+    // production too, and the header is exposed to browsers
+    const prod = await get('/basquiat.svg?mood=bogus');
+    expect(prod.status).toBe(200);
+    expect(await prod.text()).toBe(await (await get('/basquiat.svg')).text());
+    expect(prod.headers.get('access-control-expose-headers')).toContain('X-Mood-Fallback');
+  });
+  it('?group= decorrelates mouths across the group on v3 (set semantics), and is 400 where unsupported', async () => {
+    const ids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'];
+    const mouths = await Promise.all(ids.map(async (id) => {
+      const r = await pv(`/${id}.svg?kit=3&group=${ids.filter((x) => x !== id).join(',')}`);
+      expect(r.status).toBe(200);
+      return r.headers.get('x-robot-key')!.split('.')[3];
+    }));
+    expect(new Set(mouths).size).toBe(8);
+    const a = await (await pv(`/a1.svg?kit=3&group=a2,a3`)).text(), b = await (await pv(`/a1.svg?kit=3&group=a3,a2,a3,a1`)).text();
+    expect(a).toBe(b);
+    expect((await get('/a1.svg?group=a2')).status).toBe(400);
+    expect((await pv('/a1.svg?kit=3&group=a2&model=m&role=r')).status).toBe(400);
+    expect((await pv(`/a1.svg?kit=3&group=${Array.from({ length: 65 }, (_, i) => `g${i}`).join(',')}`)).status).toBe(400);
+  });
+  it('/kits.json on the preview lists v3 modifiers', async () => {
+    const j = await (await pv('/kits.json')).json() as any;
+    const v3 = j.kits.find((k: any) => k.name === 'v3');
+    expect(v3.status).toBe('draft');
+    expect(v3.moods).toHaveLength(8);
+    expect(v3.accessories).toHaveLength(11);
+    expect(v3.proportions).toHaveLength(5);
+    expect(j.default).toBe('v2');
+  });
+});

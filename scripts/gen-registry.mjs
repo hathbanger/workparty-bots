@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KITS = process.env.KITS_DIR ?? join(ROOT, 'kits');
 const OUT = process.env.REGISTRY_OUT ?? join(ROOT, 'src', 'generated', 'registry.ts');
-const SLOTS = ['antenna', 'body', 'head', 'mouth', 'eyes'];
+const SLOTS = ['antenna', 'body', 'head', 'mouth', 'eyes', 'accessory', 'decal'];
 
 const errors = [];
 const kits = [];

@@ -1,7 +1,7 @@
 // Kit loader. Every kit lives in kits/vN/ (kit.json + parts/<slot>/NN-id.svg) and is picked up by the
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
-import type { KitSource, LikenessGuard } from './kit-source';
+import type { EyeSocketsSource, HatsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodPaintSource, MoodSource, ProportionSource } from './kit-source';
 import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
@@ -21,17 +21,50 @@ export type Kit = {
   paletteHex: Set<string>;
   colorways: Colorway[];
   likenessGuard?: LikenessGuard;
+  /** kit.json manifest (kit v3+): hash order per slot. Absent for v1 and v2, whose hash order is file order. */
+  manifest?: KitManifest;
+  /** Hashed parts per slot, in hash order (the kit's manifest, else file-name order). */
   parts: Record<Slot, Part[]>;
+  /** Every core part file, including pose-only bodies. */
   all: Part[];
+  /** Every body the kit can draw: the hashed bodies plus pose-only bodies (mood arm poses). */
+  bodyPool: Part[];
+  /** Extra paint tokens (decals, accessories) resolved to hex. */
+  neutrals?: Record<string, string>;
+  /** Proportion modifier (kit v3+); index 0 is the identity. */
+  proportions?: ProportionSource[];
+  headMeta?: Record<string, HeadMeta>;
+  maxHeadHalfWidth: number;
+  hatSeat: number;
+  groupMode: boolean;
+  /** Kit v3 extras: accessories (slice index 0 = none), 0-2 decals, moods. */
+  extras?: Extras;
+};
+export type Anchor = 'head-top' | 'ears' | 'neck' | 'face' | 'back';
+/** brim (head-top only, data-brim): how far the hat reaches below its base line y 46, ink included. */
+export type Accessory = { id: string; name: string; file: string; order: number; source: string; inner: string; since: number; anchor: Anchor; z: number; brim?: number };
+export type DecalTarget = 'head' | 'body';
+export type Decal = { id: string; name: string; file: string; order: number; source: string; inner: string; since: number; target: DecalTarget; spot: string };
+export type Mood = MoodSource;
+export type Extras = {
+  accessories: Accessory[]; decals: Decal[]; moods: Mood[];
+  eyeSockets: Record<string, EyeSocketsSource>;
+  decalCountTable: number[];
+  poseBodies: Part[];
+  moodZone?: { x0: number; y0: number; x1: number; y1: number };
+  moodPaint?: MoodPaintSource;
+  hats?: HatsSource;
 };
 
 const PART_PATH = /^kits\/v(\d+)\/parts\/([a-z]+)\/(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.svg$/;
+export const EXTRA_SLOTS = ['accessory', 'decal'] as const;
+const rootAttr = (src: string, a: string) => src.match(new RegExp(`<svg[^>]*\\s${a}="([^"]*)"`))?.[1];
 
 export function parsePart(file: string, source: string): Part {
   const m = file.match(PART_PATH);
   if (!m) throw new Error(`Bad part path ${file} (want kits/vN/parts/<slot>/NN-kebab-id.svg)`);
   const [, , slot, order, id] = m;
-  if (!(SLOTS as readonly string[]).includes(slot)) throw new Error(`Unknown slot in ${file}`);
+  if (!(SLOTS as readonly string[]).includes(slot) && !(EXTRA_SLOTS as readonly string[]).includes(slot)) throw new Error(`Unknown slot in ${file}`);
   const name = source.match(/data-name="([^"]+)"/)?.[1] ?? id;
   const since = Number(source.match(/data-kit="(\d+)"/)?.[1] ?? NaN);
   const inner = source.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim();
@@ -58,23 +91,89 @@ function checkGuard(src: KitSource): LikenessGuard | undefined {
   const { $comment: _c, ...rest } = g as LikenessGuard & { $comment?: string };
   for (const id of rest.grayColorways) if (!src.colorways.some((c) => c.id === id)) throw new Error(`kit v${src.version} likenessGuard: unknown colorway ${id}`);
   if (src.colorways.every((c) => rest.grayColorways.includes(c.id))) throw new Error(`kit v${src.version} likenessGuard: every colorway is gray`);
+  if (!rest.visorBannedPairs && !(rest.visorTallHeads && rest.visorBallAntennas)) throw new Error(`kit v${src.version} likenessGuard: needs visorBannedPairs or visorTallHeads + visorBallAntennas`);
   return rest;
 }
 
+/** Hash order for one slot: the manifest's list, then any unlisted file (drop-in) in file-name order. */
+function ordered<T extends { id: string; file: string }>(version: number, slot: string, files: T[], list: string[] | undefined, exclude: string[] = []): T[] {
+  const pool = files.filter((p) => !exclude.includes(p.id));
+  if (!list) return pool;
+  if (new Set(list).size !== list.length) throw new Error(`kit v${version} manifest.${slot}: duplicate id`);
+  const listed = list.map((id) => {
+    const p = pool.find((x) => x.id === id);
+    if (!p) throw new Error(`kit v${version} manifest.${slot}: no part file for "${id}"`);
+    return p;
+  });
+  return [...listed, ...pool.filter((p) => !list.includes(p.id))];
+}
+
+const MANIFEST_SLOT: Record<string, keyof NonNullable<KitSource['manifest']>> = { head: 'head', eyes: 'eyes', mouth: 'mouth', antenna: 'antenna', body: 'body' };
+
 export function buildKit(src: KitSource): Kit {
-  const all = src.parts.map((p) => parsePart(p.file, p.source)).sort((a, b) => a.file.localeCompare(b.file));
-  for (const p of all) if (!p.file.startsWith(`kits/v${src.version}/`)) throw new Error(`${p.file} is not in kit v${src.version}`);
-  const parts = Object.fromEntries(SLOTS.map((s) => [s, all.filter((p) => p.slot === s)])) as Record<Slot, Part[]>;
+  const parsed = src.parts.map((p) => parsePart(p.file, p.source)).sort((a, b) => a.file.localeCompare(b.file));
+  for (const p of parsed) if (!p.file.startsWith(`kits/v${src.version}/`)) throw new Error(`${p.file} is not in kit v${src.version}`);
+  const all = parsed.filter((p) => (SLOTS as readonly string[]).includes(p.slot));
+  const man = src.manifest;
+  const poseIds = src.poseBodies ?? [];
+  for (const id of poseIds) if (!all.some((p) => p.slot === 'body' && p.id === id)) throw new Error(`kit v${src.version} poseBodies: no body file for "${id}"`);
+  const parts = Object.fromEntries(SLOTS.map((s) => [s, ordered(src.version, s, all.filter((p) => p.slot === s), man?.[MANIFEST_SLOT[s]] as string[] | undefined, s === 'body' ? poseIds : [])])) as Record<Slot, Part[]>;
   for (const [t, hex] of Object.entries(src.palette ?? {})) {
     if (t in PALETTE) throw new Error(`kit v${src.version}: palette token ${t} is in the base palette and can't be redefined`);
     if (!/^#[0-9A-F]{6}$/.test(hex)) throw new Error(`kit v${src.version}: palette ${t} must be #RRGGBB uppercase, got ${hex}`);
   }
   const palette: Record<string, string> = { ...PALETTE, ...(src.palette ?? {}) };
+  let neutrals: Record<string, string> | undefined;
+  if (src.neutrals) {
+    neutrals = {};
+    for (const [n, t] of Object.entries(src.neutrals)) {
+      if (n === '$comment') continue;
+      if ((ROLES as readonly string[]).includes(n)) throw new Error(`kit v${src.version} neutrals: ${n} is a colorway role`);
+      if (!palette[t]) throw new Error(`kit v${src.version} neutrals: ${n} uses "${t}", which is not a palette token`);
+      neutrals[n] = palette[t];
+    }
+  }
+  const extraFiles = parsed.filter((p) => !(SLOTS as readonly string[]).includes(p.slot));
+  let extras: Extras | undefined;
+  if (extraFiles.length || src.moods) {
+    const acc = extraFiles.filter((p) => (p.slot as string) === 'accessory').map((p): Accessory => {
+      const anchor = rootAttr(p.source, 'data-anchor') as Anchor, z = Number(rootAttr(p.source, 'data-z'));
+      if (!['head-top', 'ears', 'neck', 'face', 'back'].includes(anchor)) throw new Error(`${p.file}: data-anchor must be head-top, ears, neck, face or back`);
+      if (!Number.isFinite(z)) throw new Error(`${p.file}: data-z must be a number`);
+      const brimA = rootAttr(p.source, 'data-brim'), brim = brimA ? Number(brimA) : undefined;
+      if (brim !== undefined && (!Number.isFinite(brim) || anchor !== 'head-top')) throw new Error(`${p.file}: data-brim must be a number, on head-top accessories only`);
+      if (brim !== undefined && src.hats?.brim[p.id] !== undefined && src.hats.brim[p.id] !== brim) throw new Error(`${p.file}: data-brim ${brim} disagrees with kit.json hats.brim (${src.hats.brim[p.id]})`);
+      return { id: p.id, name: rootAttr(p.source, 'data-name') ?? p.id, file: p.file, order: p.order, source: p.source, inner: p.inner, since: p.since, anchor, z, ...(brim !== undefined ? { brim } : {}) };
+    });
+    const dec = extraFiles.filter((p) => (p.slot as string) === 'decal').map((p): Decal => {
+      const target = rootAttr(p.source, 'data-target') as DecalTarget, spot = rootAttr(p.source, 'data-spot');
+      if (target !== 'head' && target !== 'body') throw new Error(`${p.file}: data-target must be head or body`);
+      if (!spot) throw new Error(`${p.file}: missing data-spot`);
+      return { id: p.id, name: rootAttr(p.source, 'data-name') ?? p.id, file: p.file, order: p.order, source: p.source, inner: p.inner, since: p.since, target, spot };
+    });
+    const moodDefs = src.moods ?? [{ id: 'neutral', name: 'Neutral' }];
+    const moods = man?.moods ? man.moods.map((id) => { const m = moodDefs.find((x) => x.id === id); if (!m) throw new Error(`kit v${src.version} manifest.moods: no mood "${id}"`); return m; }) : moodDefs;
+    if (moods[0]?.id !== 'neutral') throw new Error(`kit v${src.version}: the first mood must be neutral`);
+    extras = {
+      accessories: ordered(src.version, 'accessories', acc, man?.accessories),
+      decals: ordered(src.version, 'decals', dec, man?.decals),
+      moods, eyeSockets: src.eyeSockets ?? {}, decalCountTable: src.decalCountTable ?? [0, 1, 1, 2],
+      poseBodies: poseIds.map((id) => all.find((p) => p.slot === 'body' && p.id === id)!),
+      moodZone: src.moodZone, moodPaint: src.moodPaint, hats: src.hats,
+    };
+  }
+  if (src.proportions) {
+    const p0 = src.proportions[0];
+    if (!p0 || p0.sx !== 1 || p0.sy !== 1) throw new Error(`kit v${src.version}: proportions[0] must be the identity (sx 1, sy 1)`);
+  }
   return {
     version: src.version, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes,
     palette, paletteHex: new Set(Object.values(palette)),
     colorways: src.colorways.map((c) => resolveColorway(c, `kit v${src.version} `, palette)), parts, all,
+    bodyPool: all.filter((p) => p.slot === 'body'),
     likenessGuard: checkGuard(src),
+    manifest: man, neutrals, proportions: src.proportions, headMeta: src.headMeta,
+    maxHeadHalfWidth: src.maxHeadHalfWidth ?? 72, hatSeat: src.hatSeat ?? 46, groupMode: !!src.groupMode, extras,
   };
 }
 

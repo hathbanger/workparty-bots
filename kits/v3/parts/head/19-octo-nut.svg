@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="octo-nut" data-name="Octagon nut">
+<polygon points="98,46 158,46 186,74 186,116 158,144 98,144 70,116 70,74" fill="@body"/>
+<polygon points="158,46 186,74 186,116 158,144 150,144 150,46" fill="@shade"/>
+<polygon points="98,46 158,46 166,54 90,54" fill="@light"/>
+<path d="M80 80L80 110" stroke="@light" stroke-width="6" stroke-linecap="round"/>
+<path d="M70 74L80 74M176 74L186 74M70 116L80 116M176 116L186 116" stroke="@ink" stroke-width="3"/>
+<polygon points="98,46 158,46 186,74 186,116 158,144 98,144 70,116 70,74" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="scorch" data-name="Scorch mark" data-target="head" data-spot="forehead-right">
+<path d="M140 62Q141 52 150 53Q156 48 160 56Q168 58 163 65Q160 71 151 68Q142 70 140 62Z" fill="@soot"/>
+<circle cx="166" cy="52" r="2" fill="@soot"/>
+<circle cx="137" cy="54" r="1.5" fill="@soot"/>
+</svg>

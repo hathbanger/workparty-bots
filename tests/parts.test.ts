@@ -20,7 +20,10 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       for (const s of SLOTS) {
         const files = readdirSync(join('kits', kit.name, 'parts', s));
         for (const f of files) expect(f, `${s}/${f}`).toMatch(/^\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.svg$/);
-        expect(PARTS[s].map((p) => p.order)).toEqual(PARTS[s].map((_, i) => i + 1));
+        // without a manifest, hash order is file order, so NN- must count 1, 2, 3...; with a manifest (kit v3+)
+        // the files keep the NN- they were drawn with and the manifest sets the order (tests/manifest.test.ts)
+        if (!kit.manifest) expect(PARTS[s].map((p) => p.order)).toEqual(PARTS[s].map((_, i) => i + 1));
+        else expect(new Set(files.map((f) => f.slice(0, 2))).size, `${s}: duplicate NN- prefix`).toBe(files.length);
       }
     });
     it('part ids are unique within a slot', () => {

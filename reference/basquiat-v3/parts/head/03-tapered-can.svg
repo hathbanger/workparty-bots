@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="tapered-can" data-name="Tapered can">
+<path d="M88 60L74 136A54 10 0 0 0 182 136L168 60A40 10 0 0 0 88 60Z" fill="@body"/>
+<path d="M148 60L155 144.66A54 10 0 0 0 182 136L168 60Z" fill="@shade"/>
+<path d="M95 66L85 128" stroke="@light" stroke-width="5" stroke-linecap="round"/>
+<path d="M88 60L74 136A54 10 0 0 0 182 136L168 60A40 10 0 0 0 88 60Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="60" rx="40" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<rect x="71" y="84" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="76" cy="94" r="2" fill="@ink"/>
+<rect x="175" y="84" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="180" cy="94" r="2" fill="@ink"/>
+</svg>

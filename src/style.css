@@ -83,6 +83,8 @@ footer span { overflow-wrap: anywhere; }
 
 /* bots.workparty.dev additions */
 .kitpick { display: inline-flex; align-items: center; gap: 6px; }
+/* the mood picker (kit v3+) reuses the kit picker's 44px select */
+.moodpick { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .kitpick select { font-family: var(--mono); font-size: 16px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 6px 8px; margin: 0; min-height: 44px; border-radius: 0; }
 .api { display: flex; flex-direction: column; gap: 4px; font-size: 12px; overflow-wrap: anywhere; word-break: break-word; }
 .api a { color: var(--purple); overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; }
@@ -113,6 +115,12 @@ footer span { overflow-wrap: anywhere; }
   .stats div { padding: 12px 14px; border-right: 1px solid var(--ink); border-bottom: 0; }
   .stats div:nth-child(3n) { border-right: 1px solid var(--ink); }
   .stats div:last-child { grid-column: auto; border-right: 0; }
+  /* kit v3+ has 11 stats: two rows of six, the total spanning two cells */
+  .stats.many { grid-template-columns: repeat(6, 1fr); }
+  .stats.many div { border-bottom: 1px solid var(--ink); }
+  .stats.many div:nth-child(6n) { border-right: 0; }
+  .stats.many div:nth-child(n+7) { border-bottom: 0; }
+  .stats.many div:last-child { grid-column: span 2; }
   .stats b { font-size: 26px; }
   .single { grid-template-columns: 1fr 300px; }
   .single .stage { grid-template-columns: 300px 1fr; border-right: 1px solid var(--ink); }

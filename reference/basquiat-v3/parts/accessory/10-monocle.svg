@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="monocle" data-name="Monocle" data-anchor="face" data-z="50">
+<g data-clip="head">
+<path d="M160 104Q172 116 166 134" fill="none" stroke="@accent" stroke-width="2" stroke-dasharray="3 2"/>
+</g>
+<circle cx="148" cy="92" r="16" fill="none" stroke="@ink" stroke-width="7"/>
+<circle cx="148" cy="92" r="16" fill="none" stroke="@accent" stroke-width="3"/>
+</svg>

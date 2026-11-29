@@ -1,0 +1,21 @@
+// Shim: the reference suite's '../src/generator' signatures (kit last, numbers allowed) over our generator.
+import * as G from '../../../src/generator';
+import type { ComposeOptions, Pick, ResolveOptions } from '../../../src/generator';
+import type { Kit } from '../../../src/kits';
+import { KITS } from './kits';
+const kitOf = (v: number | Kit) => (typeof v === 'number' ? KITS[v] : v);
+export { compose, headXf, hatXf, antennaDrop, paint, slice, ID_SLICES, DECAL_COUNT_TABLE } from './passthrough';
+export type { Pick, Layer, ComposeOptions, ResolveOptions, Robot, Stretch } from '../../../src/generator';
+export const hash = (domain: string, value: string, kit = 3) => G.hash(KITS[kit], domain, value);
+export const pickForId = (id: string, kit = 3) => G.pickForId(KITS[kit], id);
+export const pickForCrew = (model: string, role: string, member = '0', kit = 3) => G.pickForCrew(KITS[kit], model, role, member);
+export const resolve = (pick: Pick, kit: number | Kit = 3, opts: ResolveOptions = {}) => G.resolve(kitOf(kit), pick, opts);
+export const picksForGroup = (ids: string[], kit = 3) => G.picksForGroup(KITS[kit], ids);
+export const robotsForGroup = (ids: string[], kit = 3, opts: ResolveOptions = {}) => G.robotsForGroup(KITS[kit], ids, opts);
+export const robotForId = (id: string, kit = 3, opts: ResolveOptions = {}) => G.robotForId(KITS[kit], id, opts);
+export const svgForId = (id: string, opts?: ComposeOptions, kit = 3, ro: ResolveOptions = {}) => G.svgForId(KITS[kit], id, opts, ro);
+export const robotForCrew = (model: string, role: string, member?: string, kit = 3) => G.robotForCrew(KITS[kit], model, role, member);
+export const totalCombinations = (kit = 3) => G.totalCombinations(KITS[kit]);
+export const reachableCombinations = (kit = 3, o: { panelDigits?: boolean } = {}) => G.reachableCombinations(KITS[kit], o);
+export const decalSets = (kit = 3, panelDigits = false) => G.decalSets(KITS[kit], panelDigits);
+export const stretchFor = (head: Parameters<typeof G.stretchFor>[1], _props: unknown, index: number) => G.stretchFor(KITS[3], head, index);

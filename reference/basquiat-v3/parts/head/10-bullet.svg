@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="bullet" data-name="Bullet can">
+<path d="M84 136L84 80A44 38 0 0 1 172 80L172 136A44 10 0 0 1 84 136Z" fill="@body"/>
+<path d="M147.8 46.06A44 38 0 0 1 172 80L172 136A44 10 0 0 1 147.8 144.93Z" fill="@shade"/>
+<path d="M100.72 58.19L100.72 132" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M84 136L84 80A44 38 0 0 1 172 80L172 136A44 10 0 0 1 84 136Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<path d="M84 78A44 10 0 0 0 172 78L172 86A44 10 0 0 1 84 86Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

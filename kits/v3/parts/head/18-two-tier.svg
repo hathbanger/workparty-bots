@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="two-tier" data-name="Two-tier">
+<rect x="70" y="98" width="116" height="46" rx="8" fill="@body"/>
+<rect x="152" y="98" width="34" height="46" fill="@shade"/>
+<path d="M82 108L82 134" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<rect x="70" y="98" width="116" height="46" rx="8" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<rect x="84" y="48" width="88" height="56" rx="10" fill="@body"/>
+<rect x="146" y="48" width="26" height="56" fill="@shade"/>
+<path d="M96 60L96 92" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<rect x="84" y="48" width="88" height="56" rx="10" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<path d="M84 104L172 104" stroke="@trim" stroke-width="4"/>
+<circle cx="78" cy="121" r="4.5" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="178" cy="121" r="4.5" fill="@metal" stroke="@ink" stroke-width="3"/>
+</svg>

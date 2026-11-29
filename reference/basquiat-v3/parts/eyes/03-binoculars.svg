@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="eyes" data-part="binoculars" data-name="Binoculars">
+<rect x="112" y="85" width="32" height="14" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="106" cy="92" r="15" fill="@metal" stroke="@ink" stroke-width="5"/>
+<circle cx="106" cy="92" r="9" fill="@ink"/>
+<circle cx="103" cy="89" r="3.6" fill="@eyeWhite"/>
+<circle cx="109.5" cy="95.5" r="1.4" fill="@eyeWhite"/>
+<circle cx="150" cy="92" r="15" fill="@metal" stroke="@ink" stroke-width="5"/>
+<circle cx="150" cy="92" r="9" fill="@ink"/>
+<circle cx="147" cy="89" r="3.6" fill="@eyeWhite"/>
+<circle cx="153.5" cy="95.5" r="1.4" fill="@eyeWhite"/>
+</svg>

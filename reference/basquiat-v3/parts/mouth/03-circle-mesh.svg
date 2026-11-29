@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="mouth" data-part="circle-mesh" data-name="Circular mesh">
+<circle cx="128" cy="123.5" r="11" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="123.5" cy="119" r="1.6" fill="@ink"/>
+<circle cx="128" cy="117.5" r="1.6" fill="@ink"/>
+<circle cx="132.5" cy="119" r="1.6" fill="@ink"/>
+<circle cx="122" cy="123.5" r="1.6" fill="@ink"/>
+<circle cx="128" cy="123.5" r="1.6" fill="@ink"/>
+<circle cx="134" cy="123.5" r="1.6" fill="@ink"/>
+<circle cx="123.5" cy="128" r="1.6" fill="@ink"/>
+<circle cx="128" cy="129.5" r="1.6" fill="@ink"/>
+<circle cx="132.5" cy="128" r="1.6" fill="@ink"/>
+</svg>

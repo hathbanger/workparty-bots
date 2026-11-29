@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="dent" data-name="Dent" data-target="head" data-spot="forehead-left">
+<ellipse cx="108" cy="60" rx="11" ry="5" fill="@shade"/>
+<path d="M98 61Q108 68 118 61" fill="none" stroke="@light" stroke-width="2" stroke-linecap="round"/>
+<path d="M98 59Q108 53 118 59" fill="none" stroke="@ink" stroke-width="2" stroke-linecap="round"/>
+</svg>

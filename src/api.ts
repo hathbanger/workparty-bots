@@ -1,11 +1,19 @@
 // HTTP API, runtime-agnostic: the Worker (worker/index.ts) and the tests (tests/api.test.ts) both call
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
-import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, getKit } from './kits';
-import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
+import { DEFAULT_KIT, KITS, SERVED_KITS, getKit, type Kit } from './kits';
+import { MAX_GROUP, MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
-export type ApiContext = { rasterize: Rasterize; commit?: string };
+export type ApiContext = {
+  rasterize: Rasterize; commit?: string;
+  /** Serve draft kits too (a preview deployment), on top of kits/config.json serveDrafts. */
+  serveDrafts?: boolean;
+  /** Preview deployment: every response carries X-Robots-Tag: noindex, and /robots.txt disallows everything. */
+  preview?: boolean;
+};
+/** Kits this deployment answers for. */
+export const servedKits = (ctx: Pick<ApiContext, 'serveDrafts'>): Kit[] => (ctx.serveDrafts ? KITS : SERVED_KITS);
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 /** Draft (preview) kits can still change, so their images get a short cache and no immutable. */
@@ -13,7 +21,7 @@ export const DRAFT_CACHE = 'public, max-age=300';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Mood-Fallback',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -33,7 +41,7 @@ function json(body: unknown, cache = 'public, max-age=300'): Response {
   return new Response(JSON.stringify(body, null, 2) + '\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
 }
 
-export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string };
+export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; mood?: string; group?: string[] };
 
 /** Parse and validate an image request. Returns a Response for client errors. */
 export function parseImageRequest(url: URL): ParsedImage | Response | null {
@@ -58,7 +66,16 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
   if ((model === undefined) !== (role === undefined)) return error(400, 'crew mode needs both model and role');
   if (model !== undefined && (model.length > MAX_ID_LENGTH || role!.length > MAX_ID_LENGTH)) return error(400, `model and role must be at most ${MAX_ID_LENGTH} characters`);
 
-  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role };
+  const mood = q.get('mood') ?? undefined;
+  let group: string[] | undefined;
+  const rawGroup = q.get('group');
+  if (rawGroup !== null) {
+    if (model !== undefined) return error(400, 'group mode and crew mode cannot be combined');
+    group = rawGroup.split(',').filter((g) => g !== '');
+    if (group.length > MAX_GROUP) return error(400, `group takes at most ${MAX_GROUP} comma-separated ids`);
+    if (group.some((g) => g.length > MAX_ID_LENGTH)) return error(400, `group ids must be at most ${MAX_ID_LENGTH} characters`);
+  }
+  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, mood, group };
 }
 
 export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
@@ -67,12 +84,25 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed\n', { status: 405, headers: { ...BASE_HEADERS, Allow: 'GET, HEAD, OPTIONS' } });
   const url = new URL(req.url);
+  const res = await route(req, url, ctx);
+  if (ctx.preview) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  return res;
+}
 
-  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: SERVED_KITS.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`) }, 'no-store');
+async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response> {
+  const SERVED = servedKits(ctx);
+  const LATEST = SERVED[SERVED.length - 1] ?? DEFAULT_KIT;
+  if (url.pathname === '/robots.txt') return new Response(ctx.preview ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: SERVED.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`), ...(ctx.preview ? { preview: true } : {}) }, 'no-store');
   if (url.pathname === '/kits.json') {
     return json({
-      default: DEFAULT_KIT.name, latest: LATEST_KIT.name,
-      kits: SERVED_KITS.map((k) => ({ name: k.name, status: k.status, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k) })),
+      default: DEFAULT_KIT.name, latest: LATEST.name,
+      kits: SERVED.map((k) => ({
+        name: k.name, status: k.status, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k),
+        ...(k.proportions ? { proportions: k.proportions.map((p) => p.id) } : {}),
+        ...(k.extras ? { accessories: k.extras.accessories.map((a) => a.id), decals: k.extras.decals.map((d) => d.id), moods: k.extras.moods.map((m) => m.id) } : {}),
+        groupMode: k.groupMode,
+      })),
     });
   }
 
@@ -80,10 +110,15 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   if (parsed === null) return error(404, 'not found: try /{id}.svg or /{id}.png');
   if (parsed instanceof Response) return parsed;
 
-  const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName);
-  if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED_KITS.map((k) => k.name).join(', ')})`);
+  const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName, { includeDrafts: !!ctx.serveDrafts });
+  if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED.map((k) => k.name).join(', ')})`);
+  // These are image URLs: an unknown ?mood= (or one on a kit without moods) must not break the avatar. It falls
+  // back to the hashed mood, so the bytes (and ETag) are exactly the no-mood render, and says so in a header.
+  let mood = parsed.mood, moodFallback: string | undefined;
+  if (mood !== undefined && !kit.extras?.moods.some((m) => m.id === mood)) { moodFallback = mood; mood = undefined; }
+  if (parsed.group && !kit.groupMode) return error(400, `kit ${kit.name} has no group mode`);
 
-  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role });
+  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, mood, group: parsed.group });
   const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
@@ -97,6 +132,8 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
     'X-Robot-Kit': kit.name,
     'X-Robot-Key': robot.key,
   };
+  // the requested value, percent-encoded so any input is a valid header value, capped at 64 bytes
+  if (moodFallback !== undefined) headers['X-Mood-Fallback'] = encodeURIComponent(moodFallback).slice(0, 64);
   if (parsed.ext === 'svg') headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
   const inm = req.headers.get('If-None-Match');
   if (inm && inm.split(',').map((s) => s.trim().replace(/^W\//, '')).includes(etag)) return new Response(null, { status: 304, headers });
