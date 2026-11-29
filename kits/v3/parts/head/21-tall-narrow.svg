@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="tall-narrow" data-name="Tall narrow can">
+<path d="M85 50L85 138A43 8 0 0 0 171 138L171 50A43 8 0 0 0 85 50Z" fill="@body"/>
+<path d="M146 50L146 145A43 8 0 0 0 171 138L171 50Z" fill="@shade"/>
+<path d="M96 58L96 132" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M85 66A43 8 0 0 0 171 66M85 70A43 8 0 0 0 171 70" fill="none" stroke="@trim" stroke-width="3"/>
+<path d="M85 50L85 138A43 8 0 0 0 171 138L171 50A43 8 0 0 0 85 50Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<ellipse cx="128" cy="50" rx="43" ry="8" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+</svg>

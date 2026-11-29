@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="bowler" data-name="Bowler" data-anchor="head-top" data-z="70" data-brim="7.5">
+<path d="M104 46C104 26 112 18 128 18C144 18 152 26 152 46Z" fill="@felt" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M108 44L108 36L148 36L148 44Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M112 30C113 25 117 22 122 21" fill="none" stroke="@feltLight" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="128" cy="46" rx="34" ry="5" fill="@felt" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+</svg>

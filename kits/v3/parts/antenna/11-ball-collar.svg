@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="antenna" data-part="ball-collar" data-name="Ball with collar">
+<path d="M128 24L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 24L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="128" cy="32" rx="12" ry="4" fill="@trim" stroke="@ink" stroke-width="3"/>
+<circle cx="128" cy="18" r="8" fill="@trim" stroke="@ink" stroke-width="4"/>
+<circle cx="124.96" cy="14.96" r="2.08" fill="@eyeWhite"/>
+</svg>

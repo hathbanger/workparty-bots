@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="marigold-bulb" data-name="Marigold bulb">
+<path d="M128 28L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 28L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<rect x="122" y="27" width="12" height="7" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="128" cy="18" r="9" fill="@accent" stroke="@ink" stroke-width="4"/>
+<circle cx="124.85" cy="14.85" r="2.52" fill="@eyeWhite"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="bell-jar" data-name="Bell jar">
+<path d="M82 128L82 86C82 58 98 44 128 44C158 44 174 58 174 86L174 128Z" fill="@body"/>
+<path d="M146 47C164 54 174 66 174 86L174 128L146 128Z" fill="@shade"/>
+<path d="M94 100L94 78C94 66 102 57 112 53" fill="none" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M82 128L82 86C82 58 98 44 128 44C158 44 174 58 174 86L174 128Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<rect x="68" y="124" width="120" height="20" rx="4" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<circle cx="78" cy="134" r="4.5" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="178" cy="134" r="4.5" fill="@metal" stroke="@ink" stroke-width="3"/>
+</svg>

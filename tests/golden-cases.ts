@@ -2,7 +2,7 @@
 // committed cases.json is what the golden test replays, so editing this list never touches old kits.
 import type { Crop } from '../src/render';
 
-export type GoldenCase = { file: string; id: string; crop: Crop; size: number; model?: string; role?: string };
+export type GoldenCase = { file: string; id: string; crop: Crop; size: number; model?: string; role?: string; mood?: string };
 
 const IDS = [
   'andrew', 'quincy', 'datboi', 'basquiat', 'agent-001', 'agent-002', 'tap:0x7f3a', 'diff-parser-bot',

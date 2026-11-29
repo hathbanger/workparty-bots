@@ -1,0 +1,1521 @@
+{
+  "version": 3,
+  "status": "draft",
+  "notes": "Tin Can Crew v3 DRAFT (basquiat, port-v3 export 2026-11-28 22:30 MST, polish re-sync 23:03 MST): 16 heads, 5 proportions, 11 accessories (+none), 0-2 decals, 8 moods, opt-in group mode. Hash order comes from manifest below, not from file names. Parts keep data-kit = the kit that introduced them.",
+  "palette": {
+    "tomato": "#E8492F",
+    "tomatoShade": "#B8331F",
+    "tomatoLight": "#F47A63",
+    "coral": "#FF7A6B",
+    "coralShade": "#E0564A",
+    "coralLight": "#FFA99E",
+    "marigoldShade": "#D98E00",
+    "marigoldLight": "#FFCF6B",
+    "peach": "#FFC7A1",
+    "peachShade": "#EFA67A",
+    "peachLight": "#FFE1CC",
+    "teal": "#1F9E96",
+    "tealShade": "#157670",
+    "tealLight": "#5CC4BC",
+    "mint": "#9EE6C9",
+    "mintShade": "#6CC9A6",
+    "mintLight": "#CDF4E3",
+    "sky": "#6EC1F2",
+    "skyShade": "#3E9BD6",
+    "skyLight": "#A9DCF8",
+    "cobalt": "#2D56D8",
+    "cobaltShade": "#1F3FA8",
+    "cobaltLight": "#5C80EA",
+    "olive": "#8A8B3C",
+    "oliveShade": "#686A28",
+    "oliveLight": "#ADAE62",
+    "rust": "#B5502A",
+    "rustShade": "#8C3A1C",
+    "rustLight": "#D2774F",
+    "bubblegum": "#FF8CC6",
+    "bubblegumShade": "#E563A8",
+    "bubblegumLight": "#FFBCDF",
+    "chrome": "#C9CCD3",
+    "chromeShade": "#9A9EA8",
+    "chromeLight": "#EEF0F3",
+    "bronze": "#B07A3A",
+    "bronzeShade": "#87592A",
+    "bronzeLight": "#D3A066",
+    "matte": "#3A3844",
+    "matteShade": "#2E2C38",
+    "matteLight": "#555362"
+  },
+  "neutrals": {
+    "$comment": "Extra paint tokens decals and accessories may use besides colorway roles: token -> palette token.",
+    "soot": "pewter700",
+    "rustSpot": "rust",
+    "rustDark": "rustShade",
+    "tape": "cream",
+    "flame": "tomato",
+    "felt": "pewter700",
+    "feltLight": "pewter300",
+    "safety": "marigold",
+    "safetyLight": "marigoldLight"
+  },
+  "likenessGuard": {
+    "$comment": "Applied at resolve time. If the eyes part id starts with visorPrefix: step the colorway forward until it is not in grayColorways; then, if the head is in visorTallHeads, step the antenna forward while it is in visorBallAntennas (kit v3 widens the v2 sets for the larger head family).",
+    "visorPrefix": "visor-",
+    "grayColorways": [
+      "pewter",
+      "chrome",
+      "matte"
+    ],
+    "visorTallHeads": [
+      "tall-dome",
+      "bullet",
+      "capsule",
+      "dome-can",
+      "tall-narrow"
+    ],
+    "visorBallAntennas": [
+      "ball-short",
+      "ball-tall",
+      "ball-collar"
+    ]
+  },
+  "manifest": {
+    "$comment": "Hash order per slot. A part's index in its list is what the id hash picks, so lists are append-only. Files under parts/<slot>/ that are not listed append after the listed ones in file-name order (drop-in), except poseBodies.",
+    "head": [
+      "tall-dome",
+      "bullet",
+      "squat-dome",
+      "trash-lid",
+      "capsule",
+      "bell-dome",
+      "tall-can",
+      "dome-can",
+      "bell-jar",
+      "trapezoid",
+      "lightbulb",
+      "two-tier",
+      "octo-nut",
+      "toaster",
+      "tall-narrow",
+      "sphere-neck"
+    ],
+    "eyes": [
+      "visor-pupils",
+      "visor-sleepy",
+      "visor-glow",
+      "visor-shifty",
+      "visor-wide",
+      "twin-cups",
+      "cocky-brows",
+      "round-goggles"
+    ],
+    "mouth": [
+      "chunky-grille",
+      "teeth-row",
+      "grin-grille",
+      "speaker-slots",
+      "buck-teeth",
+      "brick-teeth",
+      "zigzag-teeth",
+      "horizontal-grille"
+    ],
+    "antenna": [
+      "ball-short",
+      "ball-tall",
+      "ball-collar",
+      "ball-bent",
+      "twin-balls",
+      "ball-ring",
+      "marigold-bulb",
+      "spring-coil"
+    ],
+    "body": [
+      "barrel-noodle-wave",
+      "trash-can-shrug",
+      "barrel-noodle-hips",
+      "trash-can-dangle"
+    ],
+    "accessories": [
+      "bowler",
+      "propeller-beanie",
+      "hard-hat",
+      "party-hat",
+      "headphones",
+      "bow-tie",
+      "eyepatch",
+      "scarf",
+      "tiny-jetpack",
+      "monocle",
+      "necktie"
+    ],
+    "decals": [
+      "dent",
+      "crack",
+      "scorch",
+      "rust-spots",
+      "patch-rivets",
+      "star-sticker",
+      "tape-x",
+      "racing-stripe",
+      "panel-number",
+      "oil-drip"
+    ],
+    "moods": [
+      "neutral",
+      "smug",
+      "sleepy",
+      "panicked",
+      "scheming",
+      "celebrating",
+      "glitching",
+      "focused"
+    ]
+  },
+  "poseBodies": [
+    "barrel-noodle-cheer",
+    "trash-can-cheer"
+  ],
+  "proportions": [
+    {
+      "id": "p0",
+      "name": "Standard",
+      "sx": 1,
+      "sy": 1
+    },
+    {
+      "id": "p1",
+      "name": "Slim",
+      "sx": 0.88,
+      "sy": 1
+    },
+    {
+      "id": "p2",
+      "name": "Squat",
+      "sx": 1,
+      "sy": 0.88
+    },
+    {
+      "id": "p3",
+      "name": "Wide",
+      "sx": 1.14,
+      "sy": 0.95
+    },
+    {
+      "id": "p4",
+      "name": "Chunky",
+      "sx": 1.22,
+      "sy": 0.9
+    }
+  ],
+  "maxHeadHalfWidth": 72,
+  "hatSeat": 46,
+  "decalCountTable": [
+    0,
+    1,
+    1,
+    2
+  ],
+  "groupMode": true,
+  "headMeta": {
+    "tall-dome": {
+      "hw": 57,
+      "top": 40,
+      "earHw": 50,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 4,
+      "cheek": 4,
+      "crownHw": 50,
+      "browDy": 0,
+      "hat": [
+        1,
+        0.92,
+        1,
+        1.14,
+        1.22
+      ]
+    },
+    "bullet": {
+      "hw": 48,
+      "top": 38,
+      "earHw": 48,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 4,
+      "cheek": 4,
+      "crownHw": 46,
+      "browDy": 0,
+      "hat": [
+        0.92,
+        0.92,
+        0.92,
+        1.05,
+        1.12
+      ]
+    },
+    "squat-dome": {
+      "hw": 70,
+      "top": 48,
+      "earHw": 62,
+      "seat": 50,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.02,
+        1.02
+      ],
+      "brow": 4,
+      "cheek": 0,
+      "crownHw": 62,
+      "browDy": 0,
+      "hat": [
+        1.24,
+        1.09,
+        1.24,
+        1.26,
+        1.26
+      ]
+    },
+    "trash-lid": {
+      "hw": 59,
+      "top": 38,
+      "earHw": 54,
+      "seat": 45,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 12,
+      "cheek": 2,
+      "crownHw": 59,
+      "browDy": 0,
+      "hat": [
+        1.17,
+        1.04,
+        1.18,
+        1.33,
+        1.35
+      ]
+    },
+    "capsule": {
+      "hw": 57,
+      "top": 40,
+      "earHw": 48,
+      "seat": 41,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 4,
+      "cheek": 4,
+      "crownHw": 49,
+      "browDy": 0,
+      "hat": [
+        0.98,
+        0.92,
+        0.98,
+        1.12,
+        1.2
+      ]
+    },
+    "bell-dome": {
+      "hw": 60,
+      "top": 42,
+      "earHw": 58,
+      "seat": 45,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.2
+      ],
+      "brow": 4,
+      "cheek": 2,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.13
+      ]
+    },
+    "tall-can": {
+      "hw": 56,
+      "top": 41,
+      "earHw": 47,
+      "seat": 42,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 14,
+      "cheek": 4,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.15
+      ]
+    },
+    "dome-can": {
+      "hw": 62,
+      "top": 41,
+      "earHw": 53,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.15
+      ],
+      "brow": -4,
+      "cheek": 2,
+      "crownHw": 53,
+      "browDy": 0,
+      "hat": [
+        1.06,
+        0.93,
+        1.06,
+        1.21,
+        1.22
+      ]
+    },
+    "bell-jar": {
+      "hw": 63,
+      "top": 40,
+      "earHw": 62,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.11,
+        1.11
+      ],
+      "brow": 4,
+      "cheek": 2,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.04,
+        1.04
+      ]
+    },
+    "trapezoid": {
+      "hw": 66,
+      "top": 52,
+      "earHw": 52,
+      "seat": 52,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.09,
+        1.09
+      ],
+      "brow": 8,
+      "cheek": 2,
+      "crownHw": 66,
+      "browDy": 2,
+      "hat": [
+        1.32,
+        1.16,
+        1.32,
+        1.35,
+        1.35
+      ]
+    },
+    "lightbulb": {
+      "hw": 56,
+      "top": 38,
+      "earHw": 47,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 4,
+      "cheek": 2,
+      "crownHw": 50,
+      "browDy": 0,
+      "hat": [
+        1,
+        0.92,
+        1,
+        1.14,
+        1.22
+      ]
+    },
+    "two-tier": {
+      "hw": 62,
+      "top": 44,
+      "earHw": 62,
+      "seat": 44,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.15
+      ],
+      "brow": 4,
+      "cheek": 0,
+      "crownHw": 48,
+      "browDy": 0,
+      "hat": [
+        0.96,
+        0.92,
+        0.96,
+        1.09,
+        1.1
+      ]
+    },
+    "octo-nut": {
+      "hw": 62,
+      "top": 42,
+      "earHw": 55,
+      "seat": 42,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.16
+      ],
+      "brow": 4,
+      "cheek": 4,
+      "crownHw": 56,
+      "browDy": 0,
+      "hat": [
+        1.08,
+        0.99,
+        1.12,
+        1.24,
+        1.3
+      ]
+    },
+    "toaster": {
+      "hw": 68,
+      "top": 56,
+      "earHw": 68,
+      "seat": 56,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.04,
+        1.03
+      ],
+      "brow": 12,
+      "cheek": 0,
+      "crownHw": 68,
+      "browDy": 4,
+      "hat": [
+        1.35,
+        1.2,
+        1.35,
+        1.35,
+        1.35
+      ]
+    },
+    "tall-narrow": {
+      "hw": 47,
+      "top": 38,
+      "earHw": 47,
+      "seat": 39,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.14,
+        1.22
+      ],
+      "brow": 10,
+      "cheek": 4,
+      "crownHw": 47,
+      "browDy": 0,
+      "hat": [
+        0.94,
+        0.92,
+        0.94,
+        1.07,
+        1.15
+      ]
+    },
+    "sphere-neck": {
+      "hw": 68,
+      "top": 40,
+      "earHw": 50,
+      "seat": 45,
+      "sx": [
+        1,
+        0.88,
+        1,
+        1.05,
+        1.05
+      ],
+      "brow": 4,
+      "cheek": 2,
+      "crownHw": 54,
+      "browDy": 0,
+      "hat": [
+        1.08,
+        0.95,
+        1.08,
+        1.13,
+        1.13
+      ]
+    }
+  },
+  "eyeSockets": {
+    "visor-pupils": {
+      "sockets": [
+        {
+          "cx": 109,
+          "cy": 92,
+          "rx": 11,
+          "ry": 11,
+          "sw": 3
+        },
+        {
+          "cx": 147,
+          "cy": 92,
+          "rx": 11,
+          "ry": 11,
+          "sw": 3
+        }
+      ]
+    },
+    "visor-sleepy": {
+      "sockets": [
+        {
+          "cx": 109,
+          "cy": 92,
+          "rx": 11,
+          "ry": 11,
+          "sw": 3
+        },
+        {
+          "cx": 147,
+          "cy": 92,
+          "rx": 11,
+          "ry": 11,
+          "sw": 3
+        }
+      ],
+      "ownLid": 0.5
+    },
+    "visor-glow": {
+      "sockets": [
+        {
+          "cx": 109,
+          "cy": 92,
+          "rx": 9,
+          "ry": 9,
+          "sw": 0
+        },
+        {
+          "cx": 147,
+          "cy": 92,
+          "rx": 9,
+          "ry": 9,
+          "sw": 0
+        }
+      ]
+    },
+    "visor-shifty": {
+      "sockets": [
+        {
+          "cx": 109,
+          "cy": 92,
+          "rx": 12,
+          "ry": 9,
+          "sw": 3
+        },
+        {
+          "cx": 147,
+          "cy": 92,
+          "rx": 12,
+          "ry": 9,
+          "sw": 3
+        }
+      ]
+    },
+    "visor-wide": {
+      "sockets": [
+        {
+          "cx": 109,
+          "cy": 92,
+          "rx": 12.5,
+          "ry": 12.5,
+          "sw": 3
+        },
+        {
+          "cx": 147,
+          "cy": 92,
+          "rx": 12.5,
+          "ry": 12.5,
+          "sw": 3
+        }
+      ]
+    },
+    "twin-cups": {
+      "sockets": [
+        {
+          "cx": 107,
+          "cy": 92,
+          "rx": 10,
+          "ry": 10,
+          "sw": 3
+        },
+        {
+          "cx": 149,
+          "cy": 92,
+          "rx": 10,
+          "ry": 10,
+          "sw": 3
+        }
+      ]
+    },
+    "cocky-brows": {
+      "sockets": [
+        {
+          "cx": 106,
+          "cy": 95,
+          "rx": 11,
+          "ry": 11,
+          "sw": 5
+        },
+        {
+          "cx": 150,
+          "cy": 95,
+          "rx": 11,
+          "ry": 11,
+          "sw": 5
+        }
+      ],
+      "ownBrows": true
+    },
+    "round-goggles": {
+      "sockets": [
+        {
+          "cx": 106,
+          "cy": 92,
+          "rx": 9,
+          "ry": 9,
+          "sw": 3
+        },
+        {
+          "cx": 150,
+          "cy": 92,
+          "rx": 9,
+          "ry": 9,
+          "sw": 3
+        }
+      ]
+    }
+  },
+  "moods": [
+    {
+      "id": "neutral",
+      "name": "Neutral"
+    },
+    {
+      "id": "smug",
+      "name": "Smug",
+      "top": [
+        [
+          0.5,
+          0
+        ],
+        [
+          0.36,
+          -2
+        ]
+      ],
+      "bottom": [
+        [
+          0.14,
+          0
+        ],
+        [
+          0.14,
+          0
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": 2.5,
+          "dy": 0.5,
+          "s": 1
+        },
+        {
+          "dx": 2.5,
+          "dy": 0.5,
+          "s": 1
+        }
+      ],
+      "brows": [
+        {
+          "y": 70,
+          "t": 0
+        },
+        {
+          "y": 67,
+          "t": -2
+        }
+      ],
+      "pose": {
+        "barrel": "barrel-noodle-hips"
+      }
+    },
+    {
+      "id": "sleepy",
+      "name": "Sleepy",
+      "top": [
+        [
+          0.56,
+          -3
+        ],
+        [
+          0.56,
+          -3
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": 0,
+          "dy": 2.5,
+          "s": 1
+        },
+        {
+          "dx": 0,
+          "dy": 2.5,
+          "s": 1
+        }
+      ],
+      "brows": [
+        {
+          "y": 71,
+          "t": -3
+        },
+        {
+          "y": 71,
+          "t": -3
+        }
+      ],
+      "pose": {
+        "trash": "trash-can-dangle"
+      }
+    },
+    {
+      "id": "panicked",
+      "name": "Panicked",
+      "pupil": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "s": 0.55
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "s": 0.55
+        }
+      ],
+      "brows": [
+        {
+          "y": 67,
+          "t": -3
+        },
+        {
+          "y": 67,
+          "t": -3
+        }
+      ],
+      "sweat": true,
+      "pose": {
+        "barrel": "barrel-noodle-cheer",
+        "trash": "trash-can-shrug"
+      }
+    },
+    {
+      "id": "scheming",
+      "name": "Scheming",
+      "top": [
+        [
+          0.4,
+          6
+        ],
+        [
+          0.4,
+          6
+        ]
+      ],
+      "bottom": [
+        [
+          0.2,
+          0
+        ],
+        [
+          0.2,
+          0
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": -2.5,
+          "dy": 0.5,
+          "s": 0.9
+        },
+        {
+          "dx": -2.5,
+          "dy": 0.5,
+          "s": 0.9
+        }
+      ],
+      "brows": [
+        {
+          "y": 70,
+          "t": 4
+        },
+        {
+          "y": 70,
+          "t": 4
+        }
+      ]
+    },
+    {
+      "id": "celebrating",
+      "name": "Celebrating",
+      "bottom": [
+        [
+          0.48,
+          -3
+        ],
+        [
+          0.48,
+          -3
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": 0,
+          "dy": -2,
+          "s": 1.1
+        },
+        {
+          "dx": 0,
+          "dy": -2,
+          "s": 1.1
+        }
+      ],
+      "brows": [
+        {
+          "y": 67,
+          "t": 0
+        },
+        {
+          "y": 67,
+          "t": 0
+        }
+      ],
+      "pose": {
+        "barrel": "barrel-noodle-cheer",
+        "trash": "trash-can-cheer"
+      }
+    },
+    {
+      "id": "glitching",
+      "name": "Glitching",
+      "top": [
+        [
+          0,
+          0
+        ],
+        [
+          0.3,
+          -7
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": 2,
+          "dy": -1.5,
+          "s": 1.4
+        },
+        {
+          "dx": -2,
+          "dy": 2,
+          "s": 0.55
+        }
+      ],
+      "brows": [
+        {
+          "y": 69,
+          "t": 3
+        },
+        {
+          "y": 67,
+          "t": -3
+        }
+      ],
+      "glitch": true
+    },
+    {
+      "id": "focused",
+      "name": "Focused",
+      "top": [
+        [
+          0.3,
+          2
+        ],
+        [
+          0.3,
+          2
+        ]
+      ],
+      "bottom": [
+        [
+          0.18,
+          0
+        ],
+        [
+          0.18,
+          0
+        ]
+      ],
+      "pupil": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "s": 0.8
+        },
+        {
+          "dx": 0,
+          "dy": 0,
+          "s": 0.8
+        }
+      ],
+      "brows": [
+        {
+          "y": 71,
+          "t": 2
+        },
+        {
+          "y": 71,
+          "t": 2
+        }
+      ]
+    }
+  ],
+  "moodZone": {
+    "x0": 86,
+    "y0": 60,
+    "x1": 170,
+    "y1": 112
+  },
+  "moodPaint": {
+    "lidRule": {
+      "dEEyeWhite": 35,
+      "dEBody": 30,
+      "wcagBody": 1.5,
+      "lowChroma": 15,
+      "minChroma": 20
+    },
+    "browRule": {
+      "vsBody": 4.5
+    },
+    "lidCandidates": [
+      "metal",
+      "trim",
+      "glass",
+      "plate",
+      "accent",
+      "shade"
+    ],
+    "haloCandidates": [
+      "eyeWhite",
+      "trim",
+      "accent",
+      "light"
+    ],
+    "browTop": 61,
+    "maxBrowDy": 4,
+    "perColorway": {
+      "grape": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "violet": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "lilac": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "cream": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "pewter": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "marigold": {
+        "lid": "glass",
+        "halo": "eyeWhite"
+      },
+      "tomato": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "coral": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "honey": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "peach": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "teal": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "mint": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "sky": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "cobalt": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "olive": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "rust": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "bubblegum": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "chrome": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "bronze": {
+        "lid": "metal",
+        "halo": "eyeWhite"
+      },
+      "matte": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      },
+      "cream-teal": {
+        "lid": "trim",
+        "halo": "eyeWhite"
+      }
+    }
+  },
+  "hats": {
+    "scaleRange": [
+      0.92,
+      1.35
+    ],
+    "headroomPx": 6,
+    "avatarCropX": [
+      44,
+      212
+    ],
+    "brim": {
+      "bowler": 7.5,
+      "propeller-beanie": 4.5,
+      "hard-hat": 5.5,
+      "party-hat": 3.5
+    }
+  },
+  "colorways": [
+    {
+      "id": "grape",
+      "name": "Deep purple",
+      "roles": {
+        "body": "purple",
+        "shade": "purple900",
+        "light": "purple600",
+        "trim": "purple400",
+        "plate": "purple900",
+        "stripe": "purple400",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "violet",
+      "name": "Mid purple",
+      "roles": {
+        "body": "purple600",
+        "shade": "purple",
+        "light": "purple400",
+        "trim": "purple200",
+        "plate": "purple",
+        "stripe": "purple200",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "lilac",
+      "name": "Light purple",
+      "roles": {
+        "body": "purple400",
+        "shade": "purple600",
+        "light": "purple200",
+        "trim": "purple",
+        "plate": "purple600",
+        "stripe": "purple",
+        "limb": "purple600",
+        "limbShade": "purple",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cream",
+      "name": "Cream, purple plate",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "purple",
+        "plate": "purple",
+        "stripe": "purple",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "pewter",
+      "name": "Pewter, purple trim",
+      "roles": {
+        "body": "pewter",
+        "shade": "pewter700",
+        "light": "pewter300",
+        "trim": "purple400",
+        "plate": "purple",
+        "stripe": "purple400",
+        "limb": "pewter300",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "marigold",
+      "name": "Cream, marigold stripe",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "pewter",
+        "plate": "pewter",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "roles": {
+        "body": "tomato",
+        "shade": "tomatoShade",
+        "light": "tomatoLight",
+        "trim": "cream",
+        "plate": "tomatoShade",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "coral",
+      "name": "Coral, teal trim",
+      "roles": {
+        "body": "coral",
+        "shade": "coralShade",
+        "light": "coralLight",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "honey",
+      "name": "Honey, tomato trim",
+      "roles": {
+        "body": "marigold",
+        "shade": "marigoldShade",
+        "light": "marigoldLight",
+        "trim": "tomato",
+        "plate": "tomato",
+        "stripe": "tomato",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tomatoShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "peach",
+      "name": "Peach",
+      "roles": {
+        "body": "peach",
+        "shade": "peachShade",
+        "light": "peachLight",
+        "trim": "coralShade",
+        "plate": "coral",
+        "stripe": "coral",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "coralShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "teal",
+      "name": "Teal",
+      "roles": {
+        "body": "teal",
+        "shade": "tealShade",
+        "light": "tealLight",
+        "trim": "mint",
+        "plate": "tealShade",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "mint",
+      "name": "Mint, teal trim",
+      "roles": {
+        "body": "mint",
+        "shade": "mintShade",
+        "light": "mintLight",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "sky",
+      "name": "Sky, cobalt trim",
+      "roles": {
+        "body": "sky",
+        "shade": "skyShade",
+        "light": "skyLight",
+        "trim": "cobalt",
+        "plate": "cobalt",
+        "stripe": "cobalt",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "cobalt",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "roles": {
+        "body": "cobalt",
+        "shade": "cobaltShade",
+        "light": "cobaltLight",
+        "trim": "sky",
+        "plate": "cobaltShade",
+        "stripe": "sky",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "cobaltShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "olive",
+      "name": "Olive, rust plate",
+      "roles": {
+        "body": "olive",
+        "shade": "oliveShade",
+        "light": "oliveLight",
+        "trim": "cream",
+        "plate": "rust",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "rustShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "roles": {
+        "body": "rust",
+        "shade": "rustShade",
+        "light": "rustLight",
+        "trim": "peach",
+        "plate": "rustShade",
+        "stripe": "peach",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "bubblegum",
+      "name": "Bubblegum",
+      "roles": {
+        "body": "bubblegum",
+        "shade": "bubblegumShade",
+        "light": "bubblegumLight",
+        "trim": "purple",
+        "plate": "purple",
+        "stripe": "white",
+        "limb": "pewter300",
+        "limbShade": "pewter",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome, cobalt trim",
+      "roles": {
+        "body": "chrome",
+        "shade": "chromeShade",
+        "light": "chromeLight",
+        "trim": "cobalt",
+        "plate": "pewter",
+        "stripe": "cobalt",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "bronze",
+      "name": "Bronze, patina trim",
+      "roles": {
+        "body": "bronze",
+        "shade": "bronzeShade",
+        "light": "bronzeLight",
+        "trim": "teal",
+        "plate": "bronzeShade",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "bronzeShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "matte",
+      "name": "Matte black, marigold lights",
+      "roles": {
+        "body": "matte",
+        "shade": "matteShade",
+        "light": "matteLight",
+        "trim": "marigold",
+        "plate": "marigold",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cream-teal",
+      "name": "Cream, teal trim",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    }
+  ]
+}

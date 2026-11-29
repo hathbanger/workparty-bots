@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="toaster" data-name="Toaster">
+<path d="M64 74Q64 60 78 60L178 60Q192 60 192 74L192 140L64 140Z" fill="@body"/>
+<rect x="162" y="62" width="30" height="78" fill="@shade"/>
+<path d="M76 74L76 112" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M64 74Q64 60 78 60L178 60Q192 60 192 74L192 140L64 140Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<circle cx="78" cy="126" r="6" fill="@accent" stroke="@ink" stroke-width="3"/>
+<rect x="82" y="64" width="30" height="5" fill="@ink"/>
+<rect x="144" y="64" width="30" height="5" fill="@ink"/>
+<path d="M88 136L192 136" stroke="@trim" stroke-width="4"/>
+</svg>

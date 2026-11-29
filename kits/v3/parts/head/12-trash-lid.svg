@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="trash-lid" data-name="Trash-can lid">
+<path d="M78 136L78 76A50 6 0 0 1 178 76L178 136A50 10 0 0 1 78 136Z" fill="@body"/>
+<path d="M150.5 70.64A50 6 0 0 1 178 76L178 136A50 10 0 0 1 150.5 144.93Z" fill="@shade"/>
+<path d="M97 79.29L97 132" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M78 136L78 76A50 6 0 0 1 178 76L178 136A50 10 0 0 1 78 136Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<path d="M84 84L84 140M172 84L172 140" stroke="@ink" stroke-width="3"/>
+<path d="M72 70A56 9 0 0 0 184 70L184 64A56 9 0 0 0 72 64Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M88 61A40 16 0 0 1 168 61Z" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<rect x="120" y="40" width="16" height="9" rx="4" fill="@metal" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

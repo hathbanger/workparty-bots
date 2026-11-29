@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="mouth" data-part="hatch" data-name="Hatch">
+<rect x="108" y="114" width="40" height="16" fill="@shade" stroke="@ink" stroke-width="4"/>
+<path d="M114 122L142 122" stroke="@ink" stroke-width="3"/>
+<circle cx="112" cy="118" r="1.8" fill="@metal" stroke="@ink" stroke-width="2"/>
+<circle cx="144" cy="118" r="1.8" fill="@metal" stroke="@ink" stroke-width="2"/>
+</svg>

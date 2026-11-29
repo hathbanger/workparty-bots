@@ -1,0 +1,23 @@
+{
+ "$comment": "Frozen at kit-v3-draft 5a1381d (before kit v4). tests/old-kits.test.ts re-renders the same list and must reproduce these digests.",
+ "ids": "old-kit-0 .. old-kit-2999",
+ "crops": [
+  "full 256",
+  "avatar 64"
+ ],
+ "v3Moods": "old-kit-0 .. old-kit-299 x every mood, avatar 96",
+ "kits": {
+  "v1": {
+   "renders": 6000,
+   "sha256": "f6b14d76971d706697395b2d126cf8186c131e181b23b76d38243a4f8b6e0c74"
+  },
+  "v2": {
+   "renders": 6000,
+   "sha256": "52655eca6a2ea919bb427c392eff7889656515a2f6fbf02b883f7e74a0cf240e"
+  },
+  "v3": {
+   "renders": 8400,
+   "sha256": "a07f03e3226b724cd551ee8e2873fae9dae0910bb2609874ab3c193c7a825925"
+  }
+ }
+}

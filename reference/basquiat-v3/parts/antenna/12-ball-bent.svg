@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="antenna" data-part="ball-bent" data-name="Bent ball antenna">
+<path d="M128 88L128 34L144 20" fill="none" stroke="@ink" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M128 88L128 34L144 20" fill="none" stroke="@metal" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="146" cy="17" r="7" fill="@accent" stroke="@ink" stroke-width="4"/>
+<circle cx="143.34" cy="14.34" r="1.82" fill="@eyeWhite"/>
+</svg>

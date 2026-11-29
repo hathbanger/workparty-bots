@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="rust-spots" data-name="Rust spots" data-target="head" data-spot="cheek-right">
+<circle cx="166" cy="118" r="5" fill="@rustSpot" stroke="@rustDark" stroke-width="2"/>
+<circle cx="171" cy="128" r="3" fill="@rustSpot" stroke="@rustDark" stroke-width="2"/>
+<circle cx="162" cy="129" r="2" fill="@rustSpot"/>
+</svg>

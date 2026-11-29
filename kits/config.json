@@ -1,5 +1,7 @@
 {
   "$comment": "defaultKit is the kit used when a request has no ?kit=. It must be a released kit, and once it is on main it can never change (scripts/check-kits.mjs --base), so every ID drawn without ?kit= keeps its robot forever. New kits are opt-in with ?kit=vN until a deliberate, separate decision. serveDrafts lets the API serve draft kits as a preview (short cache, X-Robot-Kit-Status: draft).",
+  "$uiKitComment": "uiKit is the kit the generator page (/ and /?id=...) shows when the page URL has no ?kit=. It only changes the page, never the API: /{id}.svg and /{id}.png without ?kit= keep drawing defaultKit. API links on the page carry ?kit= whenever the page kit is not defaultKit, so a copied link is pinned. It must be a released kit (scripts/check-kits.mjs). Now v2 (= defaultKit); setting it to a newer released kit makes the page show that kit without touching any API URL.",
   "defaultKit": "v2",
+  "uiKit": "v2",
   "serveDrafts": false
 }

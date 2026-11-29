@@ -17,4 +17,4 @@ if (!process.env.__SEED_PRINTED) {
   }
 }
 
-export default defineConfig({ test: { include: ['tests/**/*.test.ts'], testTimeout: 120000, env: { SEED: seed } } });
+export default defineConfig({ test: { include: ['tests/**/*.test.ts'], testTimeout: 120000, hookTimeout: 60000, env: { SEED: seed } } });

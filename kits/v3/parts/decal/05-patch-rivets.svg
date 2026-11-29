@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="patch-rivets" data-name="Patched plate" data-target="head" data-spot="cheek-left">
+<rect x="82" y="112" width="15" height="18" rx="2" fill="@plate" stroke="@ink" stroke-width="3"/>
+<circle cx="85" cy="115" r="1.8" fill="@metal"/>
+<circle cx="94" cy="115" r="1.8" fill="@metal"/>
+<circle cx="85" cy="127" r="1.8" fill="@metal"/>
+<circle cx="94" cy="127" r="1.8" fill="@metal"/>
+</svg>

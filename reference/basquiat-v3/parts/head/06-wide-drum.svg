@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="wide-drum" data-name="Wide drum">
+<path d="M66 64L66 132A62 10 0 0 0 190 132L190 64A62 10 0 0 0 66 64Z" fill="@body"/>
+<path d="M154.04 64L154.04 141.08A62 10 0 0 0 190 132L190 64Z" fill="@shade"/>
+<rect x="75.92" y="68" width="6.2" height="62" fill="@light"/>
+<path d="M66 64L66 132A62 10 0 0 0 190 132L190 64A62 10 0 0 0 66 64Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="64" rx="62" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M66 66A62 10 0 0 0 190 66L190 73A62 10 0 0 1 66 73Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="84" cy="77.55" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="106" cy="79.85" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="128" cy="80.5" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="150" cy="79.85" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="172" cy="77.55" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<rect x="56" y="84" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="61" cy="94" r="2" fill="@ink"/>
+<rect x="190" y="84" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="195" cy="94" r="2" fill="@ink"/>
+</svg>

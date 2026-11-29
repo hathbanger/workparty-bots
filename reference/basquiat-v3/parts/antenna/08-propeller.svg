@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="propeller" data-name="Propeller">
+<path d="M128 24L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 24L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="114" cy="18" rx="14" ry="5" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<ellipse cx="142" cy="18" rx="14" ry="5" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="128" cy="19" r="4.5" fill="@accent" stroke="@ink" stroke-width="3"/>
+</svg>

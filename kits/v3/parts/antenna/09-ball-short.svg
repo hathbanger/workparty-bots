@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="antenna" data-part="ball-short" data-name="Ball antenna">
+<path d="M128 28L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 28L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<rect x="121" y="32" width="14" height="6" fill="@metal" stroke="@ink" stroke-width="3"/>
+<circle cx="128" cy="20" r="9" fill="@body" stroke="@ink" stroke-width="4"/>
+<circle cx="124.58" cy="16.58" r="2.34" fill="@eyeWhite"/>
+</svg>

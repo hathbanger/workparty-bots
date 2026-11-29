@@ -22,7 +22,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
         expect(svgForId(id, { mode: 'avatar', size: 32 })).toBe(svgForId(id, { mode: 'avatar', size: 32 }));
       }
     });
-    it.skipIf(!existsSync(`kits/${kit.name}/golden/sha256.json`))(`matches basquiat's frozen sha256 fixtures (kits/${kit.name}/golden/sha256.json)`, () => {
+    if (existsSync(`kits/${kit.name}/golden/sha256.json`)) it(`matches basquiat's frozen sha256 fixtures (kits/${kit.name}/golden/sha256.json)`, () => {
       const golden = JSON.parse(readFileSync(`kits/${kit.name}/golden/sha256.json`, 'utf8')) as { id: string; key: string; sha256: string }[];
       expect(golden.length).toBeGreaterThanOrEqual(12);
       for (const g of golden) {
@@ -35,8 +35,12 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       expect(robotForId('Agent-7').key === robotForId('agent-7').key && robotForId('agent-7 ').key === robotForId('agent-7').key).toBe(false);
     });
     it('output contains no randomness, timestamps or ids that could vary', () => {
+      // kits without extras emit no ids at all; kit v3 masks and lid clips use ids derived only from part ids
+      for (const s of [svgForId('x'), ...Array.from({ length: 200 }, (_, i) => svgForId(`ids${i}`))]) {
+        if (!kit.extras) expect(s).not.toMatch(/\sid="/);
+        for (const m of s.matchAll(/\sid="([^"]*)"/g)) expect(m[1]).toMatch(/^wp[km]-[a-z0-9-]+$/);
+      }
       const s = svgForId('x');
-      expect(s).not.toMatch(/\sid="/);
       expect(s).not.toMatch(/\d{10,}/);
     });
   });
@@ -59,7 +63,8 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       for (let i = 0; i < N; i++) { const p = pickForId(`ind:${i}`); m[p.head][p.eyes]++; }
       let chi = 0; const exp = N / (h * e);
       for (const row of m) for (const c of row) chi += (c - exp) ** 2 / exp;
-      expect(chi).toBeLessThan(110); // df = 49, p ~ 1e-6 cutoff
+      const df = (h - 1) * (e - 1);
+      expect(chi).toBeLessThan(df + 5 * Math.sqrt(2 * df)); // ~5 sigma (110 for an 8x8 kit, df 49), as in basquiat's v3 suite
     });
     it('produces many distinct robots (no collisions beyond birthday odds in 2,000 ids)', () => {
       const keys = new Set(Array.from({ length: 2000 }, (_, i) => robotForId(`u${i}`).key));
@@ -106,7 +111,9 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       expect(robotForId('g42').key).toBe(robotForId('g42').key);
     });
     it('every banned visor head + antenna pair is unreachable on every colorway', () => {
-      for (const b of g.visorBannedPairs) {
+      const pairs = g.visorBannedPairs ?? g.visorTallHeads!.flatMap((head) => g.visorBallAntennas!.map((antenna) => ({ head, antenna })));
+      expect(pairs.length).toBeGreaterThan(0);
+      for (const b of pairs) {
         const h = PARTS.head.findIndex((p) => p.id === b.head);
         if (h < 0) continue;
         PARTS.eyes.forEach((_, e) => PARTS.antenna.forEach((_, a) => COLORWAYS.forEach((_, c) => {

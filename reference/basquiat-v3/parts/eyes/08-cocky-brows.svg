@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="eyes" data-part="cocky-brows" data-name="Cocky brows">
+<circle cx="106" cy="95" r="11" fill="@eyeWhite" stroke="@ink" stroke-width="5"/>
+<circle cx="109" cy="96" r="4.5" fill="@ink"/>
+<path d="M94 81L116 76" stroke="@ink" stroke-width="6" stroke-linecap="round"/>
+<circle cx="150" cy="95" r="11" fill="@eyeWhite" stroke="@ink" stroke-width="5"/>
+<circle cx="153" cy="96" r="4.5" fill="@ink"/>
+<path d="M140 76L162 81" stroke="@ink" stroke-width="6" stroke-linecap="round"/>
+</svg>
