@@ -35,6 +35,16 @@ function rasterizeCard(svg: string): Uint8Array {
   return png;
 }
 
+/** RGBA pixels of a card SVG at width round(1200 * scale), for the agent card's contrast-picked field. */
+function renderPixels(svg: string, scale: number): Uint8Array {
+  fontBuffers ??= Object.values(OG_FONT_BASE64).map((b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)));
+  const r = new Resvg(svg, { fitTo: { mode: 'width', value: Math.round(1200 * scale) }, font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: DEFAULT_FONT_FAMILY } });
+  const img = r.render();
+  const px = new Uint8Array(img.pixels);
+  img.free(); r.free();
+  return px;
+}
+
 /** Images, /kits.json and /healthz stay out of search (infinite id space); crawlers can still fetch and unfurl them. */
 function noindex(res: Response): Response {
   if (res.headers.has('X-Robots-Tag')) return res;
@@ -77,7 +87,7 @@ export default {
     if (isPng) await init();
     claims ??= workpartyClaimLookup({ cache });
     // Reserved routes (share cards, icons, robots.txt, llms.txt, ...) first, so they are never read as robot ids.
-    const res = noindex((await handleSite(req, { rasterize, rasterizeCard })) ?? (await handle(req, { rasterize, commit: env.COMMIT, lookupClaim: claims })));
+    const res = noindex((await handleSite(req, { rasterize, rasterizeCard, renderPixels })) ?? (await handle(req, { rasterize, commit: env.COMMIT, lookupClaim: claims })));
     if (isPng && req.method === 'GET' && res.status === 200) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   },

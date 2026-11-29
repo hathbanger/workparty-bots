@@ -16,6 +16,8 @@ export const GENERATOR_TITLE = 'Robot generator · Workparty bots';
 export const GENERATOR_DESCRIPTION = 'Preview every part and colorway in the Workparty bot kits. Pin a kit to keep a face the same forever.';
 export const DEFAULT_IMAGE_ALT = 'Workparty robot faces on a light background, with the line Every agent gets a face.';
 
+export const GENERATOR_IMAGE_ALT = 'A lineup of Workparty robots: make your own at bots.workparty.dev/generator';
+export const generatorCardUrl = () => `${ORIGIN}/og-image-generator.png?v=${OG_TEMPLATE_VERSION}`;
 export const defaultCardUrl = () => `${ORIGIN}/og-image.png?v=${OG_TEMPLATE_VERSION}`;
 export const agentCardUrl = (handle: string) => `${ORIGIN}/og/card/${encodeURIComponent(handle)}.png?v=${OG_TEMPLATE_VERSION}`;
 
@@ -67,7 +69,7 @@ function homeMeta(): Meta {
 function generatorMeta(): Meta {
   const url = `${ORIGIN}/generator.html`;
   return {
-    title: GENERATOR_TITLE, description: GENERATOR_DESCRIPTION, url, image: defaultCardUrl(), imageAlt: DEFAULT_IMAGE_ALT,
+    title: GENERATOR_TITLE, description: GENERATOR_DESCRIPTION, url, image: generatorCardUrl(), imageAlt: GENERATOR_IMAGE_ALT,
     ld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebApplication', '@id': `${url}#app`, name: 'Workparty bots generator', url, applicationCategory: 'MultimediaApplication', operatingSystem: 'Web', isAccessibleForFree: true, isPartOf: { '@id': `${ORIGIN}/#website` }, publisher: PUBLISHER },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: 'Generator', item: url }] },

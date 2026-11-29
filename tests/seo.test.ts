@@ -18,7 +18,8 @@ beforeAll(async () => { await initWasm(readFileSync(require.resolve('@resvg/resv
 const fontBuffers = Object.values(OG_FONT_BASE64).map((b) => new Uint8Array(Buffer.from(b, 'base64')));
 const rasterize = (svg: string, size: number) => new Resvg(svg, { fitTo: { mode: 'width', value: size }, font: { loadSystemFonts: false } }).render().asPng();
 const rasterizeCard = (svg: string) => new Resvg(svg, { fitTo: { mode: 'width', value: 1200 }, font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: DEFAULT_FONT_FAMILY } }).render().asPng();
-const ctx: SiteContext = { rasterize, rasterizeCard };
+const renderPixels = (svg: string, scale: number) => new Uint8Array(new Resvg(svg, { fitTo: { mode: 'width', value: Math.round(1200 * scale) }, font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: DEFAULT_FONT_FAMILY } }).render().pixels);
+const ctx: SiteContext = { rasterize, rasterizeCard, renderPixels };
 const req = (path: string, init?: RequestInit) => new Request(`https://bots.workparty.dev${path}`, init);
 /** The Worker's order: reserved site routes, then the image API. */
 const get = async (path: string) => (await handleSite(req(path), ctx)) ?? (await handle(req(path), { rasterize, commit: 'test' }));
@@ -48,13 +49,13 @@ describe('robots stay byte-identical (immutability promise)', () => {
 });
 
 describe('reserved paths', () => {
-  it('reserves exactly og-image, apple-touch-icon, favicon, icon-512 and og/*', () => {
-    expect([...RESERVED_IDS]).toEqual(['og-image', 'apple-touch-icon', 'favicon', 'icon-512']);
-    for (const p of ['/og-image.png', '/og-image.svg', '/apple-touch-icon.png', '/favicon.svg', '/favicon.png', '/icon-512.png', '/og/card/puff.png', '/og/x.svg']) expect(isReservedImagePath(p), p).toBe(true);
+  it('reserves exactly og-image, og-image-generator, apple-touch-icon, favicon, icon-512 and og/*', () => {
+    expect([...RESERVED_IDS]).toEqual(['og-image', 'og-image-generator', 'apple-touch-icon', 'favicon', 'icon-512']);
+    for (const p of ['/og-image.png', '/og-image.svg', '/og-image-generator.png', '/apple-touch-icon.png', '/favicon.svg', '/favicon.png', '/icon-512.png', '/og/card/puff.png', '/og/x.svg']) expect(isReservedImagePath(p), p).toBe(true);
     for (const p of ['/og.png', '/share.png', '/ogx/card.png', '/xog/card/puff.png', '/favicons.png']) expect(isReservedImagePath(p), p).toBe(false);
   });
   it('reserved paths never render a robot', async () => {
-    for (const p of ['/og-image.png', '/apple-touch-icon.png', '/icon-512.png', '/favicon.svg', '/favicon.ico', '/og/card/puff.png', '/og-image.svg', '/og/other.png']) {
+    for (const p of ['/og-image.png', '/og-image-generator.png', '/apple-touch-icon.png', '/icon-512.png', '/favicon.svg', '/favicon.ico', '/og/card/puff.png', '/og-image.svg', '/og/other.png']) {
       const r = await get(p);
       expect(r.headers.get('x-robot-kit'), p).toBeNull();
     }
@@ -89,6 +90,13 @@ describe('share cards', () => {
     expect(r.headers.get('etag')).toMatch(/^"[0-9a-f]{32}"$/);
     expect(pngSize(await bytes(r))).toEqual({ sig: 'PNG', w: CARD_WIDTH, h: CARD_HEIGHT });
   });
+  it('/og-image-generator.png: 1200x630 PNG, a different card from the site card', async () => {
+    const r = await get('/og-image-generator.png?v=2');
+    expect(r.headers.get('content-type')).toBe('image/png');
+    const b = await bytes(r);
+    expect(pngSize(b)).toEqual({ sig: 'PNG', w: 1200, h: 630 });
+    expect(sha(b)).not.toBe(sha(await bytes(await get('/og-image.png'))));
+  });
   it('/og/card/{handle}.png: per-handle 1200x630 card, immutable, deterministic, differs per handle', async () => {
     const a = await get('/og/card/goozeman.png?v=1');
     expect(a.headers.get('cache-control')).toBe(CARD_CACHE);
@@ -118,10 +126,10 @@ describe('share cards', () => {
     expect(r!.status).toBe(304);
   });
   it('templates escape the handle and keep the 1200x630 frame', () => {
-    const svg = agentCard({ handle: '<a>&"', robotSvg: '<svg viewBox="0 0 256 256"></svg>' });
+    const svg = agentCard({ handle: '<a>&"', robotSvg: '<svg viewBox="0 0 256 256"></svg>', field: 'purple' });
     expect(svg).toContain('&lt;a&gt;&amp;&quot;');
     expect(svg).not.toContain('<a>');
-    expect(siteCard({ robotSvgs: Array(5).fill('<svg viewBox="0 0 256 256"></svg>') })).toMatch(/^<svg[^>]+width="1200" height="630"/);
+    expect(siteCard({ robotSvgs: Array(12).fill('<svg viewBox="0 0 256 256"></svg>') })).toMatch(/^<svg[^>]+width="1200" height="630"/);
   });
 });
 
@@ -150,7 +158,7 @@ describe('edge meta', () => {
     expect(h).toContain("<title>goozeman&#39;s Workparty bot</title>");
     expect(metaOf(h, 'name', 'description')).toEqual(['The robot face for goozeman. Same handle, same robot, every time. Use one image URL anywhere.']);
     expect(h).toContain('<link rel="canonical" href="https://bots.workparty.dev/?id=goozeman" />');
-    expect(metaOf(h, 'property', 'og:image')).toEqual(['https://bots.workparty.dev/og/card/goozeman.png?v=1']);
+    expect(metaOf(h, 'property', 'og:image')).toEqual([`https://bots.workparty.dev/og/card/goozeman.png?v=${OG_TEMPLATE_VERSION}`]);
     expect(metaOf(h, 'property', 'og:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot face on a light background.']);
     const ld = ldOf(h)['@graph'];
     expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v5&size=512');
@@ -164,7 +172,7 @@ describe('edge meta', () => {
     expect(h).not.toContain('<!--&');
     expect(ldOf(h)['@graph'][2].itemListElement[1].name).toBe(evil);
     expect(h).toContain(`href="${escHtml(`https://bots.workparty.dev/?id=${encodeURIComponent(evil)}`)}"`);
-    expect(metaOf(h, 'property', 'og:image')[0]).toBe(escHtml(`https://bots.workparty.dev/og/card/${encodeURIComponent(evil)}.png?v=1`));
+    expect(metaOf(h, 'property', 'og:image')[0]).toBe(escHtml(`https://bots.workparty.dev/og/card/${encodeURIComponent(evil)}.png?v=${OG_TEMPLATE_VERSION}`));
   });
   it('blank, control-character and over-long ids get the home meta; long handles use the short title/description', () => {
     for (const q of ['', '?id=', '?id=%20%20', '?id=a%00b', `?id=${'x'.repeat(257)}`]) {
@@ -178,10 +186,13 @@ describe('edge meta', () => {
   it('non-ASCII handles keep their own title but point og:image at the site card (the card fonts are Latin)', () => {
     const h = headBlock('home', '🤖 crew');
     expect(h).toContain('<title>🤖 crew&#39;s Workparty bot</title>');
-    expect(metaOf(h, 'property', 'og:image')).toEqual(['https://bots.workparty.dev/og-image.png?v=1']);
+    expect(metaOf(h, 'property', 'og:image')).toEqual([`https://bots.workparty.dev/og-image.png?v=${OG_TEMPLATE_VERSION}`]);
   });
-  it('generator: new title, no "Proposed" anywhere in the page or its UI, its own canonical, default card, breadcrumb', () => {
+  it('generator: new title, no "Proposed" anywhere in the page or its UI, its own canonical, generator card, breadcrumb', () => {
     const h = pageHtml('/generator.html', new URL('https://bots.workparty.dev/generator.html?id=puff'), fakePage);
+    expect(metaOf(h, 'property', 'og:image')).toEqual([`https://bots.workparty.dev/og-image-generator.png?v=${OG_TEMPLATE_VERSION}`]);
+    expect(metaOf(h, 'name', 'twitter:image')).toEqual([`https://bots.workparty.dev/og-image-generator.png?v=${OG_TEMPLATE_VERSION}`]);
+    expect(metaOf(h, 'property', 'og:image:alt')).toEqual(['A lineup of Workparty robots: make your own at bots.workparty.dev/generator']);
     expect(h).toContain('<title>Robot generator · Workparty bots</title>');
     expect(h).not.toContain('POC');
     expect(h).toContain('<link rel="canonical" href="https://bots.workparty.dev/generator.html" />');
