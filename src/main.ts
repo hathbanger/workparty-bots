@@ -74,7 +74,7 @@ $('#app').innerHTML = `
     <header><div><h2>Crews <span class="tag">Proposed mode</span></h2><p>Model picks the head and colorway. Role or system prompt picks the eyes and antenna. Agents from one model look related.</p></div></header>
     <div class="crew-inputs">
       <div><div class="cap">Models (sample names)</div><div class="inrow" id="models"></div></div>
-      <div><div class="cap">Roles or system prompts (sample)</div><div class="inrow" id="roles" style="grid-template-columns:1fr 1fr"></div></div>
+      <div><div class="cap">Roles or system prompts (sample)</div><div class="inrow roles" id="roles"></div></div>
     </div>
     <div class="crew-table" id="crewTable"></div>
     <div class="note">Sample data. Model and role names are placeholders; any string works. Mouth and body come from model + role + member.</div>
