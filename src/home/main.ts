@@ -1,6 +1,7 @@
 // bots.workparty.dev home page: live robot preview for any handle, setup steps, embed snippets.
 // All robot images come from robotSrc() (./robot.ts); this file never builds an image URL itself.
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
+import { randomHandle } from './handle';
 import { MAX_HANDLE_LENGTH, embedSnippets as snippets, robotSrc } from './robot';
 import { UI_KIT_NAME } from '../generated/ui-kit';
 
@@ -11,14 +12,18 @@ const input = $<HTMLInputElement>('#handle');
 const form = $<HTMLFormElement>('#try');
 const stage = $<HTMLElement>('#stage');
 const big = $<HTMLImageElement>('#big');
-const name = $<HTMLElement>('#stage-name');
+const name = $<HTMLAnchorElement>('#stage-name');
+const useThis = $<HTMLAnchorElement>('#use-this');
 const tag = $<HTMLElement>('#stage-tag');
 const msg = $<HTMLElement>('#state-msg');
 const err = $<HTMLElement>('#handle-err');
 const live = $<HTMLElement>('#live');
 const sizes = Array.from(document.querySelectorAll<HTMLImageElement>('#sizes img'));
+const newRobot = $<HTMLButtonElement>('#new-robot');
 
 let current = '';
+/** Last handle from "New robot". Shown when the input is empty; never written into the input or the URL. */
+let previewHandle = '';
 let token = 0;
 
 function setState(state: 'empty' | 'loading' | 'loaded' | 'error' | 'invalid', text = '') {
@@ -26,6 +31,37 @@ function setState(state: 'empty' | 'loading' | 'loaded' | 'error' | 'invalid', t
   stage.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
   msg.hidden = !text;
   msg.textContent = text;
+}
+
+function hrefFor(handle: string): string {
+  return `/?id=${encodeURIComponent(handle)}`;
+}
+
+/** Paint the example card. Does not touch the typed input, the address bar, or embed snippets. */
+function setCard(handle: string, mode: 'example' | 'live') {
+  name.textContent = handle;
+  name.href = hrefFor(handle);
+  useThis.href = hrefFor(handle);
+  tag.textContent = mode === 'live' ? `Kit ${UI_KIT_NAME}` : 'Example';
+  const my = ++token;
+  setState(mode === 'live' ? 'loading' : 'empty');
+  big.alt = mode === 'live' ? `Robot for ${handle}` : `Example robot for ${handle}`;
+  big.onload = () => { if (my !== token) return; setState(mode === 'live' ? 'loaded' : 'empty'); if (mode === 'live') live.textContent = `Showing the robot for ${handle}.`; };
+  big.onerror = () => {
+    if (my !== token) return;
+    setState('error', "Couldn't draw this robot right now. Try again.");
+    live.textContent = "Couldn't load the robot.";
+  };
+  big.src = robotSrc(handle, { crop: 'full' });
+  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) });
+}
+
+function syncSnippetsAndUrl(handle: string) {
+  const s = snippets(handle);
+  for (const pre of document.querySelectorAll<HTMLElement>('[data-snip]')) pre.textContent = s[pre.dataset.snip as keyof typeof s];
+  const url = new URL(location.href);
+  if (handle) url.searchParams.set('id', handle); else url.searchParams.delete('id');
+  history.replaceState(null, '', url);
 }
 
 function render(raw: string, force = false) {
@@ -39,30 +75,23 @@ function render(raw: string, force = false) {
   err.hidden = true; err.textContent = ''; input.removeAttribute('aria-invalid');
   if (!force && handle === current && stage.dataset.state !== 'error') return;
   current = handle;
-  const shown = handle || EXAMPLE;
-  name.textContent = shown;
-  tag.textContent = handle ? `Kit ${UI_KIT_NAME}` : 'Example';
-  const my = ++token;
-  setState(handle ? 'loading' : 'empty');
-  big.alt = handle ? `Robot for ${handle}` : 'Example robot';
-  big.onload = () => { if (my !== token) return; setState(handle ? 'loaded' : 'empty'); if (handle) live.textContent = `Showing the robot for ${handle}.`; };
-  big.onerror = () => {
-    if (my !== token) return;
-    setState('error', "Couldn't draw this robot right now. Try again.");
-    live.textContent = "Couldn't load the robot.";
-  };
-  big.src = robotSrc(shown, { crop: 'full' });
-  for (const img of sizes) img.src = robotSrc(shown, { crop: 'avatar', size: Number(img.dataset.size) });
-  const s = snippets(handle);
-  for (const pre of document.querySelectorAll<HTMLElement>('[data-snip]')) pre.textContent = s[pre.dataset.snip as keyof typeof s];
-  const url = new URL(location.href);
-  if (handle) url.searchParams.set('id', handle); else url.searchParams.delete('id');
-  history.replaceState(null, '', url);
+  if (handle) {
+    setCard(handle, 'live');
+    syncSnippetsAndUrl(handle);
+    return;
+  }
+  setCard(previewHandle || EXAMPLE, 'example');
+  syncSnippetsAndUrl('');
 }
 
 let timer: number | undefined;
 input.addEventListener('input', () => { clearTimeout(timer); timer = window.setTimeout(() => render(input.value), 250); });
 form.addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); render(input.value, true); });
+
+newRobot.addEventListener('click', () => {
+  previewHandle = randomHandle();
+  setCard(previewHandle, 'example');
+});
 
 // Static copy, set from content.ts so it stays verbatim with setup.md.
 $<HTMLElement>('#cli-cmds').textContent = VISA_CLI_COMMANDS.join('\n');

@@ -39,7 +39,14 @@
   </div>
 
   <figure class="stage" id="stage" data-state="empty" aria-labelledby="stage-name">
-    <div class="bar"><span id="stage-name" class="name">your-agent-handle</span><span id="stage-tag" class="tag">Example</span></div>
+    <div class="bar">
+      <a id="stage-name" class="name" href="/?id=your-agent-handle" aria-live="polite">your-agent-handle</a>
+      <div class="bar-tools">
+        <a id="use-this" class="use-this" href="/?id=your-agent-handle">Use this</a>
+        <span id="stage-tag" class="tag">Example</span>
+        <button type="button" id="new-robot" class="btn ghost">New robot</button>
+      </div>
+    </div>
     <div class="big">
       <img id="big" width="440" height="440" alt="Example robot" />
       <p class="state-msg" id="state-msg" hidden></p>
