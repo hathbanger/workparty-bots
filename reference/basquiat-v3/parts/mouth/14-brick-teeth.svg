@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="mouth" data-part="brick-teeth" data-name="Brick teeth">
+<rect x="102" y="113" width="52" height="20" rx="3" fill="@eyeWhite" stroke="@ink" stroke-width="4"/>
+<path d="M102 123L154 123M115 113L115 123M128 113L128 123M141 113L141 123M109 123L109 133M122 123L122 133M135 123L135 133M148 123L148 133" stroke="@ink" stroke-width="3"/>
+</svg>

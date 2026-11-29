@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="trapezoid" data-name="Wide-top trapezoid">
+<path d="M66 56L190 56L172 142L84 142Z" fill="@body"/>
+<path d="M158 56L190 56L172 142L148 142Z" fill="@shade"/>
+<path d="M66 56L190 56L188 66L68 66Z" fill="@light"/>
+<path d="M82 76L92 128" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M66 56L190 56L172 142L84 142Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<path d="M68 66L188 66" stroke="@ink" stroke-width="3"/>
+</svg>

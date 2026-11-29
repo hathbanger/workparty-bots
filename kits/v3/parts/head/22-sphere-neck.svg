@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="head" data-part="sphere-neck" data-name="Sphere on a collar">
+<ellipse cx="128" cy="94" rx="56" ry="50" fill="@body"/>
+<path d="M150 48A56 50 0 0 1 150 140Z" fill="@shade"/>
+<path d="M90 108A42 42 0 0 1 110 54" fill="none" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="128" cy="94" rx="56" ry="50" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<rect x="96" y="137" width="64" height="14" rx="5" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<ellipse cx="68" cy="94" rx="6" ry="13" fill="@metal" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<ellipse cx="188" cy="94" rx="6" ry="13" fill="@metal" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

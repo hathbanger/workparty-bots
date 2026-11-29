@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="bow-tie" data-name="Bow tie" data-anchor="neck" data-z="60">
+<path d="M128 151L108 143L108 159Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<path d="M128 151L148 143L148 159Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<path d="M112 148L112 154M144 148L144 154" stroke="@ink" stroke-width="2"/>
+<rect x="122" y="145" width="12" height="12" rx="3" fill="@accent" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+</svg>

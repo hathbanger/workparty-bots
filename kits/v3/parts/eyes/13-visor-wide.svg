@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="eyes" data-part="visor-wide" data-name="Visor, wide-eyed">
+<rect x="90" y="77" width="76" height="30" rx="15" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<circle cx="109" cy="92" r="12.5" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="109" cy="92" r="2.5" fill="@ink"/>
+<circle cx="147" cy="92" r="12.5" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="147" cy="92" r="2.5" fill="@ink"/>
+</svg>

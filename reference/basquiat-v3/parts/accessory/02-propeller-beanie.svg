@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="propeller-beanie" data-name="Propeller beanie" data-anchor="head-top" data-z="70">
+<path d="M100 48C100 30 112 24 128 24C144 24 156 30 156 48Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M128 24L128 48M114 27C110 34 108 41 108 48M142 27C146 34 148 41 148 48" fill="none" stroke="@accent" stroke-width="4"/>
+<path d="M100 48C100 30 112 24 128 24C144 24 156 30 156 48Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M128 24L128 19" stroke="@ink" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="116" cy="18" rx="11" ry="4" fill="@accent" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<ellipse cx="140" cy="18" rx="11" ry="4" fill="@glass" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<circle cx="128" cy="18" r="3" fill="@metal" stroke="@ink" stroke-width="2"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="twin-stubs" data-name="Twin stubs">
+<path d="M110 26L110 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M110 26L110 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<path d="M146 26L146 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M146 26L146 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<circle cx="110" cy="22" r="6" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="107.9" cy="19.9" r="1.68" fill="@eyeWhite"/>
+<circle cx="146" cy="22" r="6" fill="@accent" stroke="@ink" stroke-width="4"/>
+<circle cx="143.9" cy="19.9" r="1.68" fill="@eyeWhite"/>
+</svg>

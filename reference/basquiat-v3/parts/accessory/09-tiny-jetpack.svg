@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="tiny-jetpack" data-name="Tiny jetpack" data-anchor="back" data-z="-10">
+<path d="M72 206Q79 228 86 206Z" fill="@flame" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M76 206Q79 218 82 206Z" fill="@accent"/>
+<rect x="71" y="198" width="16" height="9" fill="@limbShade" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<rect x="68" y="150" width="22" height="50" rx="10" fill="@metal" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M74 160L74 188" stroke="@eyeWhite" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 206Q177 228 184 206Z" fill="@flame" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M174 206Q177 218 180 206Z" fill="@accent"/>
+<rect x="169" y="198" width="16" height="9" fill="@limbShade" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<rect x="166" y="150" width="22" height="50" rx="10" fill="@metal" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M172 160L172 188" stroke="@eyeWhite" stroke-width="3" stroke-linecap="round"/>
+</svg>

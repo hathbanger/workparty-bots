@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="eyepatch" data-name="Eyepatch" data-anchor="face" data-z="50">
+<g data-clip="head">
+<path d="M96 86L40 100M118 82L216 52" fill="none" stroke="@ink" stroke-width="4" stroke-linecap="round"/>
+</g>
+<ellipse cx="107" cy="92" rx="16" ry="14" fill="@ink" stroke="@ink" stroke-width="3"/>
+<path d="M97 86C99 82 103 80 107 80" fill="none" stroke="@limbShade" stroke-width="2" stroke-linecap="round"/>
+</svg>

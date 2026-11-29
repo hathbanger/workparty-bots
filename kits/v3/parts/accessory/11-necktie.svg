@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="necktie" data-name="Necktie" data-anchor="neck" data-z="60">
+<path d="M124 154L132 154L139 186L128 197L117 186Z" fill="@plate" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<path d="M121 168L135 162M119 180L137 172" stroke="@stripe" stroke-width="3"/>
+<path d="M121 144L135 144L132 155L124 155Z" fill="@plate" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

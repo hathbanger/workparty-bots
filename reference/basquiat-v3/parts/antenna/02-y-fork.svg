@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="y-fork" data-name="Y-fork">
+<path d="M128 30L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 30L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<path d="M128 32L128 28M128 30Q112 26 112 12M128 30Q144 26 144 12" fill="none" stroke="@ink" stroke-width="6" stroke-linecap="round"/>
+<circle cx="112" cy="12" r="5" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="110.25" cy="10.25" r="1.4" fill="@eyeWhite"/>
+<circle cx="144" cy="12" r="5" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="142.25" cy="10.25" r="1.4" fill="@eyeWhite"/>
+</svg>

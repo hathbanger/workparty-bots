@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="decal" data-part="racing-stripe" data-name="Racing stripe" data-target="body" data-spot="torso-low">
+<rect x="70" y="199" width="116" height="5" fill="@stripe"/>
+<rect x="70" y="206" width="116" height="3" fill="@accent"/>
+</svg>

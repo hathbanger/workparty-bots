@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="mouth" data-part="grin-grille" data-name="Grin grille">
+<path d="M104 114L152 114Q152 134 128 134Q104 134 104 114Z" fill="@eyeWhite" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<path d="M116 114L116 132M128 114L128 134M140 114L140 132" stroke="@ink" stroke-width="3"/>
+</svg>

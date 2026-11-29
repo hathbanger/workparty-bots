@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="lightning-rod" data-name="Lightning rod">
+<path d="M128 34L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 34L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<polygon points="132,6 118,24 127,24 123,38 139,18 130,18 135,6" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

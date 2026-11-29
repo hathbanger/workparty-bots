@@ -10,6 +10,8 @@ GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything el
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
     ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
     ?model=…&role=…                 crew mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
+    ?mood=smug                      kit v3+: override the hashed mood (unknown mood or a kit without moods is a 400)
+    ?group=id2,id3,…                kit v3+ group mode: decorrelate mouths across {id} + up to 64 other ids (set semantics)
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
 GET /                               the generator UI
@@ -38,6 +40,32 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   always pass `?kit=` (or keep using the default), so new kits never change an existing face.
 - **Released now:** v1 (basquiat's first 36 parts, 6 colorways) and v2 (basquiat's retro-cartoon kit, 36 parts,
   21 colorways, likeness guard that keeps visors off gray bodies). Both were released 2026-11-28.
+- **Draft: v3** (not released, not served in production, not the default). 16 heads, 5 proportions, 11 accessories,
+  0-2 decals, 8 moods and opt-in group mode, ported from basquiat's reference (`reference/basquiat-v3/`, a read-only
+  snapshot). See [Kit v3: modifiers](#kit-v3-modifiers).
+
+## Kit v3: modifiers
+
+v3 adds modifier slots on top of the five part slots. They are data in `kits/v3/kit.json` plus two new part folders,
+`parts/accessory/` and `parts/decal/`; kits without these fields (v1, v2) take the old code path byte for byte.
+
+- **Hash order comes from `kit.json` `manifest`, not file names.** v3 keeps basquiat's file names (`09-tall-dome.svg`
+  is hash index 0), so a file-name sort would change every v3 robot. `tests/manifest.test.ts` pins this. Files a
+  manifest doesn't list append after the listed ones (drop-in); `poseBodies` are drawable but never hashed.
+- **`data-kit` on a part is the kit that introduced it** (1, 2 or 3), not the kit folder it sits in.
+- Hash slices (big-endian uint16 at bytes 2k): head, eyes, mouth, antenna, body, colorway, proportion, accessory,
+  decalCount, decalA, decalB, mood, panel. Crew and group mode follow basquiat's PORTING-v3.md.
+- **Proportion** (`proportions`, `headMeta`): the head group scales about the neck, clamped per head; p0 emits no
+  transform. **Mood** (`moods`, `eyeSockets`): pupils, lids, brows and an arm pose (`poseBodies`), applied over any
+  eyes part. **Accessory** (`data-anchor`, `data-z`): index 0 is none; a head-top accessory replaces the antenna;
+  face pieces need two eyes. **Decals** (`data-target`, `data-spot`): 0-2, distinct, never two on one spot; decals
+  and accessories may paint with `neutrals` as well as colorway roles.
+- **Parity.** `tests/parity-v3.test.ts` renders the same robots through the reference generator and ours and compares
+  bytes: 1,000 fixed IDs plus 300 held-out IDs from the run's SEED, every `?mood=`, both crops, crew mode, group mode,
+  an exhaustive head x proportion x accessory sweep and basquiat's fixtures (golden-v1/v2/v3.json), for v1, v2 and v3.
+  `tests/v3-gate/` is basquiat's v3 gate (extras + proportion tests) run against our kit through a small shim.
+- **Preview.** A separate Worker with `SERVE_DRAFTS=1` and `PREVIEW=1` serves draft kits (`?kit=3`) with a 5-minute
+  cache and `X-Robots-Tag: noindex, nofollow` on everything; production sets neither, so `?kit=3` there is a 404.
 
 ## Adding a part (no code edits)
 

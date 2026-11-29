@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="squat-can" data-name="Squat can">
+<path d="M68 66L68 134A60 10 0 0 0 188 134L188 66A60 10 0 0 0 68 66Z" fill="@body"/>
+<path d="M153.2 66L153.2 143.08A60 10 0 0 0 188 134L188 66Z" fill="@shade"/>
+<rect x="77.6" y="70" width="6" height="62" fill="@light"/>
+<path d="M68 66L68 134A60 10 0 0 0 188 134L188 66A60 10 0 0 0 68 66Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="66" rx="60" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M68 116A60 10 0 0 0 188 116L188 124A60 10 0 0 1 68 124Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<rect x="58" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="63" cy="93" r="2" fill="@ink"/>
+<rect x="188" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="193" cy="93" r="2" fill="@ink"/>
+</svg>

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "andrew",
+    "key": "twin-stubs.tall-can-down.squat-can.vertical-slats.plus-goggles.violet",
+    "sha256": "03c634c8d83321bb09f9c9bf534d0c8794767562891f7804bc53d37d0de5bb4e"
+  },
+  {
+    "id": "quincy",
+    "key": "spring-coil.stacked-hips.hex-can.circle-mesh.cyclops-lamp.cream",
+    "sha256": "d0bd028b041b1edff6254cd88e2f4c3feac223dd8c6c602eb1b254badca12746"
+  },
+  {
+    "id": "datboi",
+    "key": "loop.barrel-wave.cone-cap.frown-slit.sleepy-lids.violet",
+    "sha256": "4a39b7f485871728f697b636693092d823f24151d40c540d8943fd265ecfb048"
+  },
+  {
+    "id": "basquiat",
+    "key": "marigold-bulb.barrel-wave.dome-can.zigzag-teeth.binoculars.cream",
+    "sha256": "e25a40edde2e89e43ece2df15e8676f5000cdee96940a822687fa155bacf0ed1"
+  },
+  {
+    "id": "agent-001",
+    "key": "lightning-rod.stacked-hips.squat-can.smile-slit.round-goggles.violet",
+    "sha256": "8ecaadc7e61f30dc47d543fc549e9215041f211406c88ead401f3532584eab75"
+  },
+  {
+    "id": "agent-002",
+    "key": "loop.short-can-cheer.wide-drum.smile-slit.sleepy-lids.pewter",
+    "sha256": "692c50a4dce90719b2f08c07d86659f0df90308ec9bc8a77b44826fb86b64534"
+  },
+  {
+    "id": "tap:0x7f3a",
+    "key": "dish.barrel-wave.wide-drum.vertical-slats.plus-goggles.pewter",
+    "sha256": "395ae9f4f596bfea787676c317813de88a1caf05aab677aa340e5b634651352a"
+  },
+  {
+    "id": "diff-parser-bot",
+    "key": "twin-stubs.barrel-wave.wide-drum.circle-mesh.binoculars.violet",
+    "sha256": "3ea5fef21665033a7a60c029e7167c291ac46f35c1ac3f0b76ae0c9e574094ac"
+  },
+  {
+    "id": "Andrew",
+    "key": "lightning-rod.short-can-cheer.hex-can.smile-slit.cyclops-lamp.pewter",
+    "sha256": "598a9308a73a278968328f801b4652f431e8473fa17b88b1f7d29b91c10b9022"
+  },
+  {
+    "id": "café",
+    "key": "marigold-bulb.short-can-cheer.tapered-can.hatch.cocky-brows.lilac",
+    "sha256": "dfd0b691fe8def867667c40557dc47ae6f2a2ec466ac0e9a9f8120bf4b2cc901"
+  },
+  {
+    "id": "",
+    "key": "spring-coil.stacked-hips.wide-drum.vertical-slats.plus-goggles.pewter",
+    "sha256": "b7b02c1d1350cf498ee59887b369e2ce936132d897fb13ef4ba249aac4ee2d83"
+  },
+  {
+    "id": "workparty.dev",
+    "key": "y-fork.stacked-hips.tall-can.smile-slit.square-windows.pewter",
+    "sha256": "2b5873a952d3067066e7f31bbc537a77cbc3d86d46d1b4e80b6ce6eda372e8e3"
+  }
+]

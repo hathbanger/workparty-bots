@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="body" data-part="barrel-wave" data-name="Barrel, waving">
+<rect x="104" y="198" width="14" height="38" fill="@limb" stroke="@ink" stroke-width="4"/>
+<path d="M104 208L118 208M104 215L118 215M104 222L118 222M104 229L118 229" stroke="@ink" stroke-width="2"/>
+<rect x="138" y="198" width="14" height="38" fill="@limb" stroke="@ink" stroke-width="4"/>
+<path d="M138 208L152 208M138 215L152 215M138 222L152 222M138 229L152 229" stroke="@ink" stroke-width="2"/>
+<path d="M92 250L92 241Q92 231 102 231L114 231Q124 231 124 241L124 250Z" fill="@foot" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M132 250L132 241Q132 231 142 231L154 231Q164 231 164 241L164 250Z" fill="@foot" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<rect x="116" y="134" width="24" height="26" fill="@limbShade" stroke="@ink" stroke-width="4"/>
+<path d="M90 170Q70 188 74 214" fill="none" stroke="@ink" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M90 170Q70 188 74 214" fill="none" stroke="@limb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M90 170Q70 188 74 214" fill="none" stroke="@ink" stroke-width="9" stroke-dasharray="2 7" stroke-dashoffset="-4"/>
+<circle cx="74" cy="220" r="9" fill="@foot" stroke="@ink" stroke-width="4"/>
+<path d="M74 220L75.8 229" stroke="@ink" stroke-width="3" stroke-linecap="round"/>
+<path d="M84 160L84 204A44 10 0 0 0 172 204L172 160A44 10 0 0 0 84 160Z" fill="@body"/>
+<path d="M146.48 160L146.48 213.08A44 10 0 0 0 172 204L172 160Z" fill="@shade"/>
+<rect x="91.04" y="164" width="4.4" height="38" fill="@light"/>
+<path d="M84 160L84 204A44 10 0 0 0 172 204L172 160A44 10 0 0 0 84 160Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="160" rx="44" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M84 192A44 10 0 0 0 172 192L172 198A44 10 0 0 1 84 198Z" fill="@stripe" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<rect x="110" y="170" width="28" height="16" fill="@plate" stroke="@ink" stroke-width="4"/>
+<circle cx="146" cy="174" r="2.2" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="146" cy="182" r="2.2" fill="@accent" stroke="@ink" stroke-width="2"/>
+<path d="M166 170Q208 166 214 126" fill="none" stroke="@ink" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M166 170Q208 166 214 126" fill="none" stroke="@limb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M166 170Q208 166 214 126" fill="none" stroke="@ink" stroke-width="9" stroke-dasharray="2 7" stroke-dashoffset="-4"/>
+<path d="M207 122L205 108Q206 100 213 102L214 98Q218 92 223 98L224 104Q230 102 230 110L225 124Q216 129 207 122Z" fill="@foot" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

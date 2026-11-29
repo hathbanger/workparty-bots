@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="3" data-slot="accessory" data-part="scarf" data-name="Scarf" data-anchor="neck" data-z="60">
+<path d="M140 154L152 192L138 195L130 158Z" fill="@stripe" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<path d="M142 172L149 171M145 182L151 181" stroke="@ink" stroke-width="2"/>
+<path d="M98 144Q128 154 158 144L160 156Q128 168 96 156Z" fill="@stripe" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M108 151L108 160M118 153L118 163M128 154L128 164M138 153L138 163M148 151L148 160" stroke="@ink" stroke-width="4"/>
+</svg>

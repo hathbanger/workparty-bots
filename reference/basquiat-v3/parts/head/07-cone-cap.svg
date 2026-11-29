@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="cone-cap" data-name="Cone-cap can">
+<path d="M80 74L80 136A48 10 0 0 0 176 136L176 74A48 10 0 0 0 80 74Z" fill="@body"/>
+<path d="M148.16 74L148.16 145.08A48 10 0 0 0 176 136L176 74Z" fill="@shade"/>
+<rect x="87.68" y="78" width="4.8" height="56" fill="@light"/>
+<path d="M80 74L80 136A48 10 0 0 0 176 136L176 74A48 10 0 0 0 80 74Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="74" rx="48" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M88 68L128 43L168 68A40 8 0 0 1 88 68Z" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M134 47L154 70" stroke="@ink" stroke-width="2"/>
+<rect x="70" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="75" cy="93" r="2" fill="@ink"/>
+<rect x="176" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="181" cy="93" r="2" fill="@ink"/>
+</svg>

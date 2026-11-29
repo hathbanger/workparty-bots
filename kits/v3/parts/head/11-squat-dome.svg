@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="head" data-part="squat-dome" data-name="Squat rounded can">
+<path d="M70 134L70 72A58 20 0 0 1 186 72L186 134A58 10 0 0 1 70 134Z" fill="@body"/>
+<path d="M154.1 54.14A58 20 0 0 1 186 72L186 134A58 10 0 0 1 154.1 142.93Z" fill="@shade"/>
+<path d="M92.04 64.31L92.04 130" stroke="@light" stroke-width="7" stroke-linecap="round"/>
+<path d="M70 124A58 10 0 0 0 186 124" fill="none" stroke="@ink" stroke-width="3"/>
+<path d="M70 134L70 72A58 20 0 0 1 186 72L186 134A58 10 0 0 1 70 134Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="7"/>
+<rect x="60" y="86" width="12" height="18" rx="5" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<rect x="184" y="86" width="12" height="18" rx="5" fill="@trim" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+</svg>

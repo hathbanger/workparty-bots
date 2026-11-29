@@ -1,19 +1,28 @@
 // The one rendering entry point the API, the golden tests and the UI share.
-import { compose, robotForCrew, robotForId, type Robot } from './generator';
+import { compose, picksForGroup, resolve, robotForCrew, robotForId, type Robot } from './generator';
 import type { Kit } from './kits';
 
 export type Crop = 'full' | 'avatar';
-export type RenderParams = { kit: Kit; id: string; crop: Crop; size: number; model?: string; role?: string };
+export type RenderParams = {
+  kit: Kit; id: string; crop: Crop; size: number; model?: string; role?: string;
+  /** Mood override by id (kits with moods, v3+). */
+  mood?: string;
+  /** Group mode (kits with groupMode): the other ids in the group; mouths are decorrelated across the set. */
+  group?: string[];
+};
 
 export const SIZE_MIN = 32;
 export const SIZE_MAX = 512;
 export const SIZE_DEFAULT = 256;
 export const MAX_ID_LENGTH = 256;
+export const MAX_GROUP = 64;
 
 /** ID mode by default; crew mode when model and role are given (the id becomes the crew member). */
 export function robotFor(p: Omit<RenderParams, 'crop' | 'size'>): Robot {
-  if (p.model !== undefined && p.role !== undefined) return robotForCrew(p.kit, p.model, p.role, p.id);
-  return robotForId(p.kit, p.id);
+  const opts = p.mood !== undefined ? { mood: p.mood } : {};
+  if (p.model !== undefined && p.role !== undefined) return robotForCrew(p.kit, p.model, p.role, p.id, opts);
+  if (p.group) return resolve(p.kit, picksForGroup(p.kit, [p.id, ...p.group]).get(p.id)!, opts);
+  return robotForId(p.kit, p.id, opts);
 }
 
 /**

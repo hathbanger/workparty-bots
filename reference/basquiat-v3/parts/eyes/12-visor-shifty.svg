@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="eyes" data-part="visor-shifty" data-name="Visor, shifty">
+<rect x="90" y="77" width="76" height="30" rx="15" fill="@limbShade" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<ellipse cx="109" cy="92" rx="12" ry="9" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="104" cy="90" r="4" fill="@ink"/>
+<ellipse cx="147" cy="92" rx="12" ry="9" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="142" cy="90" r="4" fill="@ink"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="stacked-can" data-name="Stacked double can">
+<path d="M78 76L78 136A50 10 0 0 0 178 136L178 76A50 10 0 0 0 78 76Z" fill="@body"/>
+<path d="M149 76L149 145.08A50 10 0 0 0 178 136L178 76Z" fill="@shade"/>
+<rect x="86" y="80" width="5" height="54" fill="@light"/>
+<path d="M78 76L78 136A50 10 0 0 0 178 136L178 76A50 10 0 0 0 78 76Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="76" rx="50" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<path d="M100 50L100 66A28 7 0 0 0 156 66L156 50A28 7 0 0 0 100 50Z" fill="@trim"/>
+<path d="M139.76 50L139.76 72.35A28 7 0 0 0 156 66L156 50Z" fill="@shade"/>
+<rect x="106" y="54" width="4" height="10" fill="@light"/>
+<path d="M100 50L100 66A28 7 0 0 0 156 66L156 50A28 7 0 0 0 100 50Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<ellipse cx="128" cy="50" rx="28" ry="7" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<rect x="68" y="86" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="73" cy="96" r="2" fill="@ink"/>
+<rect x="178" y="86" width="10" height="20" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="183" cy="96" r="2" fill="@ink"/>
+</svg>

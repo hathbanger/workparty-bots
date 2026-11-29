@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="tall-can" data-name="Tall can">
+<path d="M84 54L84 136A44 10 0 0 0 172 136L172 54A44 10 0 0 0 84 54Z" fill="@body"/>
+<path d="M146.48 54L146.48 145.08A44 10 0 0 0 172 136L172 54Z" fill="@shade"/>
+<rect x="91.04" y="58" width="4.4" height="76" fill="@light"/>
+<path d="M84 54L84 136A44 10 0 0 0 172 136L172 54A44 10 0 0 0 84 54Z" fill="none" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<ellipse cx="128" cy="54" rx="44" ry="10" fill="@light" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<circle cx="92" cy="126" r="2.6" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="164" cy="126" r="2.6" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="92" cy="70" r="2.6" fill="@light" stroke="@ink" stroke-width="2"/>
+<circle cx="164" cy="70" r="2.6" fill="@light" stroke="@ink" stroke-width="2"/>
+<rect x="74" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="79" cy="93" r="2" fill="@ink"/>
+<rect x="172" y="82" width="10" height="22" rx="2" fill="@limb" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="177" cy="93" r="2" fill="@ink"/>
+</svg>
