@@ -159,7 +159,9 @@ describe('edge meta', () => {
     expect(metaOf(h, 'name', 'description')).toEqual(['The robot face for goozeman. Same handle, same robot, every time. Use one image URL anywhere.']);
     expect(h).toContain('<link rel="canonical" href="https://bots.workparty.dev/?id=goozeman" />');
     expect(metaOf(h, 'property', 'og:image')).toEqual([`https://bots.workparty.dev/og/card/goozeman.png?v=${OG_TEMPLATE_VERSION}`]);
-    expect(metaOf(h, 'property', 'og:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot face on a light background.']);
+    expect(metaOf(h, 'property', 'og:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot next to its handle.']);
+    expect(metaOf(h, 'name', 'twitter:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot next to its handle.']);
+    expect(h).not.toContain('FAQPage');
     const ld = ldOf(h)['@graph'];
     expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v5&size=512');
     expect(ld[2].itemListElement[1].name).toBe('goozeman');
@@ -171,6 +173,7 @@ describe('edge meta', () => {
     expect(h.match(/<script/g)).toHaveLength(2); // JSON-LD + GA only
     expect(h).not.toContain('<!--&');
     expect(ldOf(h)['@graph'][2].itemListElement[1].name).toBe(evil);
+    expect(metaOf(h, 'property', 'og:image:alt')[0]).toBe(escHtml(`${evil}'s Workparty robot, a cartoon robot next to its handle.`));
     expect(h).toContain(`href="${escHtml(`https://bots.workparty.dev/?id=${encodeURIComponent(evil)}`)}"`);
     expect(metaOf(h, 'property', 'og:image')[0]).toBe(escHtml(`https://bots.workparty.dev/og/card/${encodeURIComponent(evil)}.png?v=${OG_TEMPLATE_VERSION}`));
   });

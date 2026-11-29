@@ -85,7 +85,7 @@ function handleMeta(h: string): Meta {
     title, description: handleDescription(h), url,
     // Handles the card fonts can't draw get the site card directly (the card route would serve it anyway).
     image: drawable ? agentCardUrl(h) : defaultCardUrl(),
-    imageAlt: drawable ? `${h}'s Workparty robot, a cartoon robot face on a light background.` : DEFAULT_IMAGE_ALT,
+    imageAlt: drawable ? `${h}'s Workparty robot, a cartoon robot next to its handle.` : DEFAULT_IMAGE_ALT,
     ld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, isPartOf: { '@id': `${ORIGIN}/#website` }, primaryImageOfPage: { '@id': `${url}#robot` } },
       { '@type': 'ImageObject', '@id': `${url}#robot`, contentUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=512`, thumbnailUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=256&crop=avatar`, encodingFormat: 'image/png', width: 512, height: 512, caption: `${h}'s Workparty robot`, creator: PUBLISHER, creditText: SITE_NAME },
