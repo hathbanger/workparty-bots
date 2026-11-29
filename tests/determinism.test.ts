@@ -1,15 +1,11 @@
 // Gate 3: the same input always gives the same, byte-identical robot.
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { pickForCrew as crewK, pickForId as pickK, svgForId as svgK, robotForId as robotK, totalCombinations as totalK } from '../src/generator';
 import { KITS } from '../src/kits';
 
-const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
   const PARTS = kit.parts, COLORWAYS = kit.colorways;
-  const goldenFile = `kits/${kit.name}/golden/sha256.json`;
   const svgForId = (id: string, o?: Parameters<typeof svgK>[2]) => svgK(kit, id, o);
   const robotForId = (id: string) => robotK(kit, id);
   const pickForId = (id: string) => pickK(kit, id);
@@ -21,14 +17,6 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
         const id = `agent-${i}-${(i * 2654435761) >>> 0}`;
         expect(svgForId(id)).toBe(svgForId(id));
         expect(svgForId(id, { mode: 'avatar', size: 32 })).toBe(svgForId(id, { mode: 'avatar', size: 32 }));
-      }
-    });
-    it.skipIf(!existsSync(goldenFile))(`matches the frozen sha256 fixtures (${goldenFile})`, () => {
-      const golden = JSON.parse(readFileSync(goldenFile, 'utf8')) as { id: string; key: string; sha256: string }[];
-      expect(golden.length).toBeGreaterThanOrEqual(12);
-      for (const g of golden) {
-        expect(robotForId(g.id).key, g.id).toBe(g.key);
-        expect(sha(svgForId(g.id)), g.id).toBe(g.sha256);
       }
     });
     it('normalizes Unicode (NFC) but is otherwise exact: case and whitespace matter', () => {

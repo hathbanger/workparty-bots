@@ -1,0 +1,5 @@
+{
+  "$comment": "defaultKit is used when a request has no ?kit=. Once any kit is released, it must be the EARLIEST released kit and can never change again (scripts/check-kits.mjs). serveDrafts lets the API serve draft kits as a preview (short cache, X-Robot-Kit-Status: draft); turn it off once a released kit is the default.",
+  "defaultKit": "v1",
+  "serveDrafts": true
+}

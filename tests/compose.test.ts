@@ -1,7 +1,7 @@
 // Gate 2: parts compose cleanly with every other part.
 import { describe, expect, it } from 'vitest';
 import { compose, resolve, type Pick } from '../src/generator';
-import { ORNAMENT_LINE, PALETTE_HEX, SLOTS, type Slot } from '../src/kit';
+import { ORNAMENT_LINE, SLOTS, type Slot } from '../src/kit';
 import { KITS } from '../src/kits';
 import { alpha, bbox, raster } from './raster';
 import { BASE, soloRaster as solo } from './helpers';
@@ -27,7 +27,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
           const pick: Pick = { ...BASE, [a]: i, [b]: j, colorway: (i + j) % COLORWAYS.length };
           const svg = compose(resolve(kit, pick));
           expect(svg).not.toMatch(/@[A-Za-z]/);
-          for (const hex of svg.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(PALETTE_HEX.has(hex.toUpperCase())).toBe(true);
+          for (const hex of svg.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(kit.paletteHex.has(hex.toUpperCase())).toBe(true);
           const bb = bbox(raster(svg));
           expect(bb.x0).toBeGreaterThanOrEqual(MARGIN); expect(bb.y0).toBeGreaterThanOrEqual(MARGIN);
           expect(bb.x1).toBeLessThanOrEqual(256 - MARGIN); expect(bb.y1).toBeLessThanOrEqual(256 - MARGIN);
@@ -73,7 +73,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
         const pick: Pick = { head: rnd(PARTS.head.length), eyes: rnd(PARTS.eyes.length), mouth: rnd(PARTS.mouth.length), antenna: rnd(PARTS.antenna.length), body: rnd(PARTS.body.length), colorway: rnd(COLORWAYS.length) };
         const svg = compose(resolve(kit, pick));
         const colors = new Set(svg.match(/#[0-9A-Fa-f]{6}\b/g));
-        for (const c of colors) expect(PALETTE_HEX.has(c.toUpperCase())).toBe(true);
+        for (const c of colors) expect(kit.paletteHex.has(c.toUpperCase())).toBe(true);
         if (k % 4 === 0) {
           const bb = bbox(raster(svg, 128));
           expect(bb.x0 >= 1 && bb.y0 >= 1 && bb.x1 <= 127 && bb.y1 <= 127, JSON.stringify(pick)).toBe(true);
@@ -81,7 +81,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       }
     });
     it('every colorway resolves every role to a palette color', () => {
-      for (const cw of COLORWAYS) for (const v of Object.values(cw.roles)) expect(PALETTE_HEX.has(v.toUpperCase()), `${cw.id} ${v}`).toBe(true);
+      for (const cw of COLORWAYS) for (const v of Object.values(cw.roles)) expect(kit.paletteHex.has(v.toUpperCase()), `${cw.id} ${v}`).toBe(true);
     });
   });
 });

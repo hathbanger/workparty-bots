@@ -1,17 +1,19 @@
 // HTTP API, runtime-agnostic: the Worker (worker/index.ts) and the tests (tests/api.test.ts) both call
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
-import { DEFAULT_KIT, LATEST_KIT, RELEASED_KITS, getKit } from './kits';
+import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, getKit } from './kits';
 import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
 export type ApiContext = { rasterize: Rasterize; commit?: string };
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
+/** Draft (preview) kits can still change, so their images get a short cache and no immutable. */
+export const DRAFT_CACHE = 'public, max-age=300';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Key',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -66,11 +68,11 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed\n', { status: 405, headers: { ...BASE_HEADERS, Allow: 'GET, HEAD, OPTIONS' } });
   const url = new URL(req.url);
 
-  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: RELEASED_KITS.map((k) => k.name) }, 'no-store');
+  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: SERVED_KITS.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`) }, 'no-store');
   if (url.pathname === '/kits.json') {
     return json({
       default: DEFAULT_KIT.name, latest: LATEST_KIT.name,
-      kits: RELEASED_KITS.map((k) => ({ name: k.name, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k) })),
+      kits: SERVED_KITS.map((k) => ({ name: k.name, status: k.status, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k) })),
     });
   }
 
@@ -79,7 +81,7 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   if (parsed instanceof Response) return parsed;
 
   const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName);
-  if (!kit) return error(404, `unknown kit "${parsed.kitName}" (released: ${RELEASED_KITS.map((k) => k.name).join(', ')})`);
+  if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED_KITS.map((k) => k.name).join(', ')})`);
 
   const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role });
   const body = parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size);
@@ -87,9 +89,10 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   const headers: Record<string, string> = {
     ...BASE_HEADERS,
     'Content-Type': parsed.ext === 'svg' ? 'image/svg+xml' : 'image/png',
-    // Every released kit is frozen (kits/lock.json + golden SVGs), so every response is immutable,
-    // including the default-kit ones: the default is pinned to the earliest kit, v1, forever.
-    'Cache-Control': IMMUTABLE,
+    // Released kits are frozen (kits/lock.json + golden SVGs), so their responses are immutable, including
+    // default-kit ones: the default is pinned to the earliest released kit forever. Drafts are previews.
+    'Cache-Control': kit.status === 'released' ? IMMUTABLE : DRAFT_CACHE,
+    'X-Robot-Kit-Status': kit.status,
     ETag: etag,
     'X-Robot-Kit': kit.name,
     'X-Robot-Key': robot.key,

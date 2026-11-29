@@ -2,7 +2,7 @@
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
 import type { KitSource } from './kit-source';
-import { KIT_SOURCES } from './generated/registry';
+import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
   slot: Slot; id: string; name: string; file: string; order: number; source: string; inner: string;
@@ -16,6 +16,9 @@ export type Kit = {
   status: 'released' | 'draft';
   released?: string;
   notes?: string;
+  /** Base palette plus this kit's additions: the only colors its robots may contain. */
+  palette: Record<string, string>;
+  paletteHex: Set<string>;
   colorways: Colorway[];
   parts: Record<Slot, Part[]>;
   all: Part[];
@@ -34,13 +37,13 @@ export function parsePart(file: string, source: string): Part {
   return { slot: slot as Slot, id, name, file, order: Number(order), source, inner, since };
 }
 
-export function resolveColorway(c: KitSource['colorways'][number], where = ''): Colorway {
+export function resolveColorway(c: KitSource['colorways'][number], where = '', palette: Record<string, string> = PALETTE): Colorway {
   const roles = {} as Record<Role, string>;
   for (const r of ROLES) {
     const token = (FIXED_ROLES as Record<string, string>)[r] ?? c.roles[r];
     if (token === undefined) throw new Error(`${where}colorway ${c.id}: missing role ${r}`);
     if (r in FIXED_ROLES && c.roles[r] !== undefined) throw new Error(`${where}colorway ${c.id}: role ${r} is fixed and cannot be set`);
-    const hex = (PALETTE as Record<string, string>)[token];
+    const hex = palette[token];
     if (!hex) throw new Error(`${where}colorway ${c.id}: role ${r} uses "${token}", which is not a palette token`);
     roles[r] = hex;
   }
@@ -52,25 +55,36 @@ export function buildKit(src: KitSource): Kit {
   const all = src.parts.map((p) => parsePart(p.file, p.source)).sort((a, b) => a.file.localeCompare(b.file));
   for (const p of all) if (!p.file.startsWith(`kits/v${src.version}/`)) throw new Error(`${p.file} is not in kit v${src.version}`);
   const parts = Object.fromEntries(SLOTS.map((s) => [s, all.filter((p) => p.slot === s)])) as Record<Slot, Part[]>;
+  for (const [t, hex] of Object.entries(src.palette ?? {})) {
+    if (t in PALETTE) throw new Error(`kit v${src.version}: palette token ${t} is in the base palette and can't be redefined`);
+    if (!/^#[0-9A-F]{6}$/.test(hex)) throw new Error(`kit v${src.version}: palette ${t} must be #RRGGBB uppercase, got ${hex}`);
+  }
+  const palette: Record<string, string> = { ...PALETTE, ...(src.palette ?? {}) };
   return {
     version: src.version, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes,
-    colorways: src.colorways.map((c) => resolveColorway(c, `kit v${src.version} `)), parts, all,
+    palette, paletteHex: new Set(Object.values(palette)),
+    colorways: src.colorways.map((c) => resolveColorway(c, `kit v${src.version} `, palette)), parts, all,
   };
 }
 
 /** Every kit in kits/, released and draft, oldest first. */
 export const KITS: Kit[] = KIT_SOURCES.map(buildKit).sort((a, b) => a.version - b.version);
-/** Kits the API serves. Released kits are frozen (kits/lock.json); drafts are only tested and previewed locally. */
+export const KIT_SETTINGS = KIT_CONFIG;
+/** Released kits: frozen by kits/lock.json and their golden SVGs. */
 export const RELEASED_KITS = KITS.filter((k) => k.status === 'released');
+/** Kits the API answers for: released kits, plus drafts while kits/config.json has serveDrafts (preview only). */
+export const SERVED_KITS = KITS.filter((k) => k.status === 'released' || KIT_CONFIG.serveDrafts);
 /**
- * The kit used when a request has no ?kit=. Always the EARLIEST released kit (v1), so an ID that was
- * ever drawn without ?kit= keeps that exact robot forever. New kits are opt-in via ?kit=vN.
+ * The kit used when a request has no ?kit=, from kits/config.json. Once a kit is released the default must be
+ * the EARLIEST released kit and never changes (scripts/check-kits.mjs), so an ID drawn without ?kit= keeps
+ * that exact robot forever. Later kits are opt-in with ?kit=vN.
  */
-export const DEFAULT_KIT: Kit = RELEASED_KITS[0];
-export const LATEST_KIT: Kit = RELEASED_KITS[RELEASED_KITS.length - 1];
+export const DEFAULT_KIT: Kit = KITS.find((k) => k.name === KIT_CONFIG.defaultKit)!;
+if (!DEFAULT_KIT) throw new Error(`kits/config.json defaultKit ${KIT_CONFIG.defaultKit} not found`);
+export const LATEST_KIT: Kit = SERVED_KITS[SERVED_KITS.length - 1] ?? DEFAULT_KIT;
 
-/** Look up a released kit by "v1" / "v2". Undefined for unknown or draft kits. */
+/** Look up a kit by "v1" / "v2" among the served kits (or all kits with includeDrafts). */
 export function getKit(name: string, opts: { includeDrafts?: boolean } = {}): Kit | undefined {
-  const pool = opts.includeDrafts ? KITS : RELEASED_KITS;
+  const pool = opts.includeDrafts ? KITS : SERVED_KITS;
   return pool.find((k) => k.name === name);
 }
