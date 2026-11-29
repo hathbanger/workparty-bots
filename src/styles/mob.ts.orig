@@ -1,6 +1,6 @@
 // Kit v4, the "mob" style: an original gangster-crew take on kit v3. Same hashed robot, same v3 line drawing (ink lines a
 // touch thinner), plus a mob face, mob hats and suit wardrobe. Reads the generator, never patches it.
-// Port of basquiat's src/styles/mob.ts (generator snapshot 2026-11-29 09:33 MST). Verbatim except: imports, the likeness
+// Port of basquiat's src/styles/mob.ts (generator snapshot 2026-11-29 09:33 MST; arm types from the 10:10 snapshot, src/styles/arms.ts). Verbatim except: imports, the likeness
 // lists (now kits/v4/kit.json "style"), KITS[robot.kit] -> robot.kit, and the hat objects' `since`; each marked 'port:'.
 import { sha256 } from '@noble/hashes/sha2.js';
 import { compose, robotForId, type ComposeOptions, type Robot } from '../generator';
@@ -9,6 +9,7 @@ import { contrast } from '../moods';
 import { ACCESSORIES, EYE_SOCKETS, MOB_STYLE, NEUTRALS, PALETTE } from './ref'; // port: kit v3 data + kits/v4/kit.json style
 import { shapeBox, type Box } from './geom';
 import { anchorOf, slotOf, topLevel } from './index';
+import { ARMS, ARM_TABLE, drawArms, stripArms, type Hand } from './arms';
 
 const f2 = (v: number) => +v.toFixed(2);
 const SHAPE_RE = /<(path|rect|circle|ellipse|polygon|polyline)\b([^>]*?)\/>/g;
@@ -67,12 +68,12 @@ const neckAcc = (id: string) => ACCESSORIES.find((a) => a.id === id)!;
 
 // ---------- the mob pick (style hash, never the id hash) ----------
 export type MobPick = { hat: Accessory | null; hatColor: string; band: string; neck: string | null; chain: boolean; pinstripe: boolean; lapels: boolean; ring: boolean;
-  shades: boolean; prop: 'none' | 'toothpick' | 'cigarette' | 'cigar'; goldTooth: boolean; side: 1 | -1; tilt: number; mood: Mood; antenna: Part };
+  shades: boolean; prop: 'none' | 'toothpick' | 'cigarette' | 'cigar'; goldTooth: boolean; side: 1 | -1; tilt: number; mood: Mood; antenna: Part; arms: string; hands: [Hand, Hand] };
 const isVisor = (eyes: string) => eyes.startsWith('visor-');
 const GOLD_TOOTH: Record<string, [number, number, number, number]> = {
   'teeth-row': [131.5, 116, 5, 12], 'buck-teeth': [130.5, 120.5, 5, 7], 'chunky-grille': [141.5, 115, 9, 6.5], 'grin-grille': [129.5, 115.5, 9, 11], 'brick-teeth': [129.5, 115, 10, 6.5],
 };
-export function mobPick(robot: Robot): MobPick {
+export function mobPick(robot: Robot, armOverride?: string): MobPick {
   const h = sha256(new TextEncoder().encode(`wp-style/mob/${robot.key}`));
   const X = robot.extras, eyes = robot.parts.eyes.id, head = robot.parts.head.id, gray = MOB_GRAY.includes(robot.colorway.id);
   const hats = [...MOB_HATS, ...MOB_HATS, null, null] as (Accessory | null)[];
@@ -88,8 +89,11 @@ export function mobPick(robot: Robot): MobPick {
   if (prop === 'cigarette' && gray && MOB_ROUNDED.includes(head)) prop = 'toothpick';
   const mood = MOB_MOODS[X?.mood.id ?? 'neutral'] ?? MOB_MOODS.neutral;
   const hatColors = ['felt', 'shade', 'limbShade', 'felt'];
+  const armDef = (armOverride && ARMS.find((a) => a.id === armOverride)) || ARMS[ARM_TABLE[h[13] % ARM_TABLE.length]];
+  const hp = (k: number): Hand => { const opts = armDef.hands.filter((x) => x !== 'cigar' || (cigarOk && prop !== 'cigar')); return (opts.length ? opts : ['mitt'])[h[k] % (opts.length || 1)] as Hand; };
+  const hands: [Hand, Hand] = [hp(14), hp(15)];
   return { hat: hatA, hatColor: hatColors[h[4] % 4], band: ['ink', 'trim', 'accent'][h[5] % 3], neck, chain: !neck || h[6] % 3 === 0, pinstripe: h[7] % 2 === 0, lapels: h[8] % 4 !== 0,
-    ring: h[9] % 5 < 2, shades, prop, goldTooth: !!GOLD_TOOTH[robot.parts.mouth.id] && h[10] % 5 < 2, side: h[11] & 1 ? 1 : -1, tilt: f2(((h[12] / 255) * 2 - 1) * 2.5), mood, antenna: mobAntenna(robot) };
+    ring: h[9] % 5 < 2, shades, prop, goldTooth: !!GOLD_TOOTH[robot.parts.mouth.id] && h[10] % 5 < 2, side: h[11] & 1 ? 1 : -1, tilt: f2(((h[12] / 255) * 2 - 1) * 2.5), mood, antenna: mobAntenna(robot), arms: armDef.id, hands };
 }
 
 // ---------- drawing helpers ----------
@@ -117,7 +121,7 @@ function wardrobe(robot: Robot, P: MobPick, avatar: boolean, cid: string): strin
   let out = `<clipPath id="${cid}"><${tag}${geom}></${tag}></clipPath><g data-slot="mob-wardrobe" clip-path="url(#${cid})">${clip}</g>`;
   if (P.neck) out += `<g data-slot="mob-neck">${neckAcc(P.neck).inner.replace(/\n/g, '')}</g>`;
   if (P.chain) out += `<path d="M${cx - 20} ${yT - 1}Q${cx} ${yT + 22} ${cx + 20} ${yT - 1}" fill="none" stroke="@ink" stroke-width="4.5" stroke-linecap="round"/><path d="M${cx - 20} ${yT - 1}Q${cx} ${yT + 22} ${cx + 20} ${yT - 1}" fill="none" stroke="@accent" stroke-width="2.5" stroke-dasharray="3.5 2" stroke-linecap="round"/>`;
-  if (P.ring && !avatar) for (const m of robot.parts.body.inner.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="@foot"[^>]*\/>/g))
+  if (P.ring && !avatar && P.arms === "stock") for (const m of robot.parts.body.inner.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)" fill="@foot"[^>]*\/>/g))
     if (+m[3] <= 6) out += `<circle cx="${m[1]}" cy="${m[2]}" r="${f2(+m[3] + 1)}" fill="none" stroke="@accent" stroke-width="2.5"/>`;
   return out;
 }
@@ -169,7 +173,7 @@ export const WEIGHT = { outlineAt: 5, interior: 0.8, minOutline: 1.8, minInterio
 /** Default mob line weight (Andrew picked 35%, 2026-11-29). */
 export const MOB_DEFAULT_WEIGHT = 0.35;
 const TAG_RE = /<(path|rect|circle|ellipse|polygon|polyline)\b([^>]*?)(\/?)>/g;
-const LIGHT_SLOTS = new Set(['head', 'body', 'shoulders', 'antenna', 'accessory', 'mob-neck', 'head-group', 'decal', 'mob-wardrobe']);
+const LIGHT_SLOTS = new Set(['head', 'body', 'shoulders', 'antenna', 'accessory', 'mob-neck', 'head-group', 'decal', 'mob-wardrobe', 'mob-arms']);
 const isLight = (hex?: string) => !!hex && /^#[0-9A-Fa-f]{6}$/.test(hex) && contrast(hex, PALETTE.paper) < WEIGHT.lightContrast;
 export function applyWeight(svg: string, w: number, lightFix = true): string {
   if (w === 1 && !lightFix) return svg;
@@ -206,16 +210,24 @@ export function applyWeight(svg: string, w: number, lightFix = true): string {
 }
 
 /** weight: line weight (default 35%; 1 = the original heavy mob lines). lightFix: heavier outer edge on light fills (default on). */
-export type MobOptions = ComposeOptions & { weight?: number; lightFix?: boolean };
+/** arms: force an arm type (review sheets only; the default is the hashed pick). */
+export type MobOptions = ComposeOptions & { weight?: number; lightFix?: boolean; arms?: string };
 export function composeMob(robot0: Robot, opts: MobOptions = {}): string {
   const w = opts.weight ?? MOB_DEFAULT_WEIGHT;
   return applyWeight(composeMob1(robot0, opts), w, w === 1 ? false : opts.lightFix ?? true);
 }
-function composeMob1(robot0: Robot, opts: ComposeOptions = {}): string {
-  const P = mobPick(robot0), avatar = (opts.mode ?? 'full') === 'avatar';
+function composeMob1(robot0: Robot, opts: MobOptions = {}): string {
+  const P = mobPick(robot0, opts.arms), avatar = (opts.mode ?? 'full') === 'avatar';
   const roles = robot0.colorway.roles as Record<string, string>;
   const robot: Robot = { ...robot0, parts: { ...robot0.parts, antenna: P.antenna } };
   for (const s of ['antenna', 'body', 'head', 'mouth', 'eyes'] as const) robot.parts[s] = { ...robot.parts[s], inner: thin(robot.parts[s].inner, MOB_LINE) };
+  let frontArms = '';
+  if (P.arms !== 'stock' && !avatar) {
+    const st = stripArms(robot.parts.body.inner);
+    const [back, front] = drawArms(P.arms, P.hands, st.L, st.R, torsoBox(st.inner)?.box ?? null);
+    robot.parts.body = { ...robot.parts.body, inner: back + st.inner };
+    frontArms = front;
+  }
   if (P.pinstripe) robot.parts.body = { ...robot.parts.body, inner: pinstripeBody(robot.parts.body.inner, `wpmob-p-${robot0.parts.body.id}`) };
   const hatPaint = { hat: roles[P.hatColor] ?? NEUTRALS.felt, band: roles[P.band] };
   if (robot0.extras) robot.extras = { ...robot0.extras, mood: P.mood, accessory: P.hat ? { ...P.hat, inner: paintTokens(P.hat.inner, roles, hatPaint) } : null, antennaHidden: !!P.hat };
@@ -233,7 +245,7 @@ function composeMob1(robot0: Robot, opts: ComposeOptions = {}): string {
   const bodyT = avatar ? '' : ' transform="translate(128 250) scale(1.06 0.98) translate(-128 -250)"';
   for (const el of kids) {
     const slot = slotOf(el), anc = anchorOf(el);
-    if (!wardrobeDone && (slot === 'head')) { out.push(`<g${bodyT}>${paintTokens(wardrobe(robot, P, avatar, `wpmob-c-${tag}-${avatar ? 'a' : 'f'}`), roles)}</g>`); wardrobeDone = true; }
+    if (!wardrobeDone && (slot === 'head')) { out.push(`<g${bodyT}>${paintTokens(wardrobe(robot, P, avatar, `wpmob-c-${tag}-${avatar ? 'a' : 'f'}`), roles)}</g>`); if (frontArms) out.push(`<g data-slot="mob-arms"${bodyT}>${paintTokens(frontArms, roles)}</g>`); wardrobeDone = true; }
     let e = el;
     if (slot === 'mood') {
       e = e.replace(/<path d="([^"]+)" stroke="(#[0-9A-Fa-f]{6})" stroke-width="([\d.]+)" stroke-linecap="round"\/>(?=<path d="\1" stroke="#111018")/g,

@@ -11,6 +11,8 @@ plus `port-v3/parts-list.json`. Its own suite passed (508 tests) on this snapsho
 suite with the style tests passed (515 tests). `tests/parity-v4.test.ts` compares our kit v4 with `src/styles/mob.ts`.
 2026-11-29 10:10 MST: his arm types added, `src/styles/arms.ts` plus the matching `src/styles/mob.ts` (PORTING-mob-arms.md;
 nothing else in `src/`, `parts/` or the fixtures changed). `tests/arms.test.ts` is ported.
+2026-11-29 10:22 MST: his looks layer added, `src/styles/archetypes.ts` plus the `LookHooks` changes in `src/styles/mob.ts`
+(ARCHETYPES.md; the mob output is unchanged, checked over 4,000 renders). `tests/looks.test.ts` is ported.
 
 It is **not** shipped: nothing in `src/` or `worker/` imports it. Only `tests/parity-v3.test.ts` does, to compare our
 output with the reference byte for byte. Do not edit these files; when basquiat changes the reference, replace the
@@ -125,8 +127,9 @@ ed9f6bfa7a790d1ddba945d32dd0dd2726b5e7d21bd42d71e73c2cab8f991ad0  src/head-meta.
 836b8a5b5dc869661d9a67f04b5f3cfa5219ce366dba2ced1eb4b67f18021ed6  src/kits.ts
 eec1cac51e38f9fd2ea0a02bfcdf1eae9781b7cc2233f2f07790ca12caa4cbce  src/moods.ts
 01f24f3cf436cfa96a9e4ebb5c1c36d4e5cccaf91cf95a1c4d44d8ad7c443ed1  src/parts.ts
+a9099085d6beaac3e539f1dbb8f772a51a63b256099ee9cfe08ef177c30274de  src/styles/archetypes.ts
 eca00ec519ab650cf1d193b73773e403572a82a4d6da6adeb083235f30041ce7  src/styles/arms.ts
 146a0ff6ffd95802af5105988bd554fa70d03b3f958e25e97ff41d132dc791b9  src/styles/geom.ts
 560c2d70e7c64034d1bb9686043f5ae6e41396452ae6c4844b35c28487ac955e  src/styles/index.ts
-8b185a3d43aa0107a6d87678860d5c630eaf1cb120326064e42be2f18be1aa71  src/styles/mob.ts
+2ec06eb15baba14e9c673184dab656f1839fa37c1208647b730545cd32e1b1eb  src/styles/mob.ts
 ```

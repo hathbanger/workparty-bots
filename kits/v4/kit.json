@@ -1,14 +1,15 @@
 {
   "version": 4,
-  "status": "released",
-  "released": "2026-11-29",
-  "notes": "Tin Can Crew v4, the mob style (basquiat, generator src/styles/mob.ts 2026-11-29 09:33 MST, arm types src/styles/arms.ts 10:10 MST). A style kit: every id gets exactly its kit v3 robot (same hash, parts, colorway, proportion, accessory, decals, mood and key), drawn by the mob layer: a mob face for the mood, a mob hat in place of the v3 accessory slot, suit wardrobe, one of 11 arm types, props from a style hash of the robot key. Preview approved 09:32 MST; release asked for by Andrew 10:11 MST (via basquiat).",
+  "status": "draft",
+  "notes": "Tin Can Crew v4, the mob style (basquiat, generator src/styles/mob.ts 2026-11-29 09:33 MST, arm types src/styles/arms.ts 10:10 MST). A style kit: every id gets exactly its kit v3 robot (same hash, parts, colorway, proportion, accessory, decals, mood and key), drawn by the mob layer: a mob face for the mood, a mob hat in place of the v3 accessory slot, suit wardrobe, one of 11 arm types, props from a style hash of the robot key. Looks (basquiat's ARCHETYPES.md, 10:22 MST): 8 stat-driven looks over the same robot; mob is the Boss look; no look = style.defaultLook. Preview only (Andrew via basquiat, 09:32 MST). Release and default are on hold (basquiat, 10:21 MST).",
   "base": 3,
   "style": {
     "$comment": "Read by src/styles/mob.ts. weight 0.35 + lightFix: Andrew's pick (2026-11-29). antiBender applies to this kit only; v3 robots are unchanged.",
     "id": "mob",
     "weight": 0.35,
     "lightFix": true,
+    "$defaultLookComment": "THE SWITCH: the look a request without ?look= gets. \"plain\" = plain default (the v3 robot at 35% weight with the light fix, no outfit) with the stat looks opt-in via ?look=rookie|drifter|official|grinder|ace|veteran|boss (+ &seal=1 for TAP verified). \"boss\" = the mob look for everyone (?look= still picks the others). basquiat 10:21 MST: Andrew does not want every robot to be a mob gangster; the look should come from stats.",
+    "defaultLook": "plain",
     "antiBender": {
       "grayColorways": [
         "pewter",

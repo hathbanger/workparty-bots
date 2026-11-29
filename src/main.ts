@@ -1,7 +1,10 @@
 import { hash, ID_SLICES, pickForCrew, reachableCombinations, resolve, robotForId } from './generator';
 import { SLOTS } from './kit';
 import { DEFAULT_KIT, KITS, SERVED_KITS, UI_KIT, getKit } from './kits';
-import { draw } from './render';
+import { LOOK_IDS, type LookId } from './kit-source';
+import { draw as drawRaw, type DrawOptions } from './render';
+import { ARCHETYPE_NAMES } from './styles/archetypes';
+import type { Robot } from './generator';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -17,8 +20,14 @@ const X = K.extras;
 let mood = X && X.moods.some((m) => m.id === params.get('mood')) ? params.get('mood')! : '';
 // an unknown ?mood= never breaks anything: the API and this page both fall back to the hashed mood, and say so
 let unknownMood = params.get('mood') !== null && !mood ? params.get('mood')! : null;
+// Style kits (v4): ?look= picks a look (the stat-driven archetypes; empty = the kit's style.defaultLook), ?seal=1 adds the
+// TAP verified seal. Every drawing on the page uses them, and so do the API links.
+const ST = K.style;
+let look: LookId | '' = ST && (LOOK_IDS as readonly string[]).includes(params.get('look') ?? '') ? params.get('look') as LookId : '';
+let seal = !!ST && params.get('seal') === '1';
+const draw = (r: Robot, o: DrawOptions = {}) => drawRaw(r, ST ? { ...o, look: look || undefined, seal } : o);
 const apiUrl = (id: string, ext: 'svg' | 'png', extra = '') => {
-  const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, mood ? `mood=${mood}` : '', extra].filter(Boolean).join('&');
+  const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, mood ? `mood=${mood}` : '', look ? `look=${look}` : '', seal ? 'seal=1' : '', extra].filter(Boolean).join('&');
   return `${location.origin}/${encodeURIComponent(id)}.${ext}${q ? `?${q}` : ''}`;
 };
 const PARTS = K.parts, COLORWAYS = K.colorways, KIT_VERSION = KV;
@@ -70,6 +79,8 @@ ${K.proportions ? `    <div><b>${K.proportions.length}</b><span>Proportions</spa
       </div>
       <div class="side">
 ${X ? `        <label class="kitpick moodpick">Mood <select id="mood" aria-label="Mood"><option value="">from the hash</option>${X.moods.map((m) => `<option value="${m.id}"${m.id === mood ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+` : ''}${ST ? `        <label class="kitpick moodpick">Look <select id="look" aria-label="Look"><option value="">default (${esc(ARCHETYPE_NAMES[ST.defaultLook])})</option>${LOOK_IDS.map((l) => `<option value="${l}"${l === look ? ' selected' : ''}>${esc(ARCHETYPE_NAMES[l])}</option>`).join('')}</select></label>
+        <label class="kitpick moodpick"><input type="checkbox" id="seal"${seal ? ' checked' : ''}> TAP verified seal</label>
 ` : ''}        <table class="slots" id="slots"></table>
         <div><div class="cap">sha256 slices (2 bytes per slot)</div><div class="hash" id="hash"></div></div>
         <div class="btns"><button id="dl">Download SVG</button><button class="ghost" id="dlA">Avatar SVG</button></div>
@@ -124,6 +135,8 @@ function renderSingle() {
     .map((u) => `<a class="mono" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(location.origin, ''))}</a>`).join('');
   const u = new URL(location.href); u.searchParams.set('id', id);
   if (mood) u.searchParams.set('mood', mood); else u.searchParams.delete('mood');
+  if (look) u.searchParams.set('look', look); else u.searchParams.delete('look');
+  if (seal) u.searchParams.set('seal', '1'); else u.searchParams.delete('seal');
   history.replaceState(null, '', u);
 }
 input.addEventListener('input', renderSingle);
@@ -136,6 +149,11 @@ const slug = () => (input.value || 'empty').replace(/[^a-z0-9-_]+/gi, '_').slice
 const ro = () => (mood ? { mood } : {});
 $('#dl').onclick = () => download(`robot-${slug()}.svg`, draw(robotForId(K, input.value, ro()), { size: 512, background: true }));
 $('#dlA').onclick = () => download(`robot-${slug()}-avatar.svg`, draw(robotForId(K, input.value, ro()), { mode: 'avatar', size: 256 }));
+if (ST) {
+  const redraw = () => { renderSingle(); renderGrid(); renderCrew(); renderParts(); };
+  $<HTMLSelectElement>('#look').onchange = (e) => { look = (e.target as HTMLSelectElement).value as LookId | ''; redraw(); };
+  $<HTMLInputElement>('#seal').onchange = (e) => { seal = (e.target as HTMLInputElement).checked; redraw(); };
+}
 if (X) $<HTMLSelectElement>('#mood').onchange = (e) => { mood = (e.target as HTMLSelectElement).value; unknownMood = null; renderSingle(); };
 
 // ---------- grid ----------

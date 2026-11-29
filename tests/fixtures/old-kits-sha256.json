@@ -1,11 +1,11 @@
 {
- "$comment": "v1, v2 and v3 frozen at kit-v3-draft 5a1381d (before kit v4); v4 frozen at its release (2026-11-29, kit-v4-mob branch, 11 arm types). tests/old-kits.test.ts re-renders the same list and must reproduce these digests.",
+ "$comment": "Frozen at kit-v3-draft 5a1381d (before kit v4). tests/old-kits.test.ts re-renders the same list and must reproduce these digests.",
  "ids": "old-kit-0 .. old-kit-2999",
  "crops": [
   "full 256",
   "avatar 64"
  ],
- "v3Moods": "old-kit-0 .. old-kit-299 x every mood, avatar 96 (v3 and v4)",
+ "v3Moods": "old-kit-0 .. old-kit-299 x every mood, avatar 96",
  "kits": {
   "v1": {
    "renders": 6000,
@@ -18,10 +18,6 @@
   "v3": {
    "renders": 8400,
    "sha256": "a07f03e3226b724cd551ee8e2873fae9dae0910bb2609874ab3c193c7a825925"
-  },
-  "v4": {
-   "renders": 8400,
-   "sha256": "08e67738c8c4ec19f467a03f1fb5b26ea7f2c9c8571a45d32a5775e419e47c12"
   }
  }
 }

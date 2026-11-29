@@ -25,13 +25,13 @@ for (const kit of RELEASED_KITS) {
   });
 }
 
-// Kit v3's pre-v4 bytes: the golden case list plus every mood on four ids, written at kit-v3-draft 5a1381d (before any
-// kit v4 code) into tests/fixtures/frozen-v3/. Kept after the v3 release because it pins the moods, which kits/v3/golden
-// (written at release, from the v4 branch) does not, and it proves the release froze the pre-v4 drawing.
-describe('frozen pre-v4 · kit v3 (tests/fixtures/frozen-v3, from 5a1381d)', () => {
+// Kit v3 is a draft (no goldens, no lock entry), but kit v4 draws its robots, so its output is frozen too: the same case
+// list plus every mood on four ids, written at kit-v3-draft 5a1381d (before any kit v4 code) into tests/fixtures/frozen-v3/.
+// Not a release: kits/v3 keeps status "draft". Keep this block when v3 is released: it also pins every mood.
+describe('frozen draft · kit v3 (tests/fixtures/frozen-v3, from 5a1381d)', () => {
   const kit = getKit('v3', { includeDrafts: true })!, dir = 'tests/fixtures/frozen-v3', cases = readCases(dir);
   it('is still a draft and the case list covers ID mode, both crops, crew mode and every mood', () => {
-    expect(kit.status).toBe('released');
+    expect(kit.status).toBe('draft');
     expect(cases.length).toBeGreaterThanOrEqual(36 + 32);
     expect(cases.some((c) => c.crop === 'avatar') && cases.some((c) => c.model !== undefined)).toBe(true);
     expect(new Set(cases.map((c) => c.mood).filter(Boolean)).size).toBe(kit.extras!.moods.length);

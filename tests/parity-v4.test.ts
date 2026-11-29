@@ -9,7 +9,9 @@ import { composeMob as refMob, mobPick as refPick } from '../reference/basquiat-
 import { pickForId, resolve, robotForCrew, robotForId, robotsForGroup, type Pick } from '../src/generator';
 import { getKit } from '../src/kits';
 import { draw } from '../src/render';
-import { composeMob, mobPick } from '../src/styles/mob';
+import { composeMob, mobPick, MOB_BALL_ANTENNAS, MOB_GRAY, MOB_ROUNDED } from '../src/styles/mob';
+import * as REFLOOK from '../reference/basquiat-v3/src/styles/archetypes';
+import { LOOK_IDS } from '../src/kit-source';
 import { SEED, mulberry32, rng } from './seed';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -35,6 +37,7 @@ function checker() {
 }
 let TOTAL = 0;
 
+// The mob drawing is the 'boss' look (draw(robot, { look: 'boss' })); the default look is kits/v4 style.defaultLook.
 describe('kit v4 · byte parity with the reference mob layer', () => {
   it('kit v4 is kit v3\'s robot for every id: same pick and key', () => {
     for (const id of FIXED_IDS) { expect(pickForId(V4, id), id).toEqual(pickForId(V3, id)); expect(robotForId(V4, id).key, id).toBe(robotForId(V3, id).key); }
@@ -45,7 +48,7 @@ describe('kit v4 · byte parity with the reference mob layer', () => {
       const ours = robotForId(V4, id), ref = REF.robotForId(id, 3);
       const a = mobPick(ours), b = refPick(ref);
       expect({ ...a, antenna: a.antenna.id, hat: a.hat?.id }, id).toEqual({ ...b, antenna: b.antenna.id, hat: b.hat?.id });
-      for (const o of OPTS) c.eq(draw(ours, o), refMob(ref, o), `id=${JSON.stringify(id)} ${JSON.stringify(o)}`);
+      for (const o of OPTS) c.eq(draw(ours, { ...o, look: 'boss' }), refMob(ref, o), `id=${JSON.stringify(id)} ${JSON.stringify(o)}`);
       if (i < 200) for (const w of WEIGHTS) c.eq(composeMob(ours, { mode: 'avatar', ...w }), refMob(ref, { mode: 'avatar', ...w }), `id=${JSON.stringify(id)} ${JSON.stringify(w)}`);
     }
     TOTAL += c.done(FIXED_IDS.length * OPTS.length + 200 * WEIGHTS.length);
@@ -54,7 +57,7 @@ describe('kit v4 · byte parity with the reference mob layer', () => {
     const c = checker(), moods = [undefined, ...V3.extras!.moods.map((m) => m.id), 'not-a-mood'];
     for (const id of HELDOUT_IDS) for (const mood of moods) {
       const ours = robotForId(V4, id, { mood }), ref = REF.robotForId(id, 3, { mood });
-      for (const o of OPTS.slice(0, 2)) c.eq(draw(ours, o), refMob(ref, o), `held-out id=${JSON.stringify(id)} mood=${mood} ${JSON.stringify(o)} SEED=${SEED}`);
+      for (const o of OPTS.slice(0, 2)) c.eq(draw(ours, { ...o, look: 'boss' }), refMob(ref, o), `held-out id=${JSON.stringify(id)} mood=${mood} ${JSON.stringify(o)} SEED=${SEED}`);
     }
     TOTAL += c.done(HELDOUT_IDS.length * moods.length * 2);
   });
@@ -63,12 +66,12 @@ describe('kit v4 · byte parity with the reference mob layer', () => {
     const models = ['atlas-large', 'orca-7', 'GPT', ' Mixed Case ', 'é🤖'], roles = ['designer', 'builder', 'reviewer', ''];
     for (let i = 0; i < 300; i++) {
       const m = models[i % models.length], ro = roles[Math.floor(i / models.length) % roles.length], member = String(Math.floor(r() * 1000));
-      c.eq(draw(robotForCrew(V4, m, ro, member), { mode: 'avatar' }), refMob(REF.robotForCrew(m, ro, member, 3), { mode: 'avatar' }), `crew ${m}|${ro}|${member}`);
+      c.eq(draw(robotForCrew(V4, m, ro, member), { mode: 'avatar', look: 'boss' }), refMob(REF.robotForCrew(m, ro, member, 3), { mode: 'avatar' }), `crew ${m}|${ro}|${member}`);
     }
     for (let g = 0; g < 60; g++) {
       const ids = Array.from({ length: 1 + Math.floor(r() * 30) }, () => FIXED_IDS[Math.floor(r() * FIXED_IDS.length)]);
       const ours = robotsForGroup(V4, ids), ref = REF.robotsForGroup(ids, 3);
-      ours.forEach((rb, i) => c.eq(draw(rb), refMob(ref[i]), `group#${g} ${JSON.stringify(ids[i])}`));
+      ours.forEach((rb, i) => c.eq(draw(rb, { look: 'boss' }), refMob(ref[i]), `group#${g} ${JSON.stringify(ids[i])}`));
     }
     TOTAL += c.done(360);
   });
@@ -79,7 +82,7 @@ describe('kit v4 · byte parity with the reference mob layer', () => {
       const pick: Pick = { head: h, proportion: pr, accessory: ac, eyes: i % 8, mouth: (i * 3) % 8, antenna: (i * 5) % 8, body: i % 4, colorway: (i * 7) % 21,
         mood: i % 8, decalCount: i % 4, decalA: (i * 3) % D, decalB: (i * 5) % (D - 1), panel: (i * 13) % 100 };
       const ours = resolve(V4, pick), ref = REF.resolve(pick, 3);
-      for (const o of OPTS.slice(0, 2)) c.eq(draw(ours, o), refMob(ref, o), `sweep ${JSON.stringify(pick)} ${JSON.stringify(o)}`);
+      for (const o of OPTS.slice(0, 2)) c.eq(draw(ours, { ...o, look: 'boss' }), refMob(ref, o), `sweep ${JSON.stringify(pick)} ${JSON.stringify(o)}`);
       i++;
     }
     TOTAL += c.done(V3.parts.head.length * P * A * 2);
@@ -87,5 +90,42 @@ describe('kit v4 · byte parity with the reference mob layer', () => {
   it('reports the total', () => {
     console.log(`[parity-v4] ${TOTAL} mob renderings compared byte-for-byte against the reference (SEED=${SEED})`);
     expect(TOTAL).toBeGreaterThan(0);
+  });
+});
+
+// The looks layer (basquiat's src/styles/archetypes.ts): every look, sealed or not, both crops, must match the reference
+// composeLook at the kit's weight and light fix. One deliberate difference: our Plain look keeps the kit v4 anti-Bender
+// rule, and basquiat's Plain draws the raw v3 antenna. So a Plain robot may differ only when the rule fires (gray
+// colorway, rounded head, round-tip antenna), and then the only change is the antenna.
+describe('kit v4 · looks: byte parity with the reference archetypes layer', () => {
+  const LOOK_IDS_REF = REFLOOK.ARCH_ORDER;
+  it('the look list and order match the reference', () => {
+    expect([...LOOK_IDS]).toEqual(LOOK_IDS_REF);
+  });
+  it('400 fixed + 100 held-out IDs x 8 looks x seal on/off x 2 crops (Plain: identical unless the anti-Bender rule fires)', () => {
+    const c = checker(); let plainFired = 0, plainSame = 0;
+    const ids = [...FIXED_IDS.slice(0, 400), ...HELDOUT_IDS.slice(0, 100)];
+    for (const id of ids) {
+      const ours = robotForId(V4, id), ref = REF.robotForId(id, 3);
+      const fires = MOB_GRAY.includes(ours.colorway.id) && MOB_ROUNDED.includes(ours.parts.head.id) && MOB_BALL_ANTENNAS.includes(ours.parts.antenna.id);
+      for (const look of LOOK_IDS) for (const seal of [false, true]) for (const o of OPTS.slice(0, 2)) {
+        const a = draw(ours, { ...o, look, seal }), b = REFLOOK.composeLook(ref, null, { ...o, archetype: look, verified: seal, weight: 0.35, lightFix: true });
+        if (look === 'plain' && fires) {
+          if (norm(a) === b) plainSame++; else plainFired++;
+          // the only change is the antenna: the reference Plain pick with the reference's own anti-Bender antenna
+          // (mobPick's) swapped in gives exactly our bytes
+          const pick = { ...REFLOOK.lookPick(ref, 'plain', seal), antenna: refPick(ref).antenna };
+          c.eq(a, refMob(ref, { ...o, pick, weight: 0.35, lightFix: true }), `plain+antiBender id=${JSON.stringify(id)} seal=${seal} ${JSON.stringify(o)}`);
+          continue;
+        }
+        c.eq(a, b, `look=${look} seal=${seal} id=${JSON.stringify(id)} ${JSON.stringify(o)} SEED=${SEED}`);
+      }
+    }
+    expect(plainFired + plainSame).toBeGreaterThan(0);
+    TOTAL += c.done(ids.length * 8 * 2 * 2);
+    console.log(`[parity-v4] looks: ${plainFired} Plain renders differ by the anti-Bender antenna, ${plainSame} rule hits render the same (antenna hidden)`);
+  });
+  it('the default (no ?look=) is the kit\'s style.defaultLook', () => {
+    for (const id of FIXED_IDS.slice(0, 50)) { const r = robotForId(V4, id); expect(draw(r)).toBe(draw(r, { look: V4.style!.defaultLook })); }
   });
 });

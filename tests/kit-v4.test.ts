@@ -10,6 +10,8 @@ import { compose, resolve, robotForId, type Pick } from '../src/generator';
 import { KIT_SOURCES } from '../src/generated/registry';
 import { DEFAULT_KIT, deriveStyleKit, getKit, KITS, SERVED_KITS, UI_KIT } from '../src/kits';
 import { draw } from '../src/render';
+import { ARCH_ORDER, composeLook, lookPick } from '../src/styles/archetypes';
+import { LOOK_IDS } from '../src/kit-source';
 import { composeMob, mobAntenna, mobPick, MOB_BALL_ANTENNAS, MOB_GRAY, MOB_ROUNDED, NO_CIGAR_HEADS } from '../src/styles/mob';
 
 const V3 = getKit('v3', { includeDrafts: true })!, V4 = getKit('v4', { includeDrafts: true })!;
@@ -17,9 +19,9 @@ const v4json = JSON.parse(readFileSync('kits/v4/kit.json', 'utf8'));
 const antennaIn = (svg: string) => svg.match(/<g data-slot="antenna" data-part="([^"]+)"/)?.[1] ?? null;
 
 describe('kit v4 data', () => {
-  it('is a released style kit over kit v3: same hash domain, parts, colorways and modifiers; v2 stays the API default, v4 is the page kit', () => {
-    expect(V4.status).toBe('released');
-    expect(V3.status).toBe('released'); // v4 draws v3's parts, so v3 is frozen with it
+  it('is a draft style kit over kit v3: same hash domain, parts, colorways and modifiers; v2 stays the default', () => {
+    expect(V4.status).toBe('draft');
+    expect(V3.status).toBe('draft'); // on release, v3 must be released with v4 (v4 draws v3's part files)
     expect(V4.base).toBe(V3);
     expect(V4.hashVersion).toBe(3);
     expect(V4.parts).toBe(V3.parts);
@@ -27,11 +29,11 @@ describe('kit v4 data', () => {
     expect(V4.extras).toBe(V3.extras);
     expect(DEFAULT_KIT.name).toBe('v2');
     expect(JSON.parse(readFileSync('kits/config.json', 'utf8')).defaultKit).toBe('v2');
-    expect(Object.keys(JSON.parse(readFileSync('kits/lock.json', 'utf8')))).toEqual(['v1', 'v2', 'v3', 'v4']);
+    expect(Object.keys(JSON.parse(readFileSync('kits/lock.json', 'utf8')))).toEqual(['v1', 'v2']);
     expect(KITS.map((k) => k.name)).toEqual(['v1', 'v2', 'v3', 'v4']);
-    expect(SERVED_KITS.map((k) => k.name)).toEqual(['v1', 'v2', 'v3', 'v4']);
-    expect(JSON.parse(readFileSync('kits/config.json', 'utf8')).uiKit).toBe('v4');
-    expect(UI_KIT).toBe(V4);
+    expect(SERVED_KITS.map((k) => k.name)).toEqual(['v1', 'v2']); // drafts are served only with SERVE_DRAFTS (the preview)
+    expect(JSON.parse(readFileSync('kits/config.json', 'utf8')).uiKit).toBe('v2');
+    expect(UI_KIT.name).toBe('v2');
   });
   it('defaults: line weight 35% with the light fix on, and that is what draw() serves', () => {
     expect(v4json.style.weight).toBe(0.35);
@@ -39,13 +41,55 @@ describe('kit v4 data', () => {
     expect(V4.style!.weight).toBe(REFMOB.MOB_DEFAULT_WEIGHT);
     let differs = 0;
     for (let i = 0; i < 40; i++) {
-      const r = robotForId(V4, `w${i}`);
-      expect(draw(r)).toBe(composeMob(r, { weight: 0.35, lightFix: true }));
-      expect(draw(r)).toBe(composeMob(r));
-      if (draw(r) !== composeMob(r, { weight: 0.35, lightFix: false })) differs++;
-      expect(draw(r)).not.toBe(composeMob(r, { weight: 1 }));
+      const r = robotForId(V4, `w${i}`), boss = draw(r, { look: 'boss' });
+      expect(boss).toBe(composeMob(r, { weight: 0.35, lightFix: true }));
+      expect(boss).toBe(composeMob(r));
+      if (boss !== composeMob(r, { weight: 0.35, lightFix: false })) differs++;
+      expect(boss).not.toBe(composeMob(r, { weight: 1 }));
+      expect(draw(r, { look: 'plain' })).toBe(composeLook(r, null, { archetype: 'plain', weight: 0.35, lightFix: true }));
     }
     expect(differs).toBeGreaterThan(10); // the light fix really is on
+  });
+});
+
+describe('the look switch (kits/v4/kit.json style.defaultLook)', () => {
+  it('is "plain" now: no ?look= draws the Plain look (the v3 robot, no outfit), never the mob', () => {
+    expect(v4json.style.defaultLook).toBe('plain');
+    for (let i = 0; i < 60; i++) {
+      const r = robotForId(V4, `sw${i}`);
+      expect(draw(r)).toMatch(/^<svg data-style="look-plain"/);
+      expect(draw(r)).toBe(draw(r, { look: 'plain' }));
+      expect(draw(r, { mode: 'avatar' })).toBe(draw(r, { mode: 'avatar', look: 'plain' }));
+    }
+  });
+  it('flipping that one line to "boss" makes every unlooked robot the mob drawing, byte for byte', () => {
+    const src = KIT_SOURCES.find((s) => s.version === 4)!;
+    const mobKit = deriveStyleKit(V3, { ...src, style: { ...src.style!, defaultLook: 'boss' } });
+    for (let i = 0; i < 60; i++) {
+      const r = robotForId(mobKit, `sw${i}`);
+      expect(draw(r)).toBe(composeMob(r));
+      expect(draw(r, { mode: 'avatar' })).toBe(composeMob(r, { mode: 'avatar' }));
+      expect(draw(r, { look: 'plain' })).toBe(draw(robotForId(V4, `sw${i}`)));
+    }
+  });
+  it('rejects an unknown defaultLook at build time', () => {
+    const src = KIT_SOURCES.find((s) => s.version === 4)!;
+    expect(() => deriveStyleKit(V3, { ...src, style: { ...src.style!, defaultLook: 'gangster' as never } })).toThrow(/defaultLook/);
+  });
+  it('the look list equals basquiat\'s ARCH_ORDER and only grows', () => {
+    expect([...LOOK_IDS]).toEqual(ARCH_ORDER);
+    expect(LOOK_IDS.slice(0, 8)).toEqual(['plain', 'rookie', 'drifter', 'official', 'grinder', 'ace', 'veteran', 'boss']);
+  });
+  it('Plain keeps the anti-Bender rule (a port change: basquiat\'s Plain uses the raw v3 antenna)', () => {
+    let hit = 0;
+    for (let i = 0; i < 4000 && hit < 30; i++) {
+      const r = robotForId(V4, `pb${i}`);
+      if (!(MOB_GRAY.includes(r.colorway.id) && MOB_ROUNDED.includes(r.parts.head.id) && MOB_BALL_ANTENNAS.includes(r.parts.antenna.id))) continue;
+      hit++;
+      expect(MOB_BALL_ANTENNAS).not.toContain(lookPick(r, 'plain').antenna.id);
+      for (const look of LOOK_IDS) expect(MOB_BALL_ANTENNAS).not.toContain(lookPick(r, look).antenna.id);
+    }
+    expect(hit).toBe(30);
   });
   it('the likeness lists equal basquiat\'s mob.ts constants', () => {
     expect(MOB_GRAY).toEqual(REFMOB.MOB_GRAY);

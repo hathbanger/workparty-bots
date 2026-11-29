@@ -1,7 +1,8 @@
 // The one rendering entry point the API, the golden tests and the UI share.
 import { compose, picksForGroup, resolve, robotForCrew, robotForId, type ComposeOptions, type Robot } from './generator';
 import type { Kit } from './kits';
-import { composeMob } from './styles/mob';
+import type { LookId } from './kit-source';
+import { composeLook } from './styles/archetypes';
 
 export type Crop = 'full' | 'avatar';
 export type RenderParams = {
@@ -10,7 +11,12 @@ export type RenderParams = {
   mood?: string;
   /** Group mode (kits with groupMode): the other ids in the group; mouths are decorrelated across the set. */
   group?: string[];
+  /** Style kits (v4): the look (an archetype from the agent's stats, chosen by the caller), and the TAP verified seal.
+   *  Without a look the kit's style.defaultLook is drawn. Other kits ignore both. */
+  look?: LookId;
+  seal?: boolean;
 };
+export type DrawOptions = ComposeOptions & { look?: LookId; seal?: boolean };
 
 export const SIZE_MIN = 32;
 export const SIZE_MAX = 512;
@@ -32,12 +38,16 @@ export function robotFor(p: Omit<RenderParams, 'crop' | 'size'>): Robot {
  */
 export function renderSvg(p: RenderParams): { svg: string; robot: Robot } {
   const robot = robotFor(p);
-  return { robot, svg: draw(robot, { mode: p.crop, size: p.size, background: p.crop === 'avatar' }) };
+  return { robot, svg: draw(robot, { mode: p.crop, size: p.size, background: p.crop === 'avatar', look: p.look, seal: p.seal }) };
 }
-/** Draws a resolved robot: the kit's render style for a style kit (kit v4: mob, at the kit's line weight and light fix),
- *  else the plain composer (v1, v2, v3 bytes, untouched). */
-export function draw(robot: Robot, opts: ComposeOptions = {}): string {
+/** The look a style-kit robot is drawn in: the requested one, else the kit's style.defaultLook (the switch). */
+export const lookFor = (kit: Kit, look?: LookId): LookId | undefined => (kit.style ? look ?? kit.style.defaultLook : undefined);
+/** Draws a resolved robot. A style kit (kit v4) goes through the looks layer at the kit's line weight and light fix:
+ *  the "boss" look is exactly the mob drawing, "plain" is the v3 robot with no outfit. Every other kit goes through
+ *  the plain composer (v1, v2, v3 bytes, untouched). */
+export function draw(robot: Robot, opts: DrawOptions = {}): string {
   const st = robot.kit.style;
-  if (st?.id === 'mob') return composeMob(robot, { ...opts, weight: st.weight, lightFix: st.lightFix });
-  return compose(robot, opts);
+  const { look, seal, ...rest } = opts;
+  if (st?.id === 'mob') return composeLook(robot, null, { ...rest, archetype: lookFor(robot.kit, look), verified: !!seal, weight: st.weight, lightFix: st.lightFix });
+  return compose(robot, rest);
 }

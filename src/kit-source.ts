@@ -57,7 +57,14 @@ export type StyleSource = {
   antiBender: { grayColorways: string[]; roundedHeads: string[]; roundTipAntennas: string[] };
   /** Heads that never get a cigar (besides gray and visor robots). */
   noCigarHeads: string[];
+  /** THE SWITCH. The look a request without ?look= gets: "plain" (the v3 robot at this weight, no outfit; the
+   *  stat-driven looks are opt-in with ?look=) or "boss" (the mob look for everyone). One of LOOK_IDS. */
+  defaultLook: LookId;
+  $defaultLookComment?: string;
 };
+/** The kit v4 looks (basquiat's ARCHETYPES.md), in his order. Append only. "boss" is the mob look. */
+export const LOOK_IDS = ['plain', 'rookie', 'drifter', 'official', 'grinder', 'ace', 'veteran', 'boss'] as const;
+export type LookId = (typeof LOOK_IDS)[number];
 export type ProportionSource = { id: string; name: string; sx: number; sy: number };
 export type HeadMeta = {
   hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; sx?: number[];
