@@ -21,7 +21,7 @@ export const DRAFT_CACHE = 'public, max-age=300';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Mood-Fallback',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -67,7 +67,6 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
   if (model !== undefined && (model.length > MAX_ID_LENGTH || role!.length > MAX_ID_LENGTH)) return error(400, `model and role must be at most ${MAX_ID_LENGTH} characters`);
 
   const mood = q.get('mood') ?? undefined;
-  if (mood !== undefined && !/^[a-z][a-z0-9-]{0,31}$/.test(mood)) return error(400, 'mood must be a mood id such as "smug"');
   let group: string[] | undefined;
   const rawGroup = q.get('group');
   if (rawGroup !== null) {
@@ -113,13 +112,13 @@ async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response>
 
   const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName, { includeDrafts: !!ctx.serveDrafts });
   if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED.map((k) => k.name).join(', ')})`);
-  if (parsed.mood !== undefined) {
-    if (!kit.extras) return error(400, `kit ${kit.name} has no moods (moods start in kit v3)`);
-    if (!kit.extras.moods.some((m) => m.id === parsed.mood)) return error(400, `unknown mood "${parsed.mood}" (kit ${kit.name}: ${kit.extras.moods.map((m) => m.id).join(', ')})`);
-  }
+  // These are image URLs: an unknown ?mood= (or one on a kit without moods) must not break the avatar. It falls
+  // back to the hashed mood, so the bytes (and ETag) are exactly the no-mood render, and says so in a header.
+  let mood = parsed.mood, moodFallback: string | undefined;
+  if (mood !== undefined && !kit.extras?.moods.some((m) => m.id === mood)) { moodFallback = mood; mood = undefined; }
   if (parsed.group && !kit.groupMode) return error(400, `kit ${kit.name} has no group mode`);
 
-  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, mood: parsed.mood, group: parsed.group });
+  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, mood, group: parsed.group });
   const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
@@ -133,6 +132,8 @@ async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response>
     'X-Robot-Kit': kit.name,
     'X-Robot-Key': robot.key,
   };
+  // the requested value, percent-encoded so any input is a valid header value, capped at 64 bytes
+  if (moodFallback !== undefined) headers['X-Mood-Fallback'] = encodeURIComponent(moodFallback).slice(0, 64);
   if (parsed.ext === 'svg') headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'";
   const inm = req.headers.get('If-None-Match');
   if (inm && inm.split(',').map((s) => s.trim().replace(/^W\//, '')).includes(etag)) return new Response(null, { status: 304, headers });

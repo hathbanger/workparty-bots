@@ -176,17 +176,48 @@ describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
     expect(await (await pv('/robots.txt')).text()).toContain('Disallow: /');
     expect((await pv('/nope')).headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
-  it('?mood= overrides the hashed mood on v3, and is 400 for unknown moods or kits without moods', async () => {
+  it('?mood= overrides the hashed mood on v3', async () => {
     for (const m of V3.extras!.moods) {
       const r = await pv(`/datboi.svg?kit=3&mood=${m.id}`);
       expect(r.status, m.id).toBe(200);
+      expect(r.headers.get('x-mood-fallback'), m.id).toBeNull();
       expect(r.headers.get('x-robot-key')!.endsWith(`.${m.id}`), m.id).toBe(true);
       expect(await r.text()).toBe(renderSvg({ kit: V3, id: 'datboi', crop: 'full', size: 256, mood: m.id }).svg);
     }
-    expect((await pv('/datboi.svg?kit=3&mood=grumpy')).status).toBe(400);
-    expect((await pv('/datboi.svg?kit=3&mood=BAD!')).status).toBe(400);
-    expect((await get('/datboi.svg?mood=smug')).status).toBe(400);
     expect((await pv('/datboi.png?kit=3&mood=smug&size=64')).headers.get('content-type')).toBe('image/png');
+  });
+  it('an unknown ?mood= never breaks the image: 200, the exact no-mood bytes and ETag, same cache policy, and X-Mood-Fallback', async () => {
+    const cases: [string, string, string][] = [
+      // [request suffix, no-mood suffix, expected header]
+      ['?kit=3&mood=bogus', '?kit=3', 'bogus'],
+      ['?kit=3&mood=BAD!', '?kit=3', 'BAD!'],
+      ['?kit=3&mood=', '?kit=3', ''],
+      ['?kit=3&mood=%F0%9F%A4%96%0Ax', '?kit=3', encodeURIComponent('🤖\nx')],
+      ['?kit=3&mood=' + 'z'.repeat(300), '?kit=3', 'z'.repeat(64)],
+      ['?kit=3&mood=bogus&crop=avatar&size=48', '?kit=3&crop=avatar&size=48', 'bogus'],
+      ['?kit=3&mood=bogus&model=m&role=r', '?kit=3&model=m&role=r', 'bogus'],
+      ['?kit=3&mood=bogus&group=a2,a3', '?kit=3&group=a2,a3', 'bogus'],
+      ['?mood=smug', '', 'smug'], // the default kit (v2) has no moods
+      ['?kit=1&mood=smug', '?kit=1', 'smug'],
+    ];
+    for (const [q, base, hdr] of cases) for (const ext of ['svg', 'png']) {
+      const r = await pv(`/datboi.${ext}${q}`), b = await pv(`/datboi.${ext}${base}`);
+      expect(r.status, q).toBe(200);
+      expect(r.headers.get('x-mood-fallback'), q).toBe(hdr);
+      expect(b.headers.get('x-mood-fallback'), base).toBeNull();
+      expect(await bytes(r), `${ext}${q}`).toEqual(await bytes(b));
+      for (const h of ['etag', 'cache-control', 'content-type', 'x-robot-key', 'x-robot-kit']) expect(r.headers.get(h), `${h} ${q}`).toBe(b.headers.get(h));
+    }
+    // conditional requests still work on the fallback URL, with the no-mood ETag
+    const etag = (await pv('/datboi.svg?kit=3')).headers.get('etag')!;
+    const nm = await pv('/datboi.svg?kit=3&mood=bogus', { headers: { 'If-None-Match': etag } });
+    expect(nm.status).toBe(304);
+    expect(nm.headers.get('x-mood-fallback')).toBe('bogus');
+    // production too, and the header is exposed to browsers
+    const prod = await get('/basquiat.svg?mood=bogus');
+    expect(prod.status).toBe(200);
+    expect(await prod.text()).toBe(await (await get('/basquiat.svg')).text());
+    expect(prod.headers.get('access-control-expose-headers')).toContain('X-Mood-Fallback');
   });
   it('?group= decorrelates mouths across the group on v3 (set semantics), and is 400 where unsupported', async () => {
     const ids = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'];

@@ -10,7 +10,8 @@ GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything el
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
     ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
     ?model=…&role=…                 crew mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
-    ?mood=smug                      kit v3+: override the hashed mood (unknown mood or a kit without moods is a 400)
+    ?mood=smug                      kit v3+: override the hashed mood; an unknown mood (or a kit without moods) falls
+                                    back to the hashed mood with a 200, same bytes and ETag, plus X-Mood-Fallback: <value>
     ?group=id2,id3,…                kit v3+ group mode: decorrelate mouths across {id} + up to 64 other ids (set semantics)
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
