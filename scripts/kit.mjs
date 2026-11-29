@@ -19,7 +19,8 @@ const die = (m) => { console.error(m); process.exit(1); };
 const [cmd, arg] = process.argv.slice(2);
 if (cmd === 'new') {
   const vs = versions();
-  const from = vs[vs.length - 1], to = from + 1;
+  // copy the newest kit that has parts (style kits, kit.json "base", have none of their own)
+  const from = [...vs].reverse().find((v) => readJson(join(KITS, `v${v}`, 'kit.json')).base === undefined), to = vs[vs.length - 1] + 1;
   const src = join(KITS, `v${from}`), dst = join(KITS, `v${to}`);
   cpSync(join(src, 'parts'), join(dst, 'parts'), { recursive: true });
   const meta = readJson(join(src, 'kit.json'));

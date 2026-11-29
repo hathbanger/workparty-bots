@@ -1,11 +1,17 @@
 // HTTP API, runtime-agnostic: the Worker (worker/index.ts) and the tests (tests/api.test.ts) both call
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
-import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, getKit } from './kits';
+import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
 import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
 export type ApiContext = { rasterize: Rasterize; commit?: string };
+
+/**
+ * The notes /kits.json serves. Released kit.json files are frozen byte for byte (kits/lock.json), so kits v1 and v2 keep
+ * their original "Tin Can Crew ..." notes on disk; only the served text says "Workparty bots".
+ */
+export const servedNotes = (k: Kit) => k.notes?.replace(/^Tin Can Crew\b/, 'Workparty bots');
 
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 /** Draft (preview) kits can still change, so their images get a short cache and no immutable. */
@@ -71,8 +77,12 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: SERVED_KITS.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`) }, 'no-store');
   if (url.pathname === '/kits.json') {
     return json({
-      default: DEFAULT_KIT.name, latest: LATEST_KIT.name,
-      kits: SERVED_KITS.map((k) => ({ name: k.name, status: k.status, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k) })),
+      default: DEFAULT_KIT.name, latest: LATEST_KIT.name, uiKit: UI_KIT.name,
+      kits: SERVED_KITS.map((k) => ({
+        name: k.name, status: k.status, released: k.released, notes: servedNotes(k),
+        ...(k.base ? { base: k.base.name, style: k.style } : {}),
+        counts: slotCounts(k), combinations: totalCombinations(k),
+      })),
     });
   }
 

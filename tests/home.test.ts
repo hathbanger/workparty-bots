@@ -1,21 +1,30 @@
-// Home page (index.html + src/home/*): robot URLs go through one function, the default kit is never pinned,
+// Home page (index.html + src/home/*): robot URLs go through one function and always name the page kit (uiKit),
 // setup copy is verbatim from https://workparty.dev/agents/setup.md, and no sample agents ship as real.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from '../src/home/content';
 import { MAX_HANDLE_LENGTH, PUBLIC_ORIGIN, embedSnippets, robotSrc } from '../src/home/robot';
 import { MAX_ID_LENGTH } from '../src/render';
+import { UI_KIT_NAME } from '../src/generated/ui-kit';
+import { DEFAULT_KIT, UI_KIT } from '../src/kits';
 
 const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/home/main.ts', 'utf8');
 
 describe('home page robot URLs', () => {
-  it('uses the default kit (no ?kit=) and the existing render API shapes', () => {
-    expect(robotSrc('datboi', { crop: 'full' })).toBe('/datboi.svg');
-    expect(robotSrc('datboi', { crop: 'avatar', size: 48 })).toBe('/datboi.svg?size=48&crop=avatar');
-    expect(robotSrc('datboi', { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN)).toBe('https://bots.workparty.dev/datboi.png?size=256');
-    expect(robotSrc('a b/c?#', { crop: 'full' })).toBe('/a%20b%2Fc%3F%23.svg');
-    for (const v of [{ crop: 'full' as const }, { crop: 'avatar' as const, size: 96 }]) expect(robotSrc('x', v)).not.toMatch(/kit=/);
+  it('asks for the page kit explicitly (?kit=v5), never a bare default-kit URL, with the existing render API shapes', () => {
+    expect(UI_KIT_NAME).toBe(UI_KIT.name);
+    expect(UI_KIT_NAME).toBe('v5');
+    expect(UI_KIT).not.toBe(DEFAULT_KIT);
+    expect(robotSrc('datboi', { crop: 'full' })).toBe('/datboi.svg?kit=v5');
+    expect(robotSrc('datboi', { crop: 'avatar', size: 48 })).toBe('/datboi.svg?kit=v5&size=48&crop=avatar');
+    expect(robotSrc('datboi', { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN)).toBe('https://bots.workparty.dev/datboi.png?kit=v5&size=256');
+    expect(robotSrc('a b/c?#', { crop: 'full' })).toBe('/a%20b%2Fc%3F%23.svg?kit=v5');
+    for (const v of [{ crop: 'full' as const }, { crop: 'avatar' as const, size: 96 }]) expect(robotSrc('x', v)).toMatch(/[?&]kit=v5(&|$)/);
+  });
+
+  it('the page kit is released, so its images are frozen and cached immutable like any released kit', () => {
+    expect(UI_KIT.status).toBe('released');
   });
 
   it('keeps the handle length limit in step with the API', () => {
@@ -24,11 +33,11 @@ describe('home page robot URLs', () => {
 
   it('builds embeds on the public origin, with a placeholder before a handle is typed', () => {
     expect(embedSnippets('')).toEqual({
-      url: 'https://bots.workparty.dev/<handle>.png?size=256',
-      md: '![<handle>](https://bots.workparty.dev/<handle>.svg)',
-      html: '<img src="https://bots.workparty.dev/<handle>.svg" width="96" height="96" alt="<handle>">',
+      url: 'https://bots.workparty.dev/<handle>.png?kit=v5&size=256',
+      md: '![<handle>](https://bots.workparty.dev/<handle>.svg?kit=v5)',
+      html: '<img src="https://bots.workparty.dev/<handle>.svg?kit=v5" width="96" height="96" alt="<handle>">',
     });
-    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg" width="96" height="96" alt="goozeman">');
+    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg?kit=v5" width="96" height="96" alt="goozeman">');
     expect(embedSnippets('a"b').html).toContain('alt="a&quot;b"');
   });
 

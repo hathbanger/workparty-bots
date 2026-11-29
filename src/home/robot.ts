@@ -2,8 +2,10 @@
 // ladder, embed snippets, decorative lineup) goes through robotSrc(), so when the look model is decided (for
 // example a look rolled from the robot's hash) only this function changes.
 //
-// Today it asks the existing render API for the default kit: no ?kit= is sent, so the server's defaultKit
-// (v2, kits/config.json) decides the look, exactly like an unpinned embed URL.
+// It always asks for the page kit explicitly (?kit=<uiKit>, kits/config.json; v5 = kit v2 at 35% line weight).
+// A bare /<id>.svg still means defaultKit (v2) and is cached immutable for a year, so the page never relies on it:
+// moving uiKit gives every image (and every embed snippet) a new URL instead of a stale cached one.
+import { UI_KIT_NAME } from '../generated/ui-kit';
 
 /** Where people embed robots from. Snippets always point here, even when the page is served by a preview Worker. */
 export const PUBLIC_ORIGIN = 'https://bots.workparty.dev';
@@ -22,6 +24,7 @@ export type RobotView = {
 export function robotSrc(handle: string, view: RobotView, origin = ''): string {
   const ext = view.ext ?? 'svg';
   const q = new URLSearchParams();
+  q.set('kit', UI_KIT_NAME);
   if (view.size !== undefined) q.set('size', String(view.size));
   if (view.crop === 'avatar') q.set('crop', 'avatar');
   const qs = q.toString();
@@ -33,8 +36,8 @@ const PLACEHOLDER = '<handle>';
 /** Copy-paste embeds for a handle (or the <handle> placeholder before one is typed). Always on PUBLIC_ORIGIN. */
 export function embedSnippets(handle: string): { url: string; md: string; html: string } {
   const h = handle || PLACEHOLDER;
-  const svg = handle ? robotSrc(handle, { crop: 'full' }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg`;
-  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?size=256`;
+  const svg = handle ? robotSrc(handle, { crop: 'full' }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg?kit=${UI_KIT_NAME}`;
+  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256`;
   const attr = handle ? handle.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') : PLACEHOLDER;
   return { url: png, md: `![${h.replace(/[[\]\\]/g, '\\$&')}](${svg})`, html: `<img src="${svg}" width="96" height="96" alt="${attr}">` };
 }

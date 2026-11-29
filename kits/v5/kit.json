@@ -1,0 +1,13 @@
+{
+  "version": 5,
+  "status": "released",
+  "released": "2026-11-29",
+  "notes": "Workparty bots v5: kit v2 at 35% line weight with the light fix (basquiat, generator src/styles/thin.ts 2026-11-29 10:47 MST; Andrew 10:51 AM: \"ship v2 at 35% as v5\"). A style kit: every id gets exactly its kit v2 robot (same parts, colorways and combinations); only stroke widths change.",
+  "base": 2,
+  "style": {
+    "$comment": "thin: kit v2's drawing with every ink stroke through applyWeight (src/styles/weight.ts). Outlines x weight (>= 1.8), interior x 0.8*weight (>= 1.2), ink tubes keep their core with a >= 1.4 edge, light-fill outlines 1.7x (>= 3) when lightFix.",
+    "id": "thin",
+    "weight": 0.35,
+    "lightFix": true
+  }
+}

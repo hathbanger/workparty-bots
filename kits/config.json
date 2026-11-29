@@ -1,5 +1,6 @@
 {
-  "$comment": "defaultKit is the kit used when a request has no ?kit=. It must be a released kit, and once it is on main it can never change (scripts/check-kits.mjs --base), so every ID drawn without ?kit= keeps its robot forever. New kits are opt-in with ?kit=vN until a deliberate, separate decision. serveDrafts lets the API serve draft kits as a preview (short cache, X-Robot-Kit-Status: draft).",
+  "$comment": "defaultKit is the kit used when a request has no ?kit=. It must be a released kit, and once it is on main it can never change (scripts/check-kits.mjs --base), so every ID drawn without ?kit= keeps its robot forever. New kits are opt-in with ?kit=vN until a deliberate, separate decision. serveDrafts lets the API serve draft kits as a preview (short cache, X-Robot-Kit-Status: draft). uiKit is the kit the home page and the generator page show; the page always asks for it with an explicit ?kit=, so moving uiKit never changes a URL without ?kit=. It must be a released kit.",
   "defaultKit": "v2",
-  "serveDrafts": false
+  "serveDrafts": false,
+  "uiKit": "v5"
 }
