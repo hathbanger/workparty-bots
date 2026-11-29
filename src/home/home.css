@@ -68,8 +68,8 @@ code,.code{font-family:var(--mono);font-size:13.5px}
 .stage .big img{width:440px;height:auto;aspect-ratio:1;transition:opacity .15s}
 .stage[data-state=loading] .big img{opacity:.45}
 .stage[data-state=error] .big img,.stage[data-state=invalid] .big img{visibility:hidden}
-.sig-line{position:absolute;top:12px;left:12px;z-index:1;margin:0;padding:5px 8px;border:1.5px solid var(--ink);background:#fff;font:500 11px/1.2 var(--mono);max-width:calc(100% - 24px)}
-.unsigned-line{margin:0;padding:10px 16px;border-top:1.5px solid var(--ink);background:#fff;font:500 12px/1.4 var(--mono)}
+/* Plate status strip in the card foot (signed or not), never over the robot. */
+.sig-line,.unsigned-line{margin:0;padding:10px 16px;border-top:1.5px solid var(--ink);background:#fff;font:500 12px/1.4 var(--mono)}
 .state-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font:500 14px/1.4 var(--mono);color:#9B1C1C}
 .stage .bar .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sizes img{background:#fff}
@@ -151,13 +151,16 @@ button.btn{cursor:pointer}
   .nav .wrap{height:58px}
   .nav nav a:not(.btn){display:none}
   .lock span{display:none}
-  .hero{padding:32px 0 48px}
-  .hero h1{font-size:58px;margin:14px 0 18px}
-  .lede{font-size:17px;margin-bottom:22px}
+  .hero{padding:20px 0 48px}
+  .hero .row{gap:24px}
+  .hero h1{font-size:58px;margin:10px 0 14px}
+  .lede{font-size:17px;margin-bottom:18px}
   .field{height:56px;box-shadow:4px 4px 0 var(--ink)}
   .field input{font-size:16px;padding:0 12px}
   .field .btn{padding:0 14px;font-size:14px}
   .stage .big{padding:4px 12px 0}
+  /* Keep the chest plate above the fold on a 390x844 phone. */
+  .stage .big img{width:min(100%,288px)}
   .stage .bar{font-size:11.5px;padding:10px 12px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:8px}
   .stage .bar-tools{flex-wrap:nowrap;gap:8px;justify-content:flex-start}
   .stage .bar .btn.ghost{height:28px;padding:0 8px;font-size:11.5px}
