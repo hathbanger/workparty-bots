@@ -18,7 +18,7 @@ GET /                               the generator UI
 Responses carry `Cache-Control: public, max-age=31536000, immutable` (released kits), a strong `ETag`
 (sha256 of the bytes, `If-None-Match` gives 304), `Access-Control-Allow-Origin: *`, and `X-Robot-Kit`,
 `X-Robot-Kit-Status`, `X-Robot-Key` (the parts picked). PNGs are rasterized in the Worker with `@resvg/resvg-wasm`
-and cached at the edge.
+and cached at the edge. The UI is the vite build, embedded into the Worker at build time (`scripts/embed-ui.mjs`).
 
 ## Kits, versions and pinning
 

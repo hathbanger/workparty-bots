@@ -4,8 +4,7 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "account_id": "5022cf2f15eac185a209199e2dba01ca",
-  // The generator UI (vite build) is served as static assets; image routes fall through to the Worker.
-  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "none" },
+  // The generator UI (vite build) is embedded into the Worker by scripts/embed-ui.mjs; no static-assets binding.
   "routes": [{ "pattern": "bots.workparty.dev", "custom_domain": true }],
   "rules": [{ "type": "CompiledWasm", "globs": ["**/*.wasm"], "fallthrough": true }],
   "observability": { "enabled": true }

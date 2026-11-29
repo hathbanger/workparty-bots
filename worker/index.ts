@@ -1,10 +1,11 @@
-// Cloudflare Worker for bots.workparty.dev. Static assets (the generator UI at /) are served by the
-// assets binding; everything else comes here. PNGs are rasterized with resvg-wasm.
+// Cloudflare Worker for bots.workparty.dev. Serves the generator UI at / (embedded at build time from the
+// vite build, see scripts/embed-ui.mjs) and the avatar API. PNGs are rasterized with resvg-wasm.
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { handle } from '../src/api';
+import { UI } from './generated/ui';
 
-type Env = { ASSETS: Fetcher; COMMIT?: string };
+type Env = { COMMIT?: string };
 
 let ready: Promise<void> | undefined;
 const init = () => (ready ??= initWasm(resvgWasm as unknown as WebAssembly.Module));
@@ -17,9 +18,25 @@ function rasterize(svg: string, size: number): Uint8Array {
   return png;
 }
 
+function servePage(path: string, page: (typeof UI)[string], method: string): Response {
+  const body = page.base64 ? Uint8Array.from(atob(page.body), (c) => c.charCodeAt(0)) : page.body;
+  const hashed = path.startsWith('/assets/');
+  return new Response(method === 'HEAD' ? null : body, {
+    headers: {
+      'Content-Type': page.type,
+      // vite's /assets/* names carry a content hash; the HTML must revalidate so a deploy shows up at once.
+      'Cache-Control': hashed ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
+      ...(page.type.startsWith('text/html') ? { 'X-Robots-Tag': 'noindex' } : {}),
+    },
+  });
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    const page = UI[url.pathname === '/' ? '/index.html' : url.pathname];
+    if (page && (req.method === 'GET' || req.method === 'HEAD')) return servePage(url.pathname, page, req.method);
     const isPng = url.pathname.endsWith('.png');
     // Cache rendered PNGs at the edge; the output is pure, so a cached copy is always correct.
     const cache = (caches as unknown as { default: Cache }).default;

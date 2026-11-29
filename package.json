@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "gen": "node scripts/gen-registry.mjs",
+    "gen": "node scripts/gen-registry.mjs && node scripts/embed-ui.mjs --stub-if-missing",
     "predev": "npm run gen",
     "dev": "vite --host 127.0.0.1 --port 5317 --strictPort",
     "pretypecheck": "npm run gen",
@@ -14,7 +14,7 @@
     "test:heldout": "npm run gen && vitest run tests/heldout.test.ts",
     "check:kits": "node scripts/check-kits.mjs",
     "prebuild": "npm run gen",
-    "build": "vite build && wrangler deploy --dry-run --outdir dist-worker && node scripts/check-bundle.mjs",
+    "build": "vite build && node scripts/embed-ui.mjs && wrangler deploy --dry-run --outdir dist-worker && node scripts/check-bundle.mjs",
     "kit:new": "node scripts/kit.mjs new",
     "kit:release": "node scripts/kit.mjs release",
     "shots": "node scripts/shots.mjs",
