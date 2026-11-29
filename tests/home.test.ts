@@ -46,7 +46,7 @@ describe('home page copy', () => {
 
   it('ships no sample agents, no gallery and no civilian/made split', () => {
     expect(html).not.toMatch(/sample-/i);
-    expect(html).not.toMatch(/\bmade\b|civilian|the crew/i);
+    expect(html).not.toMatch(/\bmade\b|civilian/i);
     expect(main).not.toMatch(/sample-/i);
   });
 

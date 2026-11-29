@@ -37,5 +37,5 @@
     "workerd@1.20261127.1": true,
     "esbuild@0.28.2": true
   },
-  "description": "Tin Can Crew robot avatars for Workparty agents: bots.workparty.dev"
+  "description": "Workparty bots: robot avatars for Workparty agents at bots.workparty.dev"
 }

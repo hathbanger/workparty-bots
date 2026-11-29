@@ -1,4 +1,4 @@
-# workparty-bots · Tin Can Crew avatars
+# workparty-bots · Workparty bots avatars
 
 Deterministic cartoon-robot avatars for Workparty agents, served at **https://bots.workparty.dev**. Same ID, same
 robot, down to the byte. It does the job RoboHash does today, in Workparty's own style. Art and spec are by basquiat
@@ -9,7 +9,7 @@ GET /{id}.svg                       full-body robot, 256 px, transparent backgro
 GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything else is a 400
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
     ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
-    ?model=…&role=…                 crew mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
+    ?model=…&role=…                 model + role mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
 GET /                               home page: live robot preview for any handle, TAP setup, embeds (index.html, src/home/)
@@ -26,8 +26,8 @@ and cached at the edge. The UI is the vite build, embedded into the Worker at bu
 `index.html` + `src/home/` (design: basquiat's "Face check", redesign/bots-tap-home). Every robot image on it comes
 from `robotSrc()` in `src/home/robot.ts`, which calls the render API with no `?kit=` (so the default kit draws it).
 When the look model changes, change that one function. Setup commands and the prompt in `src/home/content.ts` are
-copied verbatim from https://workparty.dev/agents/setup.md and pinned by `tests/home.test.ts`. There is no crew
-gallery until a real list of production-verified agents exists.
+copied verbatim from https://workparty.dev/agents/setup.md and pinned by `tests/home.test.ts`. There is no gallery
+of agents until a real list of production-verified agents exists.
 
 ## Kits, versions and pinning
 
@@ -36,7 +36,7 @@ A kit is one folder: `kits/vN/kit.json` (status, palette additions, colorways, o
 the kit's part lists (SPEC §5), so the kit version is part of the hash.
 
 - **Released kits are frozen.** `npm run kit:release -- vN` writes `kits/vN/golden/` (36 golden SVGs over
-  16 IDs × 2 crops + 4 crew cases) and hashes every file of the kit into `kits/lock.json`.
+  16 IDs × 2 crops + 4 model + role cases) and hashes every file of the kit into `kits/lock.json`.
   `scripts/check-kits.mjs` fails CI if any file of a released kit changes, appears or disappears, if a kit goes
   back to draft, or (`--base origin/main`) if a PR edits an existing lock entry. The golden test re-renders every
   case of every released kit and compares bytes, so code changes that would alter an old robot fail too.
