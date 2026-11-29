@@ -18,7 +18,7 @@ const BASE_HEADERS: Record<string, string> = {
 };
 
 const enc = new TextEncoder();
-async function etagFor(body: Uint8Array): Promise<string> {
+async function etagFor(body: Uint8Array<ArrayBuffer>): Promise<string> {
   const d = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
   return `"${Array.from(d.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('')}"`;
 }
@@ -84,13 +84,13 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED_KITS.map((k) => k.name).join(', ')})`);
 
   const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role });
-  const body = parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size);
+  const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
     ...BASE_HEADERS,
     'Content-Type': parsed.ext === 'svg' ? 'image/svg+xml' : 'image/png',
     // Released kits are frozen (kits/lock.json + golden SVGs), so their responses are immutable, including
-    // default-kit ones: the default is pinned to the earliest released kit forever. Drafts are previews.
+    // default-kit ones: the default kit is released and can never change on main (check-kits). Drafts are previews.
     'Cache-Control': kit.status === 'released' ? IMMUTABLE : DRAFT_CACHE,
     'X-Robot-Kit-Status': kit.status,
     ETag: etag,

@@ -25,7 +25,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
         let n = 0;
         PARTS[a].forEach((_, i) => PARTS[b].forEach((_, j) => {
           const pick: Pick = { ...BASE, [a]: i, [b]: j, colorway: (i + j) % COLORWAYS.length };
-          const svg = compose(resolve(kit, pick));
+          const svg = compose(resolve(kit, pick, { guard: false }));
           expect(svg).not.toMatch(/@[A-Za-z]/);
           for (const hex of svg.match(/#[0-9A-Fa-f]{3,8}\b/g) ?? []) expect(kit.paletteHex.has(hex.toUpperCase())).toBe(true);
           const bb = bbox(raster(svg));
@@ -71,7 +71,7 @@ for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
       const rnd = (n: number) => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) % n; };
       for (let k = 0; k < 2000; k++) {
         const pick: Pick = { head: rnd(PARTS.head.length), eyes: rnd(PARTS.eyes.length), mouth: rnd(PARTS.mouth.length), antenna: rnd(PARTS.antenna.length), body: rnd(PARTS.body.length), colorway: rnd(COLORWAYS.length) };
-        const svg = compose(resolve(kit, pick));
+        const svg = compose(resolve(kit, pick, { guard: false }));
         const colors = new Set(svg.match(/#[0-9A-Fa-f]{6}\b/g));
         for (const c of colors) expect(kit.paletteHex.has(c.toUpperCase())).toBe(true);
         if (k % 4 === 0) {

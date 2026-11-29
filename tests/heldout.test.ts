@@ -31,7 +31,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
         const [a, b] = pairs[r.int(pairs.length)];
         const base = randomPick(kit, r.int);
         const pick = { ...base, [a]: r.int(kit.parts[a].length), [b]: r.int(kit.parts[b].length) };
-        const svg = compose(resolve(kit, pick));
+        const svg = compose(resolve(kit, pick, { guard: false }));
         paletteOnly(svg, tag(pick));
         const bb = bbox(raster(svg));
         expect(bb.x0 >= 2 && bb.y0 >= 2 && bb.x1 <= 254 && bb.y1 <= 254, tag(pick)).toBe(true);
@@ -41,7 +41,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
       const r = rng(kit.version, 'full');
       for (let k = 0; k < 2000; k++) {
         const pick = randomPick(kit, r.int);
-        const svg = compose(resolve(kit, pick));
+        const svg = compose(resolve(kit, pick, { guard: false }));
         paletteOnly(svg, tag(pick));
         if (k % 4 === 0) {
           const bb = bbox(raster(svg, 128));
@@ -53,7 +53,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
       const r = rng(kit.version, 'ids');
       for (let k = 0; k < 300; k++) {
         const id = r.id(), pick = pickForId(kit, id);
-        const full = compose(resolve(kit, pick)), avatar = compose(resolve(kit, pick), { mode: 'avatar' });
+        const full = compose(resolve(kit, pick)), avatar = compose(resolve(kit, pick), { mode: 'avatar' }); // ID path: guard on, as served
         paletteOnly(full, `${JSON.stringify(id)} ${tag(pick)}`); paletteOnly(avatar, `${JSON.stringify(id)} avatar`);
         const bb = bbox(raster(full, 128));
         expect(bb.x0 >= 1 && bb.y0 >= 1 && bb.x1 <= 127 && bb.y1 <= 127, `${JSON.stringify(id)} ${tag(pick)}`).toBe(true);
@@ -65,7 +65,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
     it('1,000 random-ID avatars at 32px are not noise', () => {
       const r = rng(kit.version, 'noise');
       for (let k = 0; k < 1000; k++) {
-        const id = r.id(), pick = pickForId(kit, id);
+        const id = r.id(), pick = resolve(kit, pickForId(kit, id)).pick;
         expect(edgeDensity(fullRaster(kit, pick, 'avatar', 32)), `${JSON.stringify(id)} ${tag(pick)}`).toBeLessThanOrEqual(LEGIBILITY.maxEdgeDensity);
       }
     });

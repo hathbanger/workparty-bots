@@ -33,7 +33,7 @@ if (cmd === 'new') {
   if (lock[name]) die(`${name} is already released and frozen`);
   const meta = readJson(join(dir, 'kit.json'));
   meta.status = 'released';
-  meta.released ??= new Date().toISOString().slice(0, 10);
+  meta.released ??= new Date().toLocaleDateString('en-CA'); // local date (box/CI timezone), YYYY-MM-DD
   writeJson(join(dir, 'kit.json'), { version: meta.version, status: meta.status, released: meta.released, ...meta });
   execFileSync('node', ['scripts/gen-registry.mjs'], { cwd: ROOT, stdio: 'inherit' });
   execFileSync('npx', ['vitest', 'run', '-c', 'vitest.preview.config.ts'], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, SPEC: 'scripts/golden.spec.ts', GOLDEN_KIT: name } });
@@ -41,7 +41,7 @@ if (cmd === 'new') {
   const first = Object.keys(lock).length === 0;
   lock[name] = { released: meta.released, tree: treeHash(files), files };
   if (first) {
-    // The first released kit becomes the permanent default (earliest released kit), and drafts stop being served.
+    // The first released kit becomes the permanent default (it must be a released kit), and drafts stop being served.
     const cfgPath = join(KITS, 'config.json');
     const cfg = readJson(cfgPath);
     writeJson(cfgPath, { ...cfg, defaultKit: name, serveDrafts: false });

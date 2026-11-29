@@ -1,0 +1,62 @@
+[
+  {
+    "id": "andrew",
+    "key": "spring-coil.barrel-noodle-hips.trash-lid.zigzag-teeth.visor-sleepy.cobalt",
+    "sha256": "05868ea4963d43cef62296d44c0ed59f66c0c2abd81bc5c29d68f72de6eb4295"
+  },
+  {
+    "id": "quincy",
+    "key": "marigold-bulb.trash-can-dangle.trash-lid.buck-teeth.visor-pupils.tomato",
+    "sha256": "c5705f04c5ad0e3b66dfd076460bc6891269e330328df53bfb8927dc22bf965c"
+  },
+  {
+    "id": "datboi",
+    "key": "twin-balls.trash-can-dangle.dome-can.teeth-row.visor-glow.honey",
+    "sha256": "90b990e00bc5e1c9dbf3a49b636c8af0e3f733a289abe6ddd4abf1f1b9c6a937"
+  },
+  {
+    "id": "basquiat",
+    "key": "ball-collar.trash-can-dangle.trash-lid.horizontal-grille.twin-cups.mint",
+    "sha256": "73241702204d2616627c787bff811e09bc86cb71eb8bab85dc8a3af9f536c304"
+  },
+  {
+    "id": "agent-001",
+    "key": "twin-balls.trash-can-dangle.bell-dome.speaker-slots.visor-shifty.lilac",
+    "sha256": "8b9e7219dc0f991fe6bf0c1506c1e71fe2b2eea093bf4825c0ef37198b2589a8"
+  },
+  {
+    "id": "agent-002",
+    "key": "twin-balls.trash-can-shrug.bell-dome.speaker-slots.visor-sleepy.teal",
+    "sha256": "e7e4b119bcb45694dfb556895216e7fabd77501e22761102a469bc53da524fa4"
+  },
+  {
+    "id": "tap:0x7f3a",
+    "key": "marigold-bulb.barrel-noodle-wave.capsule.horizontal-grille.twin-cups.rust",
+    "sha256": "879e0601e3259ba50db56520fcb2f2ae7ca6518392b611adcc5fe4d7612c2e69"
+  },
+  {
+    "id": "diff-parser-bot",
+    "key": "twin-balls.trash-can-shrug.bullet.brick-teeth.round-goggles.marigold",
+    "sha256": "95782d8431364bcc5699df40d213e44fb5e25652e21d166666f691bc5c5d1439"
+  },
+  {
+    "id": "Andrew",
+    "key": "ball-short.trash-can-shrug.dome-can.brick-teeth.visor-wide.cream-teal",
+    "sha256": "ea44198078893b4e72a3616d3e3d42c02ad5e584634c9cedaf70bfa36e247f12"
+  },
+  {
+    "id": "café",
+    "key": "ball-tall.trash-can-shrug.capsule.speaker-slots.twin-cups.lilac",
+    "sha256": "5b1ad32815c8477c743e181dc755bc5f13ce67464881b82f199b57be58b2aaf6"
+  },
+  {
+    "id": "",
+    "key": "ball-tall.trash-can-dangle.squat-dome.teeth-row.round-goggles.cream",
+    "sha256": "5a594673494d548e4ed9aa7ef34823dc7edd10d80ccca046e6e6b35d6988bb74"
+  },
+  {
+    "id": "workparty.dev",
+    "key": "ball-bent.barrel-noodle-hips.tall-dome.brick-teeth.visor-shifty.marigold",
+    "sha256": "60d3d533f91c9bb75f865f8c2cfbd7d27a36a318b7b20fdb55ce2955213c0af0"
+  }
+]

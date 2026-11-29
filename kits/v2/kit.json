@@ -1,0 +1,401 @@
+{
+  "version": 2,
+  "status": "released",
+  "released": "2026-11-28",
+  "notes": "Tin Can Crew v2 (basquiat, 2026-11-28 21:19 MST): cartoon-era rounded cans, visors, noodle arms; 21 colorways (the 6 v1 colorways first, then 15 new). Imported from basquiat's source; part order = basquiat's v2 manifest.",
+  "palette": {
+    "tomato": "#E8492F",
+    "tomatoShade": "#B8331F",
+    "tomatoLight": "#F47A63",
+    "coral": "#FF7A6B",
+    "coralShade": "#E0564A",
+    "coralLight": "#FFA99E",
+    "marigoldShade": "#D98E00",
+    "marigoldLight": "#FFCF6B",
+    "peach": "#FFC7A1",
+    "peachShade": "#EFA67A",
+    "peachLight": "#FFE1CC",
+    "teal": "#1F9E96",
+    "tealShade": "#157670",
+    "tealLight": "#5CC4BC",
+    "mint": "#9EE6C9",
+    "mintShade": "#6CC9A6",
+    "mintLight": "#CDF4E3",
+    "sky": "#6EC1F2",
+    "skyShade": "#3E9BD6",
+    "skyLight": "#A9DCF8",
+    "cobalt": "#2D56D8",
+    "cobaltShade": "#1F3FA8",
+    "cobaltLight": "#5C80EA",
+    "olive": "#8A8B3C",
+    "oliveShade": "#686A28",
+    "oliveLight": "#ADAE62",
+    "rust": "#B5502A",
+    "rustShade": "#8C3A1C",
+    "rustLight": "#D2774F",
+    "bubblegum": "#FF8CC6",
+    "bubblegumShade": "#E563A8",
+    "bubblegumLight": "#FFBCDF",
+    "chrome": "#C9CCD3",
+    "chromeShade": "#9A9EA8",
+    "chromeLight": "#EEF0F3",
+    "bronze": "#B07A3A",
+    "bronzeShade": "#87592A",
+    "bronzeLight": "#D3A066",
+    "matte": "#3A3844",
+    "matteShade": "#2E2C38",
+    "matteLight": "#555362"
+  },
+  "likenessGuard": {
+    "$comment": "Applied at resolve time. If the eyes part id starts with visorPrefix: step the colorway forward until it is not in grayColorways; then, if head+antenna match a pair in visorBannedPairs, move the antenna to the next part. Keeps every robot away from the famous gray-can-plus-visor look.",
+    "visorPrefix": "visor-",
+    "grayColorways": [
+      "pewter",
+      "chrome"
+    ],
+    "visorBannedPairs": [
+      {
+        "head": "tall-dome",
+        "antenna": "ball-short"
+      }
+    ]
+  },
+  "colorways": [
+    {
+      "id": "grape",
+      "name": "Deep purple",
+      "roles": {
+        "body": "purple",
+        "shade": "purple900",
+        "light": "purple600",
+        "trim": "purple400",
+        "plate": "purple900",
+        "stripe": "purple400",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "violet",
+      "name": "Mid purple",
+      "roles": {
+        "body": "purple600",
+        "shade": "purple",
+        "light": "purple400",
+        "trim": "purple200",
+        "plate": "purple",
+        "stripe": "purple200",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "lilac",
+      "name": "Light purple",
+      "roles": {
+        "body": "purple400",
+        "shade": "purple600",
+        "light": "purple200",
+        "trim": "purple",
+        "plate": "purple600",
+        "stripe": "purple",
+        "limb": "purple600",
+        "limbShade": "purple",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cream",
+      "name": "Cream, purple plate",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "purple",
+        "plate": "purple",
+        "stripe": "purple",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "pewter",
+      "name": "Pewter, purple trim",
+      "roles": {
+        "body": "pewter",
+        "shade": "pewter700",
+        "light": "pewter300",
+        "trim": "purple400",
+        "plate": "purple",
+        "stripe": "purple400",
+        "limb": "pewter300",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "marigold",
+      "name": "Cream, marigold stripe",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "pewter",
+        "plate": "pewter",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "tomato",
+      "name": "Tomato",
+      "roles": {
+        "body": "tomato",
+        "shade": "tomatoShade",
+        "light": "tomatoLight",
+        "trim": "cream",
+        "plate": "tomatoShade",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "coral",
+      "name": "Coral, teal trim",
+      "roles": {
+        "body": "coral",
+        "shade": "coralShade",
+        "light": "coralLight",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "honey",
+      "name": "Honey, tomato trim",
+      "roles": {
+        "body": "marigold",
+        "shade": "marigoldShade",
+        "light": "marigoldLight",
+        "trim": "tomato",
+        "plate": "tomato",
+        "stripe": "tomato",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tomatoShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "peach",
+      "name": "Peach",
+      "roles": {
+        "body": "peach",
+        "shade": "peachShade",
+        "light": "peachLight",
+        "trim": "coralShade",
+        "plate": "coral",
+        "stripe": "coral",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "coralShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "teal",
+      "name": "Teal",
+      "roles": {
+        "body": "teal",
+        "shade": "tealShade",
+        "light": "tealLight",
+        "trim": "mint",
+        "plate": "tealShade",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "mint",
+      "name": "Mint, teal trim",
+      "roles": {
+        "body": "mint",
+        "shade": "mintShade",
+        "light": "mintLight",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "sky",
+      "name": "Sky, cobalt trim",
+      "roles": {
+        "body": "sky",
+        "shade": "skyShade",
+        "light": "skyLight",
+        "trim": "cobalt",
+        "plate": "cobalt",
+        "stripe": "cobalt",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "cobalt",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cobalt",
+      "name": "Cobalt",
+      "roles": {
+        "body": "cobalt",
+        "shade": "cobaltShade",
+        "light": "cobaltLight",
+        "trim": "sky",
+        "plate": "cobaltShade",
+        "stripe": "sky",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "cobaltShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "olive",
+      "name": "Olive, rust plate",
+      "roles": {
+        "body": "olive",
+        "shade": "oliveShade",
+        "light": "oliveLight",
+        "trim": "cream",
+        "plate": "rust",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "rustShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "roles": {
+        "body": "rust",
+        "shade": "rustShade",
+        "light": "rustLight",
+        "trim": "peach",
+        "plate": "rustShade",
+        "stripe": "peach",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "bubblegum",
+      "name": "Bubblegum",
+      "roles": {
+        "body": "bubblegum",
+        "shade": "bubblegumShade",
+        "light": "bubblegumLight",
+        "trim": "purple",
+        "plate": "purple",
+        "stripe": "white",
+        "limb": "pewter300",
+        "limbShade": "pewter",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "chrome",
+      "name": "Chrome, cobalt trim",
+      "roles": {
+        "body": "chrome",
+        "shade": "chromeShade",
+        "light": "chromeLight",
+        "trim": "cobalt",
+        "plate": "pewter",
+        "stripe": "cobalt",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "bronze",
+      "name": "Bronze, patina trim",
+      "roles": {
+        "body": "bronze",
+        "shade": "bronzeShade",
+        "light": "bronzeLight",
+        "trim": "teal",
+        "plate": "bronzeShade",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "bronzeShade",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "matte",
+      "name": "Matte black, marigold lights",
+      "roles": {
+        "body": "matte",
+        "shade": "matteShade",
+        "light": "matteLight",
+        "trim": "marigold",
+        "plate": "marigold",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "pewter700",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cream-teal",
+      "name": "Cream, teal trim",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "teal",
+        "plate": "teal",
+        "stripe": "teal",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "tealShade",
+        "metal": "pewter300"
+      }
+    }
+  ]
+}

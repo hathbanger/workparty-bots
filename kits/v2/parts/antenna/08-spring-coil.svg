@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="spring-coil" data-name="Spring coil">
+<path d="M128 40L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 40L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<path d="M128 42C140 41 140 35 128 38C116 35 116 29 128 32C140 35 140 29 128 32C116 29 116 23 128 26C140 29 140 23 128 26C116 23 116 17 128 20" fill="none" stroke="@ink" stroke-width="4" stroke-linecap="round"/>
+<circle cx="128" cy="14" r="6" fill="@accent" stroke="@ink" stroke-width="4"/>
+<circle cx="125.9" cy="11.9" r="1.68" fill="@eyeWhite"/>
+</svg>

@@ -5,7 +5,7 @@ import { AVATAR_VIEWBOX, LAYER_ORDER, ROLES, type Colorway, type Role, type Slot
 import type { Kit, Part } from './kits';
 
 export type Pick = Record<Slot, number> & { colorway: number };
-export type Robot = { kit: Kit; pick: Pick; parts: Record<Slot, Part>; colorway: Colorway; key: string };
+export type Robot = { kit: Kit; pick: Pick; parts: Record<Slot, Part>; colorway: Colorway; key: string; guarded: boolean };
 
 const enc = new TextEncoder();
 /** Domain-separated, kit-versioned hash: sha256("wp-robot/v<kit>/<domain>:" + NFC(value)). */
@@ -44,11 +44,25 @@ export function pickForCrew(kit: Kit, model: string, role: string, member = '0')
   };
 }
 
-export function resolve(kit: Kit, pick: Pick): Robot {
+export const isVisor = (kit: Kit, p: Part) => !!kit.likenessGuard && p.slot === 'eyes' && p.id.startsWith(kit.likenessGuard.visorPrefix);
+
+/**
+ * Pick -> robot. Kits with a likenessGuard (v2+) steer visor robots away from gray colorways and from banned
+ * head + antenna pairs, deterministically. guard:false is for exhaustive part tests only.
+ */
+export function resolve(kit: Kit, pick: Pick, { guard = true } = {}): Robot {
   const parts = Object.fromEntries(LAYER_ORDER.map((s) => [s, kit.parts[s][pick[s]]])) as Record<Slot, Part>;
-  const colorway = kit.colorways[pick.colorway];
+  let cw = pick.colorway, antenna = pick.antenna, guarded = false;
+  const g = kit.likenessGuard;
+  if (guard && g && isVisor(kit, parts.eyes)) {
+    while (g.grayColorways.includes(kit.colorways[cw].id)) { cw = (cw + 1) % kit.colorways.length; guarded = true; }
+    if (g.visorBannedPairs.some((b) => b.head === parts.head.id && b.antenna === parts.antenna.id)) {
+      antenna = (pick.antenna + 1) % kit.parts.antenna.length; parts.antenna = kit.parts.antenna[antenna]; guarded = true;
+    }
+  }
+  const colorway = kit.colorways[cw];
   const key = [...LAYER_ORDER.map((s) => parts[s].id), colorway.id].join('.');
-  return { kit, pick, parts, colorway, key };
+  return { kit, pick: { ...pick, colorway: cw, antenna }, parts, colorway, key, guarded };
 }
 
 export function paint(markup: string, roles: Record<Role, string>): string {
@@ -86,3 +100,13 @@ export const svgForId = (kit: Kit, id: string, opts?: ComposeOptions) => compose
 export const robotForCrew = (kit: Kit, model: string, role: string, member?: string) => resolve(kit, pickForCrew(kit, model, role, member));
 
 export const totalCombinations = (kit: Kit) => Object.values(slotCounts(kit)).reduce((a, b) => a * b, 1);
+
+/** Distinct robots actually reachable after the likeness guard (enumerates the guarded slots). */
+export function reachableCombinations(kit: Kit) {
+  if (!kit.likenessGuard) return totalCombinations(kit);
+  const c = slotCounts(kit), seen = new Set<string>();
+  for (let h = 0; h < c.head; h++) for (let e = 0; e < c.eyes; e++) for (let a = 0; a < c.antenna; a++) for (let cw = 0; cw < c.colorway; cw++) {
+    seen.add(resolve(kit, { head: h, eyes: e, mouth: 0, antenna: a, body: 0, colorway: cw }).key);
+  }
+  return seen.size * c.mouth * c.body;
+}

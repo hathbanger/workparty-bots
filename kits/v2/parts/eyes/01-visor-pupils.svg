@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="eyes" data-part="visor-pupils" data-name="Visor, round pupils">
+<rect x="90" y="77" width="76" height="30" rx="15" fill="@limbShade" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<circle cx="109" cy="92" r="11" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="111" cy="92" r="4.5" fill="@ink"/>
+<circle cx="147" cy="92" r="11" fill="@eyeWhite" stroke="@ink" stroke-width="3"/>
+<circle cx="149" cy="92" r="4.5" fill="@ink"/>
+</svg>

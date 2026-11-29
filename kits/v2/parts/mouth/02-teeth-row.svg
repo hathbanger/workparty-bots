@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="mouth" data-part="teeth-row" data-name="Teeth row">
+<rect x="104" y="114" width="48" height="16" rx="8" fill="@eyeWhite" stroke="@ink" stroke-width="4"/>
+<path d="M114 114L114 130M122 114L122 130M130 114L130 130M138 114L138 130M146 115L146 129" stroke="@ink" stroke-width="3"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="antenna" data-part="twin-balls" data-name="Twin ball antennas">
+<path d="M114 18L128 60" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M114 18L128 60" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<path d="M142 18L128 60" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M142 18L128 60" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<path d="M128 58L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 58L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<circle cx="112" cy="15" r="6" fill="@metal" stroke="@ink" stroke-width="4"/>
+<circle cx="109.72" cy="12.72" r="1.6" fill="@eyeWhite"/>
+<circle cx="144" cy="15" r="6" fill="@accent" stroke="@ink" stroke-width="4"/>
+<circle cx="141.72" cy="12.72" r="1.6" fill="@eyeWhite"/>
+</svg>

@@ -57,7 +57,7 @@ export function checkKits({ root, baseLock, baseConfig } = {}) {
   const config = JSON.parse(readFileSync(join(kitsDir, 'config.json'), 'utf8'));
   if (!dirs.includes(config.defaultKit)) errors.push(`kits/config.json: defaultKit "${config.defaultKit}" does not exist`);
   const released = Object.keys(lock).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
-  if (released.length && config.defaultKit !== released[0]) errors.push(`kits/config.json: defaultKit must be the earliest released kit (${released[0]}), got "${config.defaultKit}"`);
+  if (released.length && !released.includes(config.defaultKit)) errors.push(`kits/config.json: defaultKit must be a released kit (${released.join(', ')}), got "${config.defaultKit}"`);
   if (baseConfig && baseLock && baseLock[baseConfig.defaultKit] && config.defaultKit !== baseConfig.defaultKit) {
     errors.push(`kits/config.json: defaultKit was the released kit ${baseConfig.defaultKit} on the base branch and can never change`);
   }

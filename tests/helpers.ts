@@ -25,5 +25,5 @@ export function soloRaster(kit: Kit, part: Part): Raster {
   return cache.get(k)!;
 }
 export const BASE: Pick = { head: 0, eyes: 0, mouth: 0, antenna: 0, body: 0, colorway: 0 };
-export const fullRaster = (kit: Kit, p: Pick, mode: 'full' | 'avatar' = 'full', w = 256) => raster(compose(resolve(kit, p), { mode, background: mode === 'avatar' }), w);
+export const fullRaster = (kit: Kit, p: Pick, mode: 'full' | 'avatar' = 'full', w = 256) => raster(compose(resolve(kit, p, { guard: false }), { mode, background: mode === 'avatar' }), w);
 export const slotsWithParts = (kit: Kit): [Slot, Part[]][] => Object.entries(kit.parts) as [Slot, Part[]][];

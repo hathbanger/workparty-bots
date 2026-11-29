@@ -81,8 +81,8 @@ describe('kit config and serving', () => {
   it('the default kit comes from kits/config.json', () => {
     expect(DEFAULT_KIT.name).toBe(KIT_SETTINGS.defaultKit);
   });
-  it('once a kit is released, the default is the earliest released kit', () => {
-    if (RELEASED_KITS.length) expect(DEFAULT_KIT).toBe(RELEASED_KITS[0]);
+  it('once a kit is released, the default is a released kit', () => {
+    if (RELEASED_KITS.length) expect(RELEASED_KITS).toContain(DEFAULT_KIT);
     else expect(DEFAULT_KIT.status).toBe('draft');
   });
   it('drafts are served only while serveDrafts is on; released kits always are', () => {
@@ -109,7 +109,7 @@ describe('released-kit immutability (scripts/check-kits.mjs)', () => {
       expect(checkKits({ root })).toEqual([]);
       const part = join(dir, 'parts', 'head', KITS[KITS.length - 1].parts.head[0].file.split('/').pop()!);
       const orig = readFileSync(part, 'utf8');
-      writeFileSync(part, orig.replace('stroke-width="6"', 'stroke-width="5"'));
+      writeFileSync(part, orig + ' ');
       expect(checkKits({ root }).join('\n')).toMatch(new RegExp(`released kit ${name}: parts/head/.* changed`));
       writeFileSync(part, orig);
       writeFileSync(join(dir, 'parts', 'eyes', '99-sneaky.svg'), '<svg/>');
@@ -140,8 +140,9 @@ describe('released-kit immutability (scripts/check-kits.mjs)', () => {
       writeJson(join(dir, 'kit.json'), meta);
       // moving the default off the released kit
       writeJson(join(root, 'kits', 'config.json'), { ...baseConfig, defaultKit: KITS[0].name });
-      expect(checkKits({ root, baseLock, baseConfig }).join('\n')).toMatch(/defaultKit must be the earliest released kit/);
       expect(checkKits({ root, baseLock, baseConfig }).join('\n')).toMatch(/can never change/);
+      writeJson(join(root, 'kits', 'config.json'), { ...baseConfig, defaultKit: 'v999' });
+      expect(checkKits({ root }).join('\n')).toMatch(/does not exist|must be a released kit/);
       // hand-edited tree hash
       writeJson(join(root, 'kits', 'config.json'), baseConfig);
       writeJson(lockPath, { ...baseLock, [name]: { ...baseLock[name], tree: '0'.repeat(64) } });

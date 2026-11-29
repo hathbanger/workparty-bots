@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="2" data-slot="eyes" data-part="visor-glow" data-name="Visor, glow eyes">
+<rect x="90" y="77" width="76" height="30" rx="15" fill="@ink" stroke="@ink" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"/>
+<circle cx="109" cy="92" r="9" fill="@accent"/>
+<circle cx="109" cy="92" r="3.5" fill="@ink"/>
+<circle cx="105.5" cy="88.5" r="2" fill="@eyeWhite"/>
+<circle cx="147" cy="92" r="9" fill="@accent"/>
+<circle cx="147" cy="92" r="3.5" fill="@ink"/>
+<circle cx="143.5" cy="88.5" r="2" fill="@eyeWhite"/>
+</svg>

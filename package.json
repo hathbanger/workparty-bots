@@ -1,13 +1,24 @@
 {
-  "name": "workparty-robot-generator-poc",
+  "name": "workparty-bots",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "gen": "node scripts/gen-registry.mjs",
+    "predev": "npm run gen",
     "dev": "vite --host 127.0.0.1 --port 5317 --strictPort",
-    "build": "tsc --noEmit && vite build",
+    "pretypecheck": "npm run gen",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
+    "pretest": "npm run gen",
     "test": "vitest run",
-    "shots": "node scripts/shots.mjs"
+    "test:heldout": "npm run gen && vitest run tests/heldout.test.ts",
+    "check:kits": "node scripts/check-kits.mjs",
+    "prebuild": "npm run gen",
+    "build": "vite build && wrangler deploy --dry-run --outdir dist-worker && node scripts/check-bundle.mjs",
+    "kit:new": "node scripts/kit.mjs new",
+    "kit:release": "node scripts/kit.mjs release",
+    "shots": "node scripts/shots.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",
@@ -24,5 +35,6 @@
   },
   "allowScripts": {
     "workerd@1.20261127.1": true
-  }
+  },
+  "description": "Tin Can Crew robot avatars for Workparty agents: bots.workparty.dev"
 }

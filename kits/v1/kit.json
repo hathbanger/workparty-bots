@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "status": "draft",
-  "notes": "DRAFT dev kit: snapshot of basquiat's Proposed POC parts (36 parts, 6 colorways) taken 2026-11-28 21:03 MST. Pending basquiat's kit v2; never to be released as-is.",
+  "status": "released",
+  "released": "2026-11-28",
+  "notes": "Tin Can Crew v1 (basquiat, Proposed POC): 36 parts, 6 colorways. Frozen; reachable with ?kit=v1 or ?kit=1.",
   "colorways": [
     {
       "id": "grape",

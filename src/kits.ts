@@ -1,7 +1,7 @@
 // Kit loader. Every kit lives in kits/vN/ (kit.json + parts/<slot>/NN-id.svg) and is picked up by the
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
-import type { KitSource } from './kit-source';
+import type { KitSource, LikenessGuard } from './kit-source';
 import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
@@ -20,6 +20,7 @@ export type Kit = {
   palette: Record<string, string>;
   paletteHex: Set<string>;
   colorways: Colorway[];
+  likenessGuard?: LikenessGuard;
   parts: Record<Slot, Part[]>;
   all: Part[];
 };
@@ -51,6 +52,15 @@ export function resolveColorway(c: KitSource['colorways'][number], where = '', p
   return { id: c.id, name: c.name, roles };
 }
 
+function checkGuard(src: KitSource): LikenessGuard | undefined {
+  const g = src.likenessGuard;
+  if (!g) return undefined;
+  const { $comment: _c, ...rest } = g as LikenessGuard & { $comment?: string };
+  for (const id of rest.grayColorways) if (!src.colorways.some((c) => c.id === id)) throw new Error(`kit v${src.version} likenessGuard: unknown colorway ${id}`);
+  if (src.colorways.every((c) => rest.grayColorways.includes(c.id))) throw new Error(`kit v${src.version} likenessGuard: every colorway is gray`);
+  return rest;
+}
+
 export function buildKit(src: KitSource): Kit {
   const all = src.parts.map((p) => parsePart(p.file, p.source)).sort((a, b) => a.file.localeCompare(b.file));
   for (const p of all) if (!p.file.startsWith(`kits/v${src.version}/`)) throw new Error(`${p.file} is not in kit v${src.version}`);
@@ -64,6 +74,7 @@ export function buildKit(src: KitSource): Kit {
     version: src.version, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes,
     palette, paletteHex: new Set(Object.values(palette)),
     colorways: src.colorways.map((c) => resolveColorway(c, `kit v${src.version} `, palette)), parts, all,
+    likenessGuard: checkGuard(src),
   };
 }
 
@@ -76,15 +87,16 @@ export const RELEASED_KITS = KITS.filter((k) => k.status === 'released');
 export const SERVED_KITS = KITS.filter((k) => k.status === 'released' || KIT_CONFIG.serveDrafts);
 /**
  * The kit used when a request has no ?kit=, from kits/config.json. Once a kit is released the default must be
- * the EARLIEST released kit and never changes (scripts/check-kits.mjs), so an ID drawn without ?kit= keeps
+ * a released kit and can never change once on main (scripts/check-kits.mjs), so an ID drawn without ?kit= keeps
  * that exact robot forever. Later kits are opt-in with ?kit=vN.
  */
 export const DEFAULT_KIT: Kit = KITS.find((k) => k.name === KIT_CONFIG.defaultKit)!;
 if (!DEFAULT_KIT) throw new Error(`kits/config.json defaultKit ${KIT_CONFIG.defaultKit} not found`);
 export const LATEST_KIT: Kit = SERVED_KITS[SERVED_KITS.length - 1] ?? DEFAULT_KIT;
 
-/** Look up a kit by "v1" / "v2" among the served kits (or all kits with includeDrafts). */
+/** Look up a kit by "v1" / "1" / "v2" among the served kits (or all kits with includeDrafts). */
 export function getKit(name: string, opts: { includeDrafts?: boolean } = {}): Kit | undefined {
   const pool = opts.includeDrafts ? KITS : SERVED_KITS;
-  return pool.find((k) => k.name === name);
+  const norm = /^[1-9]\d*$/.test(name) ? `v${name}` : name;
+  return pool.find((k) => k.name === norm);
 }

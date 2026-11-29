@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "strict": true, "noEmit": true, "lib": ["ES2022"], "types": ["@cloudflare/workers-types"], "skipLibCheck": true }, "include": ["worker", "src/api.ts", "src/render.ts", "src/generator.ts", "src/kits.ts", "src/kit.ts", "src/kit-source.ts", "src/generated"] }
