@@ -207,7 +207,7 @@
   },
   "v7": {
     "released": "2026-11-29",
-    "tree": "fa93f69da2b657a6c4bf89d181b3b7c8ef6a1dbb00064f2464a9a5f4269e5c17",
+    "tree": "e94eca8772fdae7e9503541e5e80c862390622a5fee2c3b5fec6d72a04f950f0",
     "files": {
       "golden/01-avatar-64.svg": "dc0ce424a6ba2405bb8bcccd3aeeb8368a4dc76dd838a755e4eb03c879cac366",
       "golden/01-full-256.svg": "c3174dd00d263be3bc867c1709a21ea77463741aebc2cc0597798aca6717ebee",
@@ -241,7 +241,7 @@
       "golden/15-full-256.svg": "bcfe7dfa4ddbc01c7b7d656353f62abc44cbb76a7d6241e4cf8a5c636da35c55",
       "golden/16-avatar-64.svg": "8722f0d582b4493abfe306571002e1ebc2e18207aa9be161ee0da96840bb573c",
       "golden/16-full-256.svg": "2122886ab13e62bf9f1dea490a94e119352ab085b42963379a0ee08a70940a95",
-      "golden/cases.json": "d6b79c09c7a1bf7fd48e3becda280e428b67a6722672d35ee61f1ef78030033d",
+      "golden/cases.json": "ba4a56ba489f7d289dc4da8d8d0a8d781a1a83c2d8ff0cce28a90f5c31563612",
       "golden/crew-01-full-256.svg": "a299678962127a6ce0c678bd38333a8e3b2a423a5433f60c7250a9d89fcf9576",
       "golden/crew-02-full-256.svg": "392159fb8724c9727ac3e546fc2b55194567dc13b6e9ca4ee3db35fc17aaa9d5",
       "golden/crew-03-full-256.svg": "488845dc8958b04a13c3d186a871d553f9a9fb1c3b81f773329401162fdd28fa",
@@ -254,6 +254,10 @@
       "golden/face-front-03-full-256.svg": "6eb941234f75e95b72f95d810c2af265ec9d1a754ce729179c84b1a2c1e45225",
       "golden/face-front-04-avatar-64.svg": "5e8d25b3101f176bbe8820e97b0dd6a14105641b0405a909941c0d63b18efc8d",
       "golden/face-front-04-full-256.svg": "6ee341ffa23d493f29dfb08cf8f3cc4200358de957319c0549e254b8e30f7e83",
+      "golden/face-front-guard-01-avatar-64.svg": "aa446ebe6fd0f10632989585f45aa1ed0027cc547fb8995eb74ba2cbc6f58caa",
+      "golden/face-front-guard-01-full-256.svg": "ca414f9b21a94093e81ca8e077a519c7877d382b9aeee78ee40351e38b40f2e0",
+      "golden/face-front-guard-02-avatar-64.svg": "28f2c44005420220d7391bda23483f93c19064a7f4ad84143e560bcfbbcbf7dc",
+      "golden/face-front-guard-02-full-256.svg": "b5a15755bcef924c623f711cfd8e599685be9ff4ea45bbc12df664c1f0975f38",
       "golden/face-left-01-avatar-64.svg": "896f61d0edf52939bc8202374ceb8f6af048f3e77e6bb467bdbf34b4a6852722",
       "golden/face-left-01-full-256.svg": "a724822c021df3111c566f72b6c1762987f9eee1b5ab6f67016cf458ed478407",
       "golden/face-left-02-avatar-64.svg": "ff539994aa5f5230f88dc697a741cb0ff257e6b39593d4fce43f7901ddb038a8",
@@ -262,6 +266,10 @@
       "golden/face-left-03-full-256.svg": "16dafd0aa240b757c088973361c55f08784b639d0f1ff903f84bbcc44f3b45a7",
       "golden/face-left-04-avatar-64.svg": "fdd0f0bd21afd506413b94c66b412f390725cecdee67ca4ce728cb0dd00a43a7",
       "golden/face-left-04-full-256.svg": "b0272c02f752d78d4c5b6879b144558bd9fc2e9d5a2d107a20f3816d12f6efc2",
+      "golden/face-left-guard-01-avatar-64.svg": "7575f065d47e83c089728a8d96b656a2061d32dc0c16a3dbef1ff4e293c9ed79",
+      "golden/face-left-guard-01-full-256.svg": "9a3d9f16d276826e9cba60767190f493f619189844c3477020a789cf369effda",
+      "golden/face-left-guard-02-avatar-64.svg": "0ec991a1923bf7e04cd5618c5c189d6d7c4edfadf2455a8262e66903886b0836",
+      "golden/face-left-guard-02-full-256.svg": "dfd076a7f759ddf3951e8412dcb6e63ab790c082c0f96d48fad97c8f7bada46f",
       "golden/face-right-01-avatar-64.svg": "dc0ce424a6ba2405bb8bcccd3aeeb8368a4dc76dd838a755e4eb03c879cac366",
       "golden/face-right-01-full-256.svg": "c3174dd00d263be3bc867c1709a21ea77463741aebc2cc0597798aca6717ebee",
       "golden/face-right-02-avatar-64.svg": "6419c43ae14f783adabf51af9bc7843e4ee800e6502df3d1f8798b07a95bf81c",
@@ -270,7 +278,11 @@
       "golden/face-right-03-full-256.svg": "c4ba9ee8ec041e39148bcdca7a05796bf29916a2ddf766d05bc353424f54ba1f",
       "golden/face-right-04-avatar-64.svg": "9427c52c69cbaed44e45a6c785699fb0589bf56fc554ad8411c9a9eb1baab637",
       "golden/face-right-04-full-256.svg": "6f7cdaeb3359bc6115f6b2bf36699cfe107eede80a5a882986fef9fbc535bc24",
-      "kit.json": "8c331f74dc7626a79e6ebb1ea9bde4ea63bd7d6b03977272e5f21309e4af283d"
+      "golden/face-right-guard-01-avatar-64.svg": "0e1264905064517a493a3a0b39446e86d50e2863a2c9495ac94486c4ee3a7473",
+      "golden/face-right-guard-01-full-256.svg": "c2e0b6d99b810f46dbb5c680e30a1d8623574ea1b9fb28d8278f0e198ca6b72f",
+      "golden/face-right-guard-02-avatar-64.svg": "fa63f629645ea41b45acbb7984abe60fcc760168f1a778932984efdd40b3417b",
+      "golden/face-right-guard-02-full-256.svg": "745fc5b2a2800276cda5d42189e71b09e5cd39e7126b12f43a53924a92901170",
+      "kit.json": "d5c399101d80a7eb1881c09cebd2fb4ec708357f3b8aea238489bd74be435d97"
     }
   }
 }

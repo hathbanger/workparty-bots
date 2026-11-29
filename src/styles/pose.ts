@@ -6,7 +6,7 @@
 // - no poseDir (sha256 'wp-pose/v1/' direction): the kit's style fixes pose 'turn' and dir 'right';
 // - composePosed() takes the resolved kit-v2 robot (src/render.ts draw()), so crew mode works like every kit;
 // - the likeness guard (his v6draft.ts v6Robot, needsGuard, mobAntenna in mob.ts) is ported below as poseGuard():
-//   gray rounded heads get the square-capped coil instead of the ball tip (about 9% of robots), as in his pose mode.
+//   gray rounded heads get the square-capped coil instead of the ball tip (about 7% of robots: 138 of the 2,000-id sweep), as in his pose mode, on every facing (front too).
 // Kit files, robotForId and v1-v5 output are untouched (it works on copies of the parts).
 import type { ComposeOptions, Robot } from '../generator';
 import { compose } from '../generator';
@@ -230,12 +230,13 @@ export type Face = Dir | 'front';
 export const FACES: readonly Face[] = ['right', 'left', 'front'];
 /**
  * A kit-v2 robot in the kit's pose at the kit's weight. right/left: his composePose(id, { pose: 'turn', dir, ...opts })
- * for that robot (pose guard, turn, gaze, lean). front: pose.ts's own front view, his v5Svg(id, opts): the thin drawing
- * with no turn and no pose guard (pose.ts has no unrotated turn), i.e. kit v5's drawing.
+ * for that robot (pose guard, turn, gaze, lean). front: no turn (pose.ts has no unrotated turn): his composeThin(v6Robot(id),
+ * opts), i.e. pose.ts's front view (v5Svg) on the guarded robot. So no facing has a round-tip antenna on a gray rounded
+ * head (basquiat, 2:09 PM); every other robot's front is kit v5's drawing byte for byte.
  */
 export function composePosed(robot: Robot, opts: Omit<ComposeOptions, 'only'>, st: PoseStyle, face: Face = st.dir): string {
   if (st.pose !== 'turn') throw new Error(`pose style: only "turn" ships (got ${st.pose})`);
-  if (face === 'front') return applyWeight(compose(robot, opts), st.weight, st.lightFix).replace('<svg ', '<svg data-style="thin" ');
+  if (face === 'front') return applyWeight(compose(poseGuard(robot), opts), st.weight, st.lightFix).replace('<svg ', '<svg data-style="thin" ');
   const mode = opts.mode ?? 'full';
   const posed = poseRobot(poseGuard(robot), st.pose, face, mode);
   return applyWeight(compose(posed, { ...opts, mode }), st.weight, st.lightFix).replace('<svg ', `<svg data-style="thin" data-pose="${st.pose}" data-dir="${face}" `);

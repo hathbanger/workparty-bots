@@ -104,7 +104,7 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   facing right by default (Andrew, 2026-11-29 1:57 PM). The face wraps round the can, the near ear bolt rides onto the
   side of the head, the chest turns half as far and the shade sits on the trailing side. The pose likeness guard
   gives gray rounded heads the square-capped coil (about 7-9% of robots). `?face=left` turns the other way and
-  `?face=front` is pose.ts's front view (= the v5 drawing); no `face` is `face=right`. Each facing is its own immutable
+  `?face=front` is pose.ts's front view (the v5 drawing, except gray rounded heads get the pose guard's square-capped coil, as on every v7 facing); no `face` is `face=right`. Each facing is its own immutable
   URL (`X-Robot-Face`). Pinned to basquiat's `composePose` / `v5Svg` by `tests/pose.test.ts`. v6 is left for his v6 draft.
 - **Page kit vs API default.** `kits/config.json` `uiKit` (now **v7**, was v5) is what the home page and
   `/generator.html` show; both always send `?kit=v7`, so the move gives every page image a new URL (no stale v5 cache).
