@@ -21,11 +21,12 @@ export type KitConfig = { defaultKit: string; serveDrafts: boolean;
    *  it never changes what an API URL without ?kit= draws. */
   uiKit: string };
 /** Style ids the renderer knows (src/render.ts). Append only. */
-export const STYLE_IDS = ['thin'] as const;
+export const STYLE_IDS = ['thin', 'pose'] as const;
 export type StyleId = (typeof STYLE_IDS)[number];
 /** kit.json "style" of a style kit. thin: the base kit's drawing with every ink stroke through applyWeight
- *  (src/styles/weight.ts) at `weight`, with the light-fill fix when `lightFix`. */
-export type StyleSource = { $comment?: string; id: StyleId; weight: number; lightFix: boolean };
+ *  (src/styles/weight.ts) at `weight`, with the light-fill fix when `lightFix`. pose: the same thin drawing in a PFP
+ *  pose (src/styles/pose.ts): `pose` "turn" (three-quarter view) facing `dir`, with the pose likeness guard. */
+export type StyleSource = { $comment?: string; id: StyleId; weight: number; lightFix: boolean; pose?: 'turn'; dir?: 'left' | 'right' };
 export type LikenessGuard = {
   $comment?: string;
   /** Eyes parts whose id starts with this are visors. */

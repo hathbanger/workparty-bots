@@ -94,14 +94,22 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   Workparty adopts this service it should store the kit version with each agent the first time it draws one and
   always pass `?kit=` (or keep using the default), so new kits never change an existing face.
 - **Released now:** v1 (basquiat's first 36 parts, 6 colorways) and v2 (basquiat's retro-cartoon kit, 36 parts,
-  21 colorways, likeness guard that keeps visors off gray bodies), both released 2026-11-28; and v5 (2026-11-29).
+  21 colorways, likeness guard that keeps visors off gray bodies), both released 2026-11-28; v5 and v7 (2026-11-29).
 - **Style kits.** A kit.json with `"base": N` and a `"style"` has no parts folder: it draws exactly kit vN's robots
   (same hash domain `wp-robot/vN/`, parts, colorways, guard and combinations) and restyles the drawing in
   `src/render.ts` `draw()`. **v5** = v2 + style `thin` (weight 0.35, light fix): every ink stroke through
   `applyWeight` (`src/styles/weight.ts`, basquiat's mob-layer weight pass); fills and shapes never change. It is
   released and frozen like any kit, and pinned to basquiat's `composeThin` by `tests/parity-v5.test.ts`.
-- **Page kit vs API default.** `kits/config.json` `uiKit` (now **v5**) is what the home page and `/generator.html`
-  show; both always send `?kit=v5`. `defaultKit` (v2, immutable) is still what a URL without `?kit=` draws.
+  **v7** = v2 + style `pose` (basquiat's PFP pose B, `src/styles/pose.ts`): the v5 drawing turned three-quarters,
+  facing right by default (Andrew, 2026-11-29 1:57 PM). The face wraps round the can, the near ear bolt rides onto the
+  side of the head, the chest turns half as far and the shade sits on the trailing side. The pose likeness guard
+  gives gray rounded heads the square-capped coil (about 7-9% of robots). `?face=left` turns the other way and
+  `?face=front` is pose.ts's front view (the v5 drawing, except gray rounded heads get the pose guard's square-capped coil, as on every v7 facing); no `face` is `face=right`. Each facing is its own immutable
+  URL (`X-Robot-Face`). Pinned to basquiat's `composePose` / `v5Svg` by `tests/pose.test.ts`. v6 is left for his v6 draft.
+- **Page kit vs API default.** `kits/config.json` `uiKit` (now **v7**, was v5) is what the home page and
+  `/generator.html` show; both always send `?kit=v7`, so the move gives every page image a new URL (no stale v5 cache).
+  `defaultKit` (v2, immutable) is still what a URL without `?kit=` draws. Share cards keep kit v5's robots
+  (`src/site.ts` `OG_KIT`). The chest plate (`claim=`) works on v5 and v7; `/claims/{id}.json` names the page kit.
   `uiKit` must be a released kit (check-kits). `/kits.json` reports both (`default`, `uiKit`).
 - **Served notes.** `/kits.json` serves each kit's notes with the old "Tin Can Crew" prefix shown as "Workparty
   bots" (`servedNotes()` in `src/api.ts`); released kit.json files are frozen, so the text on disk stays.

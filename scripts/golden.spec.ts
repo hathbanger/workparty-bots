@@ -3,7 +3,7 @@
 import { it } from 'vitest';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { getKit } from '../src/kits';
-import { renderSvg } from '../src/render';
+import { renderSvg, supportsFace } from '../src/render';
 import { goldenCases } from '../tests/golden-cases';
 
 it('write golden', () => {
@@ -15,7 +15,7 @@ it('write golden', () => {
   if (!kit) throw new Error(`no kit ${name}`);
   const dir = `kits/${name}/golden`;
   mkdirSync(dir, { recursive: true });
-  const cases = goldenCases();
+  const cases = goldenCases({ faces: supportsFace(kit) });
   for (const c of cases) writeFileSync(`${dir}/${c.file}`, renderSvg({ kit, ...c }).svg);
   writeFileSync(`${dir}/cases.json`, JSON.stringify(cases, null, 2) + '\n');
   console.log(`wrote ${cases.length} golden SVGs to ${dir}`);

@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
-import { UI_KIT } from '../src/kits';
+import { getKit } from '../src/kits';
 import { renderSvg } from '../src/render';
 import { generatorCardSvg, siteCardSvg } from '../src/site';
 import { DEFAULT_FONT_FAMILY, GENERATOR_CARD_ROBOT_IDS, SITE_CARD_ROBOT_IDS, agentCard, defaultCardOk, heroOk, pickField, robotKeyOf } from '../src/og/templates';
@@ -18,7 +18,7 @@ const fontBuffers = Object.values(OG_FONT_BASE64).map((b) => new Uint8Array(Buff
 const opts = (w: number) => ({ fitTo: { mode: 'width' as const, value: w }, font: { fontBuffers, loadSystemFonts: false, defaultFontFamily: DEFAULT_FONT_FAMILY } });
 const card = (svg: string) => decodePng(new Resvg(svg, opts(1200)).render().asPng());
 const renderPixels = (svg: string, scale: number) => new Uint8Array(new Resvg(svg, opts(Math.round(1200 * scale))).render().pixels);
-const v5 = (id: string) => renderSvg({ kit: UI_KIT, id, crop: 'full', size: 256 }).svg;
+const v5 = (id: string) => renderSvg({ kit: getKit('v5')!, id, crop: 'full', size: 256 }).svg; // cards keep kit v5 (src/site.ts OG_KIT)
 const mock = (name: string) => decodePng(readFileSync(`tests/fixtures/og/${name}.png`));
 /** Number of pixels whose RGBA differs. */
 function diff(a: { w: number; h: number; px: Uint8Array }, b: { w: number; h: number; px: Uint8Array }): number {

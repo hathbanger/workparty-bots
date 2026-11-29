@@ -114,7 +114,7 @@ export function topLevel(body: string): string[] {
 }
 const slotOf = (el: string) => el.match(/^<g data-slot="([^"]+)"/)?.[1] ?? '';
 
-export type PlateOptions = ComposeOptions & { stamp?: boolean };
+export type PlateOptions = ComposeOptions & { stamp?: boolean; /** full body only: move the plate this far in x (kit v7's turned chest). 0/absent: v5's place, byte for byte. */ shiftX?: number };
 /**
  * The plate layer over an already drawn v5 robot (`svg` = draw(robot, opts)). sig = null: the unlit tray.
  * Full body: the plate on the chest, after the body and before the head. Avatar: a wider plate (44 x 20, no stamp)
@@ -130,7 +130,7 @@ export function withPlate(svg: string, robot: Robot, sig: Signature | null, opts
   else {
     const b = torsoBox(robot.parts.body.inner) ?? { x0: 88, y0: 156, x1: 168, y1: 214 };
     const w = Math.min(40, (b.x1 - b.x0) * 0.5), h = f2(w * 0.6), y = f2(b.y0 + (b.y1 - b.y0) * 0.42 - h / 2);
-    pl = plate(P, sig, f2(128 - w / 2), y, f2(w), h, { stamp: opts.stamp });
+    pl = plate(P, sig, f2(128 - w / 2 + (opts.shiftX ?? 0)), y, f2(w), h, { stamp: opts.stamp });
   }
   const i = kids.findIndex((k) => slotOf(k) === (avatar ? 'shoulders' : 'body'));
   if (i < 0) throw new Error('signature plate: no body/shoulders layer');

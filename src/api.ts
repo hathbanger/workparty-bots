@@ -2,7 +2,8 @@
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
 import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
-import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsPlate, type Crop } from './render';
+import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsFace, supportsPlate, type Crop } from './render';
+import { FACES, type Face } from './styles/pose';
 import { CLAIM_ID, type ClaimLookup, type ClaimResult } from './claims';
 import { PLATE_VERSION } from './plate-version';
 import type { Signature } from './styles/signature';
@@ -30,7 +31,7 @@ export const CLAIM_MISMATCH_CACHE = 'public, max-age=60';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Robot-Claim, X-Robot-Claim-Id, X-Robot-Plate',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Robot-Claim, X-Robot-Claim-Id, X-Robot-Plate, X-Robot-Face',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -56,6 +57,8 @@ export type ParsedImage = {
   id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; claim?: ClaimParam;
   /** ?pv= (plate drawing version) is current. False for an old plate URL (no pv, from the retired barcode plate). */
   plateCurrent?: boolean;
+  /** ?face= (kit v7 only): right, left or front. Absent: the kit's default facing (right). */
+  face?: Face;
 };
 
 /** Parse and validate an image request. Returns a Response for client errors. */
@@ -89,13 +92,15 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
     else return error(400, 'claim must be "none", "latest" or a 12-character claim id from /claims/{id}.json');
     if (model !== undefined) return error(400, 'claim cannot be combined with model and role');
   }
+  const rawFace = q.get('face');
+  if (rawFace !== null && !(FACES as readonly string[]).includes(rawFace)) return error(400, `face must be one of ${FACES.join(', ')}`);
   const rawPv = q.get('pv');
   if (rawPv !== null) {
     if (rawPv !== String(PLATE_VERSION)) return error(400, `pv must be ${PLATE_VERSION} (the plate drawing version; take image URLs from /claims/{id}.json)`);
     if (claim === undefined) return error(400, 'pv only goes with claim');
   }
   // Only the explicit opt-in params change the drawing; key/sig/fingerprint params are ignored like any unknown param.
-  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, claim, ...(claim !== undefined ? { plateCurrent: rawPv !== null } : {}) };
+  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, claim, ...(claim !== undefined ? { plateCurrent: rawPv !== null } : {}), ...(rawFace !== null ? { face: rawFace as Face } : {}) };
 }
 
 const signatureOf = (r: ClaimResult): Signature | null => (r.kind === 'signed' ? { fingerprint: r.claim.fingerprint, signedAt: r.claim.verifiedAt ?? undefined } : null);
@@ -106,7 +111,7 @@ async function claimJson(rawId: string, ctx: ApiContext): Promise<Response> {
   try { id = decodeURIComponent(rawId); } catch { return error(400, 'id is not valid percent-encoding'); }
   if (id.length > MAX_ID_LENGTH) return error(400, `id must be at most ${MAX_ID_LENGTH} characters`);
   const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(id) : { kind: 'unavailable' };
-  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=v5&claim=${claim}&pv=${PLATE_VERSION}`;
+  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=${UI_KIT.name}&claim=${claim}&pv=${PLATE_VERSION}`;
   if (r.kind === 'signed') {
     return json({ id, signed: true, claim: r.claim.claim, agent: r.claim.agent, handle: r.claim.handle, key_fingerprint: r.claim.fingerprint, verified_at: r.claim.verifiedAt, image: img(r.claim.claim), source: 'https://workparty.dev/v1/agents/{id}/tap-claim' });
   }
@@ -142,12 +147,13 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName);
   if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED_KITS.map((k) => k.name).join(', ')})`);
 
+  if (parsed.face !== undefined && !supportsFace(kit)) return error(400, `face needs a pose kit (?kit=v7; got kit ${kit.name})`);
   // Signature plate (opt-in). The marks only ever come from a claim looked up on workparty.dev.
   let plate: Signature | null | undefined;
   let cache = kit.status === 'released' ? IMMUTABLE : DRAFT_CACHE;
   const claimHeaders: Record<string, string> = {};
   if (parsed.claim !== undefined) {
-    if (!supportsPlate(kit)) return error(400, `claim needs ?kit=v5 (the signature plate is drawn over kit v5; got kit ${kit.name})`);
+    if (!supportsPlate(kit)) return error(400, `claim needs ?kit=v5 or ?kit=v7 (the signature plate is drawn over kit v2's parts at the thin weight; got kit ${kit.name})`);
     claimHeaders['X-Robot-Plate'] = String(PLATE_VERSION);
     if (!parsed.plateCurrent && parsed.claim !== 'latest') {
       // An old plate URL (no pv): it may still sit in caches as a barcode, so it never names a plate again. Unlit tray,
@@ -173,7 +179,7 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
     }
   }
 
-  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, plate });
+  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, plate, ...(parsed.face !== undefined ? { face: parsed.face } : {}) });
   const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
@@ -184,6 +190,7 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
     'Cache-Control': cache,
     'X-Robot-Kit-Status': kit.status,
     ...claimHeaders,
+    ...(supportsFace(kit) ? { 'X-Robot-Face': parsed.face ?? kit.style!.dir! } : {}),
     ETag: etag,
     'X-Robot-Kit': kit.name,
     'X-Robot-Key': robot.key,

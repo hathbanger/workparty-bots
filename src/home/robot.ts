@@ -22,7 +22,10 @@ export type RobotView = {
   /** TAP signature chest plate: 'none' for the blank plate, or the agent's claim id from /claims/{id}.json for the signed
    *  plate. The Worker draws the signed plate only when it is the agent's current verified claim. Omit for no plate. */
   claim?: string;
+  /** Kit v7: which way the robot faces. 'right' (the kit default) is the plain URL with no face param. */
+  face?: Face;
 };
+export type Face = 'right' | 'left' | 'front';
 
 /** URL of the robot for `handle`. `origin` defaults to the current site (same-origin API); pass PUBLIC_ORIGIN for embeds. */
 export function robotSrc(handle: string, view: RobotView, origin = ''): string {
@@ -32,6 +35,7 @@ export function robotSrc(handle: string, view: RobotView, origin = ''): string {
   if (view.size !== undefined) q.set('size', String(view.size));
   if (view.crop === 'avatar') q.set('crop', 'avatar');
   if (view.claim !== undefined) { q.set('claim', view.claim); q.set('pv', String(PLATE_VERSION)); }
+  if (view.face && view.face !== 'right') q.set('face', view.face);
   const qs = q.toString();
   return `${origin}/${encodeURIComponent(handle)}.${ext}${qs ? `?${qs}` : ''}`;
 }
@@ -39,10 +43,10 @@ export function robotSrc(handle: string, view: RobotView, origin = ''): string {
 const PLACEHOLDER = '<handle>';
 
 /** Copy-paste embeds for a handle (or the <handle> placeholder before one is typed). Always on PUBLIC_ORIGIN. */
-export function embedSnippets(handle: string): { url: string; md: string; html: string } {
+export function embedSnippets(handle: string, face?: Face): { url: string; md: string; html: string } {
   const h = handle || PLACEHOLDER;
-  const svg = handle ? robotSrc(handle, { crop: 'full' }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg?kit=${UI_KIT_NAME}`;
-  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256`;
+  const svg = handle ? robotSrc(handle, { crop: 'full', face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg?kit=${UI_KIT_NAME}`;
+  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256, face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256`;
   const attr = handle ? handle.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') : PLACEHOLDER;
   return { url: png, md: `![${h.replace(/[[\]\\]/g, '\\$&')}](${svg})`, html: `<img src="${svg}" width="96" height="96" alt="${attr}">` };
 }
