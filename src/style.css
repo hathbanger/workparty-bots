@@ -64,12 +64,14 @@ button:hover { background: var(--ink); color: #fff; }
 .parts .prow:last-child { border-bottom: 0; }
 .parts .plabel { padding: 12px; font-family: var(--mono); font-size: 11px; text-transform: uppercase; border-right: 1px solid var(--ink); }
 .parts .pcells { display: grid; grid-template-columns: repeat(8, 1fr); }
+.parts .pcells.cw { grid-template-columns: repeat(7, 1fr); }
 .parts .pcell { border-right: 1px solid #d9d3c4; padding: 4px; text-align: center; background: var(--paper); }
 .parts .pcell svg { width: 100%; height: auto; }
 .parts .pcell .cap { font-size: 10px; }
 .note { font-family: var(--mono); font-size: 11px; color: var(--muted); padding: 10px 20px; border-top: 1px solid var(--ink); background: var(--cream); }
 footer { font-family: var(--mono); font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; border-top: 1px solid var(--ink); padding-top: 12px; }
 @media (max-width: 1000px) { .single, .single .stage { grid-template-columns: 1fr; } .grid48 { grid-template-columns: repeat(4, 1fr); } .stats { grid-template-columns: repeat(4, 1fr); } }
+.sheet section svg { width: 100%; height: auto; max-width: 200px; } .sheet section .pcell svg { max-width: 140px; } .sheet section div[style*="justify-content:space-between"] svg { width: 32px; height: 32px; }
 
 /* bots.workparty.dev additions */
 .kitpick select { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 0 4px; margin-left: 4px; }

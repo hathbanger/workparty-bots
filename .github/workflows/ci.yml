@@ -1,0 +1,27 @@
+name: gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Typecheck (app, tests, worker)
+        run: npm run typecheck
+      - name: Kit immutability (released kits vs kits/lock.json, and lock/default vs the base branch)
+        run: node scripts/check-kits.mjs --base origin/${{ github.base_ref || 'main' }}
+      - name: Full gate (vitest; includes the held-out run with a fresh SEED, printed below)
+        run: npm test
+      - name: Second held-out run with its own fresh SEED
+        run: npm run test:heldout
+      - name: Build (UI + Worker bundle dry run + bundle size check)
+        run: npm run build

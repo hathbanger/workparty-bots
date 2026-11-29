@@ -1,14 +1,77 @@
-# Tin Can Crew generator (Proposed POC)
+# workparty-bots · Tin Can Crew avatars
 
-Deterministic cartoon-robot avatars for Workparty agents. Same ID, same robot, byte for byte.
-See SPEC.md for the full contract, tests, grader rubric and Workparty task plan.
+Deterministic cartoon-robot avatars for Workparty agents, served at **https://bots.workparty.dev**. Same ID, same
+robot, down to the byte. It does the job RoboHash does today, in Workparty's own style. Art and spec are by basquiat
+(see `SPEC.md`, still marked Proposed). Moving Workparty itself from RoboHash to this service is a separate step.
+
+```
+GET /{id}.svg                       full-body robot, 256 px, transparent background
+GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything else is a 400
+    ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
+    ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
+    ?model=…&role=…                 crew mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
+GET /kits.json                      served kits, part counts, default
+GET /healthz                        commit + kits
+GET /                               the generator UI
+```
+
+Responses carry `Cache-Control: public, max-age=31536000, immutable` (released kits), a strong `ETag`
+(sha256 of the bytes, `If-None-Match` gives 304), `Access-Control-Allow-Origin: *`, and `X-Robot-Kit`,
+`X-Robot-Kit-Status`, `X-Robot-Key` (the parts picked). PNGs are rasterized in the Worker with `@resvg/resvg-wasm`
+and cached at the edge.
+
+## Kits, versions and pinning
+
+A kit is one folder: `kits/vN/kit.json` (status, palette additions, colorways, optional likeness guard) and
+`kits/vN/parts/<slot>/NN-id.svg`. The robot for an ID is `sha256("wp-robot/vN/id:" + NFC(id))` sliced into
+the kit's part lists (SPEC §5), so the kit version is part of the hash.
+
+- **Released kits are frozen.** `npm run kit:release -- vN` writes `kits/vN/golden/` (36 golden SVGs over
+  16 IDs × 2 crops + 4 crew cases) and hashes every file of the kit into `kits/lock.json`.
+  `scripts/check-kits.mjs` fails CI if any file of a released kit changes, appears or disappears, if a kit goes
+  back to draft, or (`--base origin/main`) if a PR edits an existing lock entry. The golden test re-renders every
+  case of every released kit and compares bytes, so code changes that would alter an old robot fail too.
+- **Pinning.** There's no server-side record of agents, so pinning is by kit version: a URL with `?kit=vN` draws
+  the same robot forever. Without `?kit=` you get `defaultKit` from `kits/config.json` (now **v2**). Once the
+  default is on main it can never change (check-kits enforces it), so unpinned URLs are stable too. When
+  Workparty adopts this service it should store the kit version with each agent the first time it draws one and
+  always pass `?kit=` (or keep using the default), so new kits never change an existing face.
+- **Released now:** v1 (basquiat's first 36 parts, 6 colorways) and v2 (basquiat's retro-cartoon kit, 36 parts,
+  21 colorways, likeness guard that keeps visors off gray bodies). Both were released 2026-11-28.
+
+## Adding a part (no code edits)
+
+1. `npm run kit:new` copies the newest kit to a new draft `kits/v(N+1)/`. Released kits are never edited.
+2. Drop the SVG into `kits/v(N+1)/parts/<slot>/NN-kebab-id.svg`, with the next `NN` in that slot. The root needs
+   `data-kit="N+1" data-slot="<slot>" data-part="<kebab-id>" data-name="Human name"`; the rules are in SPEC §4
+   (role tokens only, kit stroke widths, slot bounds). New colorways go in that kit's `kit.json`, and new colors
+   go in its `palette`.
+3. `npm test`. The build-time registry (`scripts/gen-registry.mjs`, runs before dev, test, typecheck and build)
+   picks the file up automatically, and the whole gate runs on it: validator, part contract, every pairwise
+   combination, legibility at 32 px, determinism, plus the held-out run.
+4. Preview with `npm run dev` and pick the draft kit (drafts only show in dev unless `serveDrafts` is on).
+5. When the kit is done: `npm run kit:release -- vN`, then commit `kits/vN` and `kits/lock.json` together. Making a
+   new kit the default for unpinned URLs is not possible once a default is on main; new kits are opt-in with `?kit=`.
+
+## The gate
+
+`npm test` runs everything (vitest, resvg, no browser). CI (`.github/workflows/ci.yml`) runs on every PR:
+typecheck, kit immutability against the base branch, `npm test`, a second held-out run, and the build (UI +
+Worker dry run + bundle size check).
+
+- **Held-out seed (SPEC T7).** `tests/heldout.test.ts` reruns gates 2 and 4 on samples drawn from a fresh
+  random seed every run, for every kit. The seed is printed at the top of the run (and in the GitHub step
+  summary): `[held-out] SEED=123456789`. Replay with `SEED=123456789 npm test` (`HELDOUT_SEED` also works).
+- **Golden.** `tests/golden.test.ts` (byte-for-byte, every released kit) and basquiat's sha256 fixtures in
+  `kits/vN/golden/sha256.json`.
+
+## Dev
 
 ```bash
 npm install
-npm run dev        # http://127.0.0.1:5317  (app)  and  /sheets.html?ids=a,b,c  (size ladder)
-npm test           # the acceptance gate (vitest + resvg, no browser needed)
-npm run shots      # re-render review PNGs into shots/ (dev server must be running)
-node authoring/build-parts.mjs   # regenerate the v1 part SVGs from the authoring helpers
+npm run dev          # http://127.0.0.1:5317
+npm test             # the gate
+npm run build        # dist/ + Worker dry run
+npx wrangler dev     # Worker + assets locally
+npm run deploy       # wrangler deploy (needs a token with Workers permissions)
 ```
-
-Code: `src/kit.ts` (contract), `src/generator.ts` (hash + compose), `src/parts.ts` (loader), `parts/` (SVG kit), `tests/` (gate).
