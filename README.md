@@ -16,6 +16,10 @@ GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
 GET /                               home page: live robot preview for any handle, TAP setup, embeds (index.html, src/home/)
 GET /generator.html                 the generator UI
+GET /og-image.png                   site share card, 1200x630 PNG
+GET /og/card/{handle}.png           per-handle share card, 1200x630 PNG (undrawable handles get the site card)
+GET /robots.txt · /llms.txt · /sitemap.xml · /manifest.webmanifest
+GET /favicon.svg · /favicon.ico · /apple-touch-icon.png · /icon-512.png
 ```
 
 Responses carry `Cache-Control: public, max-age=31536000, immutable` (released kits), a strong `ETag`
@@ -37,6 +41,21 @@ and the verified date; any other robot gets the dull blank plate. Avatar crops p
   It matches: signed plate, immutable. Stale, made up, unverified or the lookup failed: blank plate, `max-age=60`.
   `claim=latest` follows the current claim (`max-age=300`), `claim=none` is the blank plate (immutable).
   Responses say `X-Robot-Claim: verified|mismatch|unsigned|unavailable|none` and `X-Robot-Claim-Id`.
+
+## Share cards and SEO
+
+Design and copy: basquiat's `redesign/bots-seo/SPEC.md` and Vox's SEO copy (Andrew 2026-11-29 1:04 PM: "Build it as
+recommended and keep noindex until launch").
+
+- **Reserved ids:** `og-image`, `apple-touch-icon`, `favicon`, `icon-512` and ids under `og/` are reserved
+  (`src/site.ts`, checked before the image API). `/og.png` and `/share.png` stay robots.
+- **Card artwork lives only in `src/og/templates.ts`** (`siteCard()`, `agentCard()`, `iconSvg()`, pure SVG strings)
+  plus its fonts (`src/og/fonts/*.ttf`, `src/og/metrics.json`). Bump `OG_TEMPLATE_VERSION` when pixels change: it is
+  the `?v=` on every `og:image`. Cards are rasterized in the Worker with the same resvg-wasm and edge-cached.
+- **Meta at the edge:** `src/seo.ts` builds title, description, canonical, Open Graph, Twitter, JSON-LD and the GA4
+  tag (`G-4Z4QRQ1W1X`, only on bots.workparty.dev) for `/`, `/?id=<handle>` and `/generator.html`; the Worker injects
+  it into the built HTML. All HTML is `noindex` (header and meta) until launch; images, `/kits.json` and `/healthz`
+  send `X-Robots-Tag: noindex`. robots.txt keeps crawling open (X needs card images).
 
 ## Home page
 
