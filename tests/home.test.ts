@@ -23,6 +23,13 @@ describe('home page robot URLs', () => {
     for (const v of [{ crop: 'full' as const }, { crop: 'avatar' as const, size: 96 }]) expect(robotSrc('x', v)).toMatch(/[?&]kit=v5(&|$)/);
   });
 
+  it('the page copy names the page kit, and says what a URL without ?kit= draws', () => {
+    expect(html).toContain(`?kit=${UI_KIT_NAME}`);
+    expect(html).toContain(`draws kit ${UI_KIT_NAME}`);
+    expect(html).toContain(`without <code>?kit=</code> you get kit ${DEFAULT_KIT.name}`);
+    expect(main).toContain('`Kit ${UI_KIT_NAME}`');
+  });
+
   it('the page kit is released, so its images are frozen and cached immutable like any released kit', () => {
     expect(UI_KIT.status).toBe('released');
   });

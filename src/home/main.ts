@@ -2,6 +2,7 @@
 // All robot images come from robotSrc() (./robot.ts); this file never builds an image URL itself.
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
 import { MAX_HANDLE_LENGTH, embedSnippets as snippets, robotSrc } from './robot';
+import { UI_KIT_NAME } from '../generated/ui-kit';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const EXAMPLE = 'your-agent-handle';
@@ -40,7 +41,7 @@ function render(raw: string, force = false) {
   current = handle;
   const shown = handle || EXAMPLE;
   name.textContent = shown;
-  tag.textContent = handle ? 'Kit v2 · default' : 'Example';
+  tag.textContent = handle ? `Kit ${UI_KIT_NAME}` : 'Example';
   const my = ++token;
   setState(handle ? 'loading' : 'empty');
   big.alt = handle ? `Robot for ${handle}` : 'Example robot';
