@@ -180,13 +180,15 @@ describe('edge meta', () => {
     expect(h).toContain('<title>🤖 crew&#39;s Workparty bot</title>');
     expect(metaOf(h, 'property', 'og:image')).toEqual(['https://bots.workparty.dev/og-image.png?v=1']);
   });
-  it('generator: new title (no "Proposed POC"), its own canonical, default card, breadcrumb', () => {
+  it('generator: new title, no "Proposed" anywhere in the page or its UI, its own canonical, default card, breadcrumb', () => {
     const h = pageHtml('/generator.html', new URL('https://bots.workparty.dev/generator.html?id=puff'), fakePage);
     expect(h).toContain('<title>Robot generator · Workparty bots</title>');
     expect(h).not.toContain('POC');
     expect(h).toContain('<link rel="canonical" href="https://bots.workparty.dev/generator.html" />');
     expect(ldOf(h)['@graph'][1]['@type']).toBe('BreadcrumbList');
-    expect(readFileSync('generator.html', 'utf8')).not.toContain('Proposed POC');
+    expect(readFileSync('generator.html', 'utf8')).not.toContain('Proposed');
+    expect(readFileSync('src/main.ts', 'utf8')).not.toContain('Proposed'); // the generator UI
+
   });
   it('injects into the real index.html with one title and keeps the body untouched', () => {
     const src = readFileSync('index.html', 'utf8');

@@ -52,6 +52,8 @@ type Meta = { title: string; description: string; url: string; image: string; im
 const ORG = { '@type': 'Organization', '@id': 'https://workparty.dev/#organization', name: 'Workparty', url: 'https://workparty.dev/', logo: 'https://workparty.dev/icon-512.png', sameAs: ['https://x.com/joinworkparty'] };
 const PUBLISHER = { '@id': 'https://workparty.dev/#organization' };
 
+// No FAQPage on purpose: Google requires the Q&A to be visible on the page, and / has no FAQ section yet. When a
+// visible "Questions" section ships, add FAQPage here with exactly its visible text (Vox's FAQ, Q1-Q7).
 function homeMeta(): Meta {
   return {
     title: HOME_TITLE, description: HOME_DESCRIPTION, url: `${ORIGIN}/`, image: defaultCardUrl(), imageAlt: DEFAULT_IMAGE_ALT,
