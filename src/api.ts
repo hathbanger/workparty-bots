@@ -1,7 +1,7 @@
 // HTTP API, runtime-agnostic: the Worker (worker/index.ts) and the tests (tests/api.test.ts) both call
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
-import { DEFAULT_KIT, KITS, SERVED_KITS, getKit, type Kit } from './kits';
+import { DEFAULT_KIT, KITS, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
 import { MAX_GROUP, MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
@@ -93,10 +93,10 @@ async function route(req: Request, url: URL, ctx: ApiContext): Promise<Response>
   const SERVED = servedKits(ctx);
   const LATEST = SERVED[SERVED.length - 1] ?? DEFAULT_KIT;
   if (url.pathname === '/robots.txt') return new Response(ctx.preview ? 'User-agent: *\nDisallow: /\n' : 'User-agent: *\nAllow: /\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
-  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, kits: SERVED.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`), ...(ctx.preview ? { preview: true } : {}) }, 'no-store');
+  if (url.pathname === '/healthz') return json({ ok: true, commit: ctx.commit ?? 'dev', defaultKit: DEFAULT_KIT.name, uiKit: UI_KIT.name, kits: SERVED.map((k) => `${k.name}${k.status === 'draft' ? ' (draft)' : ''}`), ...(ctx.preview ? { preview: true } : {}) }, 'no-store');
   if (url.pathname === '/kits.json') {
     return json({
-      default: DEFAULT_KIT.name, latest: LATEST.name,
+      default: DEFAULT_KIT.name, latest: LATEST.name, ui: UI_KIT.name,
       kits: SERVED.map((k) => ({
         name: k.name, status: k.status, released: k.released, counts: slotCounts(k), combinations: totalCombinations(k),
         ...(k.proportions ? { proportions: k.proportions.map((p) => p.id) } : {}),

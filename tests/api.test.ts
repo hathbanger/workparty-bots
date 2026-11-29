@@ -148,23 +148,28 @@ describe('validation and other routes', () => {
   });
 });
 
-describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
+describe('kit v3 (released 2026-11-29): ?mood=, ?group= and the preview deployment', () => {
   const pv = (path: string, init?: RequestInit) => handle(new Request(`https://workparty-bots-preview.example${path}`, init), { rasterize, commit: 'test', serveDrafts: true, preview: true });
   const V3 = KITS.find((k) => k.name === 'v3')!;
-  it('production (no serveDrafts) does not serve the draft kit: ?kit=3 is 404, the default stays v2', async () => {
-    expect(V3.status).toBe('draft');
-    expect((await get('/basquiat.svg?kit=3')).status).toBe(404);
-    expect((await get('/basquiat.svg?kit=v3')).status).toBe(404);
+  it('production serves the released kit at ?kit=3 (immutable cache); the API default stays v2', async () => {
+    expect(V3.status).toBe('released');
+    for (const q of ['?kit=3', '?kit=v3']) {
+      const r = await get(`/basquiat.svg${q}`);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('x-robot-kit')).toBe('v3');
+      expect(r.headers.get('cache-control')).toBe(IMMUTABLE);
+      expect(await r.text()).toBe(renderSvg({ kit: V3, id: 'basquiat', crop: 'full', size: 256 }).svg);
+    }
     expect(DEFAULT_KIT.name).toBe('v2');
     expect((await get('/basquiat.svg')).headers.get('x-robot-kit')).toBe('v2');
     expect((await get('/healthz')).headers.get('x-robots-tag')).toBeNull();
   });
-  it('a preview serves v3 for ?kit=3 with a short draft cache, keeps v2 as the default, and is noindex everywhere', async () => {
+  it('a preview serves v3 for ?kit=3, keeps v2 as the API default, and is noindex everywhere', async () => {
     const r = await pv('/basquiat.svg?kit=3');
     expect(r.status).toBe(200);
     expect(r.headers.get('x-robot-kit')).toBe('v3');
-    expect(r.headers.get('x-robot-kit-status')).toBe('draft');
-    expect(r.headers.get('cache-control')).toBe(DRAFT_CACHE);
+    expect(r.headers.get('x-robot-kit-status')).toBe('released');
+    expect(r.headers.get('cache-control')).toBe(IMMUTABLE);
     expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
     expect(await r.text()).toContain('data-kit="3"');
     const d = await pv('/basquiat.svg');
@@ -172,7 +177,7 @@ describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
     expect(await d.text()).toBe(await (await get('/basquiat.svg')).text());
     const h = await (await pv('/healthz')).json() as any;
     expect(h.defaultKit).toBe('v2');
-    expect(h.kits).toContain('v3 (draft)');
+    expect(h.kits).toContain('v3');
     expect(await (await pv('/robots.txt')).text()).toContain('Disallow: /');
     expect((await pv('/nope')).headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
@@ -243,10 +248,72 @@ describe('kit v3 (draft): ?mood=, ?group= and the preview deployment', () => {
   it('/kits.json on the preview lists v3 modifiers', async () => {
     const j = await (await pv('/kits.json')).json() as any;
     const v3 = j.kits.find((k: any) => k.name === 'v3');
-    expect(v3.status).toBe('draft');
+    expect(v3.status).toBe('released');
     expect(v3.moods).toHaveLength(8);
     expect(v3.accessories).toHaveLength(11);
     expect(v3.proportions).toHaveLength(5);
     expect(j.default).toBe('v2');
+  });
+});
+
+describe('kit v4 (released 2026-11-29, mob style): served at ?kit=4, the page kit; the API default stays v2', () => {
+  const pv = (path: string, init?: RequestInit) => handle(new Request(`https://workparty-bots-preview.example${path}`, init), { rasterize, commit: 'test', serveDrafts: true, preview: true });
+  const V4 = KITS.find((k) => k.name === 'v4')!, V3 = KITS.find((k) => k.name === 'v3')!;
+  it('production serves it at ?kit=4 (immutable); no ?kit= is still v2 byte for byte; healthz and kits.json name v4 as the page kit', async () => {
+    expect(V4.status).toBe('released');
+    for (const q of ['?kit=4', '?kit=v4']) {
+      const r = await get(`/basquiat.svg${q}`);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('x-robot-kit')).toBe('v4');
+      expect(r.headers.get('cache-control')).toBe(IMMUTABLE);
+    }
+    expect((await get('/basquiat.png?kit=4')).status).toBe(200);
+    const none = await get('/basquiat.svg');
+    expect(none.headers.get('x-robot-kit')).toBe('v2');
+    expect(await none.text()).toBe(renderSvg({ kit: KITS.find((k) => k.name === 'v2')!, id: 'basquiat', crop: 'full', size: 256 }).svg);
+    const h = await (await get('/healthz')).json() as any;
+    expect([h.defaultKit, h.uiKit]).toEqual(['v2', 'v4']);
+    const j = await (await get('/kits.json')).json() as any;
+    expect([j.default, j.ui, j.latest]).toEqual(['v2', 'v4', 'v4']);
+  });
+  it('the preview serves the mob drawing for ?kit=4 (svg and png, both crops), ?kit=3 is still v3, and no kit is still v2', async () => {
+    for (const [q, crop, size] of [['', 'full', 256], ['&crop=avatar&size=96', 'avatar', 96]] as const) {
+      const r = await pv(`/basquiat.svg?kit=4${q}`);
+      expect(r.status).toBe(200);
+      expect(r.headers.get('x-robot-kit')).toBe('v4');
+      expect(r.headers.get('x-robot-kit-status')).toBe('released');
+      expect(r.headers.get('cache-control')).toBe(IMMUTABLE);
+      expect(r.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+      const svg = await r.text();
+      expect(svg).toBe(renderSvg({ kit: V4, id: 'basquiat', crop, size }).svg);
+      expect(svg).toMatch(/^<svg data-style="mob" [^>]*data-kit="4"/);
+      const p = await pv(`/basquiat.png?kit=4${q}`);
+      expect(p.status).toBe(200);
+      expect(p.headers.get('content-type')).toBe('image/png');
+      expect(await bytes(p)).toEqual(new Uint8Array(rasterize(svg, size)));
+    }
+    const three = await pv('/basquiat.svg?kit=3');
+    expect(three.headers.get('x-robot-kit')).toBe('v3');
+    expect(await three.text()).toBe(renderSvg({ kit: V3, id: 'basquiat', crop: 'full', size: 256 }).svg);
+    const none = await pv('/basquiat.svg');
+    expect(none.headers.get('x-robot-kit')).toBe('v2');
+    expect(await none.text()).toBe(await (await get('/basquiat.svg')).text());
+    expect(((await (await pv('/healthz')).json()) as any).kits).toContain('v4');
+  });
+  it('kit v4 keeps the v3 robot key, ?mood= (the mob face follows it) and the mood fallback, crew mode and ETags', async () => {
+    const r = await pv('/datboi.svg?kit=4');
+    expect(r.headers.get('x-robot-key')).toBe((await pv('/datboi.svg?kit=3')).headers.get('x-robot-key'));
+    const smug = await pv('/datboi.svg?kit=4&mood=smug');
+    expect(await smug.text()).not.toBe(await r.clone().text());
+    expect(smug.headers.get('x-mood-fallback')).toBeNull();
+    const bogus = await pv('/datboi.svg?kit=4&mood=bogus');
+    expect(bogus.status).toBe(200);
+    expect(bogus.headers.get('x-mood-fallback')).toBe('bogus');
+    expect(bogus.headers.get('etag')).toBe(r.headers.get('etag'));
+    expect(await bogus.text()).toBe(await r.text());
+    const crew = await pv('/agent-001.svg?kit=4&model=atlas-large&role=designer');
+    expect(crew.status).toBe(200);
+    expect(await crew.text()).toBe(renderSvg({ kit: V4, id: 'agent-001', crop: 'full', size: 256, model: 'atlas-large', role: 'designer' }).svg);
+    expect((await pv('/datboi.svg?kit=4', { headers: { 'If-None-Match': r.headers.get('etag')! } })).status).toBe(304);
   });
 });

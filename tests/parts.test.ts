@@ -9,7 +9,8 @@ import { elements, parseSvg, soloRaster as solo } from './helpers';
 import { ALLOWED_ATTRS } from './validate';
 const MIN_PARTS = { head: 6, eyes: 6, mouth: 6, antenna: 6, body: 4 } as const;
 
-for (const kit of KITS) describe(`kit ${kit.name} (${kit.status})`, () => {
+// style kits (v4) have no part files of their own; tests/kit-v4.test.ts covers them
+for (const kit of KITS.filter((k) => !k.style)) describe(`kit ${kit.name} (${kit.status})`, () => {
   const PARTS = kit.parts;
   const soloRaster = (p: (typeof kit.all)[number]) => solo(kit, p);
   describe('kit inventory', () => {

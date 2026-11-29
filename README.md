@@ -8,14 +8,14 @@ robot, down to the byte. It does the job RoboHash does today, in Workparty's own
 GET /{id}.svg                       full-body robot, 256 px, transparent background
 GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything else is a 400
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
-    ?kit=v1 | ?kit=1                pin a kit version; unknown kits are a 404; default is kits/config.json (v2)
+    ?kit=v1 | ?kit=1                pin a kit version (v1..v4); unknown kits are a 404; default is kits/config.json (v2)
     ?model=…&role=…                 crew mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
     ?mood=smug                      kit v3+: override the hashed mood; an unknown mood (or a kit without moods) falls
                                     back to the hashed mood with a 200, same bytes and ETag, plus X-Mood-Fallback: <value>
     ?group=id2,id3,…                kit v3+ group mode: decorrelate mouths across {id} + up to 64 other ids (set semantics)
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
-GET /                               the generator UI
+GET /  ·  /?id=basquiat              the generator UI; shows the page kit (uiKit, v4) unless the page URL has ?kit=
 ```
 
 Responses carry `Cache-Control: public, max-age=31536000, immutable` (released kits), a strong `ETag`
@@ -39,11 +39,18 @@ the kit's part lists (SPEC §5), so the kit version is part of the hash.
   default is on main it can never change (check-kits enforces it), so unpinned URLs are stable too. When
   Workparty adopts this service it should store the kit version with each agent the first time it draws one and
   always pass `?kit=` (or keep using the default), so new kits never change an existing face.
+- **The page kit is separate from the API default.** `kits/config.json` `uiKit` (now **v4**) is the kit the generator
+  page shows at `/` and `/?id=…` without `?kit=`. It only changes the page: `/{id}.svg` and `/{id}.png` without `?kit=`
+  still draw `defaultKit` (v2), byte for byte, with the same immutable cache. API links on the page add `?kit=v4`
+  whenever the page kit isn't the API default, so a link copied from the page is pinned. `uiKit` must be a released kit
+  (check-kits) and, unlike `defaultKit`, may move to a newer kit later.
 - **Released now:** v1 (basquiat's first 36 parts, 6 colorways) and v2 (basquiat's retro-cartoon kit, 36 parts,
   21 colorways, likeness guard that keeps visors off gray bodies). Both were released 2026-11-28.
-- **Draft: v3** (not released, not served in production, not the default). 16 heads, 5 proportions, 11 accessories,
-  0-2 decals, 8 moods and opt-in group mode, ported from basquiat's reference (`reference/basquiat-v3/`, a read-only
-  snapshot). See [Kit v3: modifiers](#kit-v3-modifiers).
+- **Released 2026-11-29: v3** (16 heads, 5 proportions, 11 accessories, 0-2 decals, 8 moods, opt-in group mode,
+  ported from basquiat's reference, `reference/basquiat-v3/`, a read-only snapshot; see
+  [Kit v3: modifiers](#kit-v3-modifiers)) **and v4, the mob style** (a style kit over v3: every id gets exactly its v3
+  robot, drawn by basquiat's mob layer; see [Kit v4: mob style](#kit-v4-mob-style)). v3 is released with v4 because v4
+  draws v3's part files. v4 is the page kit; the API default is still v2.
 
 ## Kit v3: modifiers
 
@@ -70,9 +77,45 @@ v3 adds modifier slots on top of the five part slots. They are data in `kits/v3/
 - **Preview.** A separate Worker with `SERVE_DRAFTS=1` and `PREVIEW=1` serves draft kits (`?kit=3`) with a 5-minute
   cache and `X-Robots-Tag: noindex, nofollow` on everything; production sets neither, so `?kit=3` there is a 404.
 
+## Kit v4: mob style
+
+`kits/v4/kit.json` has `"base": 3` and a `"style"` block, and no parts folder. A style kit hashes as its base kit
+(`hashVersion` 3), so `?kit=4` gives the same pick, key (`X-Robot-Key`), colorway, proportion, decals and mood as
+`?kit=3`. Only the drawing changes: `src/render.ts` `draw()` sends style-kit robots through `src/styles/mob.ts`, a port
+of basquiat's `src/styles/mob.ts`. v1, v2 and v3 still go through `compose()`, byte for byte.
+
+- **The mob layer.** Each v3 mood maps to a mob face. A mob hat (fedora, trilby, pork pie, flat cap, or the v3 bowler)
+  replaces the v3 accessory slot, and suit wardrobe is added (pinstripes, lapels, tie or bow tie, chain, rings). Shades,
+  toothpick, cigarette, cigar and gold tooth come from a style hash of the robot key, not the id hash.
+- **Defaults** (`style.weight`, `style.lightFix`): 35% line weight with the light fix on. Outlines around light fills get
+  1.7x (at least 3 units), and ink tubes keep at least a 1.4-unit edge.
+- **Anti-Bender rule** (`style.antiBender`, kit v4 only): a gray (pewter, chrome, matte), rounded head never shows a
+  round-tip antenna, including the marigold bulb. The antenna steps forward in v3's antenna order until it is not round.
+  Cigars never go on gray, visor or `noCigarHeads` robots. v3 robots are not changed by either rule.
+- **Arm types** (`src/styles/arms.ts`, basquiat's 10:10 MST export, PORTING-mob-arms.md): 11 types, index 0 is the
+  v3 arms (`stock`, keeps the mood's arm pose), then bellows, pipe, piston, gorilla, spring, telescope, cable, crossed,
+  hip and pockets. Each robot picks from its own style-hash bytes: type `ARMS[ARM_TABLE[h[13] % 12]]` (stock 2/12, the
+  rest 1/12 each), hands from `h[14]`, `h[15]`. Hands are mitt, three-finger, claw, pointing or cigar mitt, never a clamp;
+  the cigar hand follows the cigar rule. **Append only:** a new arm type goes at the end of `ARMS` and its index at the
+  end of `ARM_TABLE`; `tests/kit-v4.test.ts` freezes the current order. The avatar crop is unchanged by arms.
+- **Masks and clip paths stay a render layer.** Part files still may not contain `mask`, `clipPath` or `filter`
+  (`FORBIDDEN_ELEMENTS`, unchanged). The mob layer and the v3 composer emit their clip paths and masks at render time,
+  with ids derived from the robot (`wpmob-c-<key>`, `wpmob-p-<body>`, `wpk-h-<head>`, `wpm-<eyes>-<i>`).
+- **Gates.** `tests/parity-v4.test.ts` compares our v4 bytes with basquiat's mob layer (`reference/basquiat-v3/src/styles/`)
+  on 1,000 fixed IDs, the SEED's held-out IDs, every mood, crew, group and a head x proportion x accessory sweep.
+  `tests/mob.test.ts` and `tests/styles.test.ts` are basquiat's suites, ported. `tests/kit-v4.test.ts` covers the kit
+  data, defaults, the anti-Bender rule and the mask boundary. `tests/old-kits.test.ts` and the frozen v3 golden set
+  (`tests/fixtures/frozen-v3/`) pin v1, v2 and v3 to their bytes before any v4 code.
+- `src/styles/index.ts` (basquiat's cel, poster and ink styles) is ported along with its tests, but nothing serves it.
+- **Room for archetypes (not built).** An agent-stats archetype layer is planned. The seams it would use: `draw()` in
+  `src/render.ts` is the one place a robot is turned into a drawing, chosen from `robot.kit.style`; every style pick is a
+  pure function of the robot (`wp-style/<style>/` + `robot.key`), not of request state; the API parser ignores unknown
+  query parameters, so a future `?archetype=` is additive. The rule that keeps pinning intact: an archetype must arrive
+  as a new kit (style kit over a base, like v4) or as an explicit request input, never as a change to a released kit.
+
 ## Adding a part (no code edits)
 
-1. `npm run kit:new` copies the newest kit to a new draft `kits/v(N+1)/`. Released kits are never edited.
+1. `npm run kit:new` copies the newest kit that has parts to a new draft `kits/v(N+1)/`. Released kits are never edited.
 2. Drop the SVG into `kits/v(N+1)/parts/<slot>/NN-kebab-id.svg`, with the next `NN` in that slot. The root needs
    `data-kit="N+1" data-slot="<slot>" data-part="<kebab-id>" data-name="Human name"`; the rules are in SPEC §4
    (role tokens only, kit stroke widths, slot bounds). New colorways go in that kit's `kit.json`, and new colors

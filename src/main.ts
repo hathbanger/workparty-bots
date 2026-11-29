@@ -1,6 +1,7 @@
-import { compose, hash, ID_SLICES, pickForCrew, reachableCombinations, resolve, robotForId, svgForId } from './generator';
+import { hash, ID_SLICES, pickForCrew, reachableCombinations, resolve, robotForId } from './generator';
 import { SLOTS } from './kit';
-import { DEFAULT_KIT, KITS, SERVED_KITS, getKit } from './kits';
+import { DEFAULT_KIT, KITS, SERVED_KITS, UI_KIT, getKit } from './kits';
+import { draw } from './render';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -8,7 +9,8 @@ const params = new URLSearchParams(location.search);
 // Served kits only on the live site; every kit (drafts too) in `npm run dev` and on a preview Worker (which sets
 // <meta name="wp-serve-drafts">). ?kit=v1 or ?kit=1.
 const DRAFTS = import.meta.env.DEV || !!document.querySelector('meta[name="wp-serve-drafts"]');
-const K = getKit(params.get('kit') ?? '', { includeDrafts: DRAFTS }) ?? DEFAULT_KIT;
+// No ?kit= on the page shows UI_KIT (kits/config.json uiKit). API links below still pin ?kit= unless K is the API default.
+const K = getKit(params.get('kit') ?? '', { includeDrafts: DRAFTS }) ?? UI_KIT;
 const KV = K.version;
 const KIT_CHOICES = DRAFTS ? KITS : SERVED_KITS;
 const X = K.extras;
@@ -39,7 +41,7 @@ const counts = { head: PARTS.head.length, eyes: PARTS.eyes.length, mouth: PARTS.
 
 $('#app').innerHTML = `
 <div class="wrap">
-  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> <span>bots.workparty.dev · Cartoon robots<span class="sep"> ·</span></span> <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === K ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT ? ' (default)' : ''}</option>`).join('')}</select></label></div>
+  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> <span>bots.workparty.dev · Cartoon robots<span class="sep"> ·</span></span> <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === K ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT && k !== UI_KIT ? ' (API default)' : ''}${k === UI_KIT ? ' (newest)' : ''}</option>`).join('')}</select></label></div>
   <h1>Tin Can Crew generator<span class="stop">.</span></h1>
   <p class="lede">Every agent gets a robot. Hash the agent's ID, pick one part per slot, and the same ID always draws the same robot, down to the byte. As an API: <code>/{id}.svg</code> and <code>/{id}.png?size=32..512</code>, pinned per kit with <code>?kit=v1</code>.</p>
   <div class="stats${X ? ' many' : ''}">
@@ -105,9 +107,9 @@ input.value = params.get('id') ?? 'basquiat';
 function renderSingle() {
   const id = input.value;
   const robot = robotForId(K, id, mood ? { mood } : {});
-  $('#big').innerHTML = compose(robot, { size: 256, background: true });
-  $('#ladderA').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${compose(robot, { mode: 'avatar', size: s })}</div><figcaption>${s}px</figcaption></figure>`).join('');
-  $('#ladderF').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${compose(robot, { size: s, background: true })}</div><figcaption>${s}px</figcaption></figure>`).join('');
+  $('#big').innerHTML = draw(robot, { size: 256, background: true });
+  $('#ladderA').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${draw(robot, { mode: 'avatar', size: s })}</div><figcaption>${s}px</figcaption></figure>`).join('');
+  $('#ladderF').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${draw(robot, { size: s, background: true })}</div><figcaption>${s}px</figcaption></figure>`).join('');
   $('#slots').innerHTML = (['head', 'eyes', 'mouth', 'antenna', 'body'] as const).map((s) => `<tr><td>${s}</td><td>${esc(robot.parts[s].name)} <span class="cap">#${robot.pick[s] + 1}</span></td></tr>`).join('') +
     `<tr><td>colorway</td><td>${esc(robot.colorway.name)} <span class="cap">#${robot.pick.colorway + 1}</span></td></tr>` +
     (robot.stretch ? `<tr><td>proportion</td><td>${esc(robot.stretch.name)} <span class="cap">${robot.stretch.id}</span></td></tr>` : '') +
@@ -132,15 +134,15 @@ function download(name: string, svg: string) {
 }
 const slug = () => (input.value || 'empty').replace(/[^a-z0-9-_]+/gi, '_').slice(0, 60);
 const ro = () => (mood ? { mood } : {});
-$('#dl').onclick = () => download(`robot-${slug()}.svg`, svgForId(K, input.value, { size: 512, background: true }, ro()));
-$('#dlA').onclick = () => download(`robot-${slug()}-avatar.svg`, svgForId(K, input.value, { mode: 'avatar', size: 256 }, ro()));
+$('#dl').onclick = () => download(`robot-${slug()}.svg`, draw(robotForId(K, input.value, ro()), { size: 512, background: true }));
+$('#dlA').onclick = () => download(`robot-${slug()}-avatar.svg`, draw(robotForId(K, input.value, ro()), { mode: 'avatar', size: 256 }));
 if (X) $<HTMLSelectElement>('#mood').onchange = (e) => { mood = (e.target as HTMLSelectElement).value; unknownMood = null; renderSingle(); };
 
 // ---------- grid ----------
 let seed = Number(params.get('seed') ?? 7);
 function renderGrid() {
   $('#seed').textContent = `seed ${seed}`;
-  $('#grid48').innerHTML = randomIds(seed).map((id) => `<div class="tile" data-id="${esc(id)}">${svgForId(K, id, { size: 132 })}<div class="cap" title="${esc(id)}">${esc(id)}</div></div>`).join('');
+  $('#grid48').innerHTML = randomIds(seed).map((id) => `<div class="tile" data-id="${esc(id)}">${draw(robotForId(K, id), { size: 132 })}<div class="cap" title="${esc(id)}">${esc(id)}</div></div>`).join('');
 }
 $('#grid48').addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest('.tile') as HTMLElement | null;
@@ -160,7 +162,7 @@ function renderCrew() {
   for (const m of ms) {
     const head = resolve(K, pickForCrew(K, m, rs[0] ?? '', '0'));
     html += `<div class="hd">${esc(m)}<small>${esc(head.parts.head.name)} · ${esc(head.colorway.name)}</small></div>`;
-    html += rs.map((r) => `<div class="cell">${compose(resolve(K, pickForCrew(K, m, r, '0')), { size: 168 })}</div>`).join('');
+    html += rs.map((r) => `<div class="cell">${draw(resolve(K, pickForCrew(K, m, r, '0')), { size: 168 })}</div>`).join('');
   }
   $('#crewTable').innerHTML = html;
 }
@@ -170,10 +172,10 @@ document.querySelectorAll('#crew input').forEach((el) => el.addEventListener('in
 function renderParts() {
   const base = KV === 1 ? { head: 0, eyes: 0, mouth: 5, antenna: 5, body: 0, colorway: 3 } : { head: 0, eyes: 0, mouth: 0, antenna: 0, body: 0, colorway: 6 };
   $('#partRows').innerHTML = SLOTS.map((s) => `<div class="prow"><div class="plabel">${s}<br><span class="cap">${PARTS[s].length} parts</span></div><div class="pcells">` +
-    PARTS[s].map((p, i) => `<div class="pcell">${compose(resolve(K, { ...base, [s]: i }, { guard: false }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
+    PARTS[s].map((p, i) => `<div class="pcell">${draw(resolve(K, { ...base, [s]: i }, { guard: false }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
     `</div></div>`).join('') +
     `<div class="prow"><div class="plabel">colorway<br><span class="cap">${COLORWAYS.length} sets</span></div><div class="pcells cw">` +
-    COLORWAYS.map((c, i) => `<div class="pcell">${compose(resolve(K, { ...base, colorway: i }, { guard: false }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>` +
+    COLORWAYS.map((c, i) => `<div class="pcell">${draw(resolve(K, { ...base, colorway: i }, { guard: false }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>` +
     (K.proportions ? row('proportion', K.proportions.map((p, i) => [p.name, { proportion: i }])) : '') +
     (X ? row('accessory', X.accessories.map((a, i) => [a.name, { accessory: i + 1 }])) +
       row('decal', X.decals.map((d, i) => [d.name, { decalCount: 1, decalA: i }]), 'full') +
@@ -183,12 +185,12 @@ function renderParts() {
 function row(label: string, cells: [string, Record<string, number>][], mode: 'full' | 'avatar' = 'full') {
   const base = { head: 0, eyes: 0, mouth: 0, antenna: 0, body: 0, colorway: 6, proportion: 0, accessory: 0, decalCount: 0, decalA: 0, decalB: 0, mood: 0, panel: 7 };
   return `<div class="prow"><div class="plabel">${label}<br><span class="cap">${cells.length}</span></div><div class="pcells">` +
-    cells.map(([name, p]) => `<div class="pcell">${compose(resolve(K, { ...base, ...p }, { guard: false }), { size: 120, mode })}<div class="cap">${esc(name)}</div></div>`).join('') + `</div></div>`;
+    cells.map(([name, p]) => `<div class="pcell">${draw(resolve(K, { ...base, ...p }, { guard: false }), { size: 120, mode })}<div class="cap">${esc(name)}</div></div>`).join('') + `</div></div>`;
 }
 
 $<HTMLSelectElement>('#kit').onchange = (e) => {
   const u = new URL(location.href); const v = (e.target as HTMLSelectElement).value;
-  if (v === DEFAULT_KIT.name) u.searchParams.delete('kit'); else u.searchParams.set('kit', v);
+  if (v === UI_KIT.name) u.searchParams.delete('kit'); else u.searchParams.set('kit', v);
   location.href = u.toString();
 };
 

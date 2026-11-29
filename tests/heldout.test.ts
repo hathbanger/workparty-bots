@@ -2,13 +2,14 @@
 // can't be tuned to the fixed public samples. The seed is printed at the start of every run; replay a
 // failure with SEED=<n> npm test. Runs for every kit, released and draft.
 import { describe, expect, it } from 'vitest';
-import { compose, pickForId, resolve, type Pick } from '../src/generator';
+import { pickForId, resolve, type Pick } from '../src/generator';
 import { SLOTS, type Slot } from '../src/kit';
 import { KITS, type Kit } from '../src/kits';
 import { bbox, raster } from './raster';
 import { fullRaster } from './helpers';
 import { EYE_BOX, LEGIBILITY, MOUTH_BOX, ORNAMENT_BOX, edgeDensity, meanAbsDiff, stats, toAvatar } from './legibility-metrics';
 import { SEED, rng } from './seed';
+import { draw } from '../src/render';
 
 const randomPick = (kit: Kit, int: (n: number) => number): Pick => ({
   head: int(kit.parts.head.length), eyes: int(kit.parts.eyes.length), mouth: int(kit.parts.mouth.length),
@@ -31,7 +32,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
         const [a, b] = pairs[r.int(pairs.length)];
         const base = randomPick(kit, r.int);
         const pick = { ...base, [a]: r.int(kit.parts[a].length), [b]: r.int(kit.parts[b].length) };
-        const svg = compose(resolve(kit, pick, { guard: false }));
+        const svg = draw(resolve(kit, pick, { guard: false }));
         paletteOnly(svg, tag(pick));
         const bb = bbox(raster(svg));
         expect(bb.x0 >= 2 && bb.y0 >= 2 && bb.x1 <= 254 && bb.y1 <= 254, tag(pick)).toBe(true);
@@ -41,7 +42,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
       const r = rng(kit.version, 'full');
       for (let k = 0; k < 2000; k++) {
         const pick = randomPick(kit, r.int);
-        const svg = compose(resolve(kit, pick, { guard: false }));
+        const svg = draw(resolve(kit, pick, { guard: false }));
         paletteOnly(svg, tag(pick));
         if (k % 4 === 0) {
           const bb = bbox(raster(svg, 128));
@@ -53,7 +54,7 @@ for (const kit of KITS) describe(`held-out SEED=${SEED} · kit ${kit.name} (${ki
       const r = rng(kit.version, 'ids');
       for (let k = 0; k < 300; k++) {
         const id = r.id(), pick = pickForId(kit, id);
-        const full = compose(resolve(kit, pick)), avatar = compose(resolve(kit, pick), { mode: 'avatar' }); // ID path: guard on, as served
+        const full = draw(resolve(kit, pick)), avatar = draw(resolve(kit, pick), { mode: 'avatar' }); // ID path: guard on, as served
         paletteOnly(full, `${JSON.stringify(id)} ${tag(pick)}`); paletteOnly(avatar, `${JSON.stringify(id)} avatar`);
         const bb = bbox(raster(full, 128));
         expect(bb.x0 >= 1 && bb.y0 >= 1 && bb.x1 <= 127 && bb.y1 <= 127, `${JSON.stringify(id)} ${tag(pick)}`).toBe(true);

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KITS, RELEASED_KITS } from '../src/kits';
+import { KITS, RELEASED_KITS, getKit } from '../src/kits';
 import { renderSvg } from '../src/render';
 import { goldenCases } from './golden-cases';
 import { compareCase, readCases } from './golden-check';
@@ -25,9 +25,24 @@ for (const kit of RELEASED_KITS) {
   });
 }
 
+// Kit v3's pre-v4 bytes: the golden case list plus every mood on four ids, written at kit-v3-draft 5a1381d (before any
+// kit v4 code) into tests/fixtures/frozen-v3/. Kept after the v3 release because it pins the moods, which kits/v3/golden
+// (written at release, from the v4 branch) does not, and it proves the release froze the pre-v4 drawing.
+describe('frozen pre-v4 · kit v3 (tests/fixtures/frozen-v3, from 5a1381d)', () => {
+  const kit = getKit('v3', { includeDrafts: true })!, dir = 'tests/fixtures/frozen-v3', cases = readCases(dir);
+  it('is still a draft and the case list covers ID mode, both crops, crew mode and every mood', () => {
+    expect(kit.status).toBe('released');
+    expect(cases.length).toBeGreaterThanOrEqual(36 + 32);
+    expect(cases.some((c) => c.crop === 'avatar') && cases.some((c) => c.model !== undefined)).toBe(true);
+    expect(new Set(cases.map((c) => c.mood).filter(Boolean)).size).toBe(kit.extras!.moods.length);
+  });
+  it.each(cases.map((c) => [c.file, c] as const))('%s renders byte-identical', (_f, c) => {
+    expect(compareCase(kit, dir, c)).toBeNull();
+  });
+});
+
 describe('golden self-test (proves the comparison catches drift, on a scratch copy)', () => {
-  const kit = KITS[KITS.length - 1];
-  it(`a freshly written golden set for ${kit.name} matches, and a one-byte change is caught`, () => {
+  for (const kit of [KITS[KITS.length - 1], ...KITS.filter((k) => k.style === undefined).slice(-1)]) it(`a freshly written golden set for ${kit.name} matches, and a one-byte change is caught`, () => {
     const dir = mkdtempSync(join(tmpdir(), 'golden-'));
     try {
       const cases = goldenCases();
@@ -36,7 +51,9 @@ describe('golden self-test (proves the comparison catches drift, on a scratch co
       for (const c of readCases(dir)) expect(compareCase(kit, dir, c)).toBeNull();
       const victim = cases[3];
       const svg = renderSvg({ kit, ...victim }).svg;
-      writeFileSync(join(dir, victim.file), svg.replace('stroke-width="6"', 'stroke-width="5"'));
+      const changed = svg.replace(/stroke-width="(\d+)"/, (_m, w) => `stroke-width="${+w === 5 ? 6 : 5}"`);
+      expect(changed).not.toBe(svg);
+      writeFileSync(join(dir, victim.file), changed);
       expect(compareCase(kit, dir, victim)).toMatch(/differs from golden/);
       rmSync(join(dir, cases[0].file));
       expect(compareCase(kit, dir, cases[0])).toMatch(/missing/);

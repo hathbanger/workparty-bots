@@ -1,0 +1,55 @@
+{
+  "version": 4,
+  "status": "released",
+  "released": "2026-11-29",
+  "notes": "Tin Can Crew v4, the mob style (basquiat, generator src/styles/mob.ts 2026-11-29 09:33 MST, arm types src/styles/arms.ts 10:10 MST). A style kit: every id gets exactly its kit v3 robot (same hash, parts, colorway, proportion, accessory, decals, mood and key), drawn by the mob layer: a mob face for the mood, a mob hat in place of the v3 accessory slot, suit wardrobe, one of 11 arm types, props from a style hash of the robot key. Preview approved 09:32 MST; release asked for by Andrew 10:11 MST (via basquiat).",
+  "base": 3,
+  "style": {
+    "$comment": "Read by src/styles/mob.ts. weight 0.35 + lightFix: Andrew's pick (2026-11-29). antiBender applies to this kit only; v3 robots are unchanged.",
+    "id": "mob",
+    "weight": 0.35,
+    "lightFix": true,
+    "antiBender": {
+      "grayColorways": [
+        "pewter",
+        "chrome",
+        "matte"
+      ],
+      "roundedHeads": [
+        "tall-dome",
+        "bullet",
+        "squat-dome",
+        "trash-lid",
+        "capsule",
+        "bell-dome",
+        "dome-can",
+        "bell-jar",
+        "lightbulb",
+        "tall-narrow",
+        "sphere-neck"
+      ],
+      "roundTipAntennas": [
+        "ball-short",
+        "ball-tall",
+        "ball-collar",
+        "ball-bent",
+        "twin-balls",
+        "ball-ring",
+        "marigold-bulb"
+      ]
+    },
+    "noCigarHeads": [
+      "tall-can",
+      "trapezoid",
+      "two-tier",
+      "octo-nut",
+      "toaster",
+      "tall-dome",
+      "bullet",
+      "capsule",
+      "dome-can",
+      "tall-narrow",
+      "bell-jar"
+    ]
+  }
+}

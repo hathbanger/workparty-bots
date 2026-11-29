@@ -1,6 +1,7 @@
 // The one rendering entry point the API, the golden tests and the UI share.
-import { compose, picksForGroup, resolve, robotForCrew, robotForId, type Robot } from './generator';
+import { compose, picksForGroup, resolve, robotForCrew, robotForId, type ComposeOptions, type Robot } from './generator';
 import type { Kit } from './kits';
+import { composeMob } from './styles/mob';
 
 export type Crop = 'full' | 'avatar';
 export type RenderParams = {
@@ -31,5 +32,12 @@ export function robotFor(p: Omit<RenderParams, 'crop' | 'size'>): Robot {
  */
 export function renderSvg(p: RenderParams): { svg: string; robot: Robot } {
   const robot = robotFor(p);
-  return { robot, svg: compose(robot, { mode: p.crop, size: p.size, background: p.crop === 'avatar' }) };
+  return { robot, svg: draw(robot, { mode: p.crop, size: p.size, background: p.crop === 'avatar' }) };
+}
+/** Draws a resolved robot: the kit's render style for a style kit (kit v4: mob, at the kit's line weight and light fix),
+ *  else the plain composer (v1, v2, v3 bytes, untouched). */
+export function draw(robot: Robot, opts: ComposeOptions = {}): string {
+  const st = robot.kit.style;
+  if (st?.id === 'mob') return composeMob(robot, { ...opts, weight: st.weight, lightFix: st.lightFix });
+  return compose(robot, opts);
 }

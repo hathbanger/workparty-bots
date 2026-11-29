@@ -1,7 +1,7 @@
 // Kit loader. Every kit lives in kits/vN/ (kit.json + parts/<slot>/NN-id.svg) and is picked up by the
 // build-time registry (scripts/gen-registry.mjs), so adding a part or a colorway needs no code edits.
 import { FIXED_ROLES, PALETTE, ROLES, SLOTS, type Colorway, type Role, type Slot } from './kit';
-import type { EyeSocketsSource, HatsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodPaintSource, MoodSource, ProportionSource } from './kit-source';
+import type { ColorwaySource, EyeSocketsSource, HatsSource, HeadMeta, KitManifest, KitSource, LikenessGuard, MoodPaintSource, MoodSource, ProportionSource, StyleSource } from './kit-source';
 import { KIT_CONFIG, KIT_SOURCES } from './generated/registry';
 
 export type Part = {
@@ -11,6 +11,12 @@ export type Part = {
 };
 export type Kit = {
   version: number;
+  /** The version in the hash domain (wp-robot/v<hashVersion>/...). Equal to version, except for a style kit, which
+   *  hashes as its base kit so every id keeps the base kit's robot. */
+  hashVersion: number;
+  /** Style kits (v4+): the kit whose robots this kit draws, and the render style it draws them with. */
+  base?: Kit;
+  style?: StyleSource;
   /** "v1", "v2", ... the value of ?kit= */
   name: string;
   status: 'released' | 'draft';
@@ -71,7 +77,7 @@ export function parsePart(file: string, source: string): Part {
   return { slot: slot as Slot, id, name, file, order: Number(order), source, inner, since };
 }
 
-export function resolveColorway(c: KitSource['colorways'][number], where = '', palette: Record<string, string> = PALETTE): Colorway {
+export function resolveColorway(c: ColorwaySource, where = '', palette: Record<string, string> = PALETTE): Colorway {
   const roles = {} as Record<Role, string>;
   for (const r of ROLES) {
     const token = (FIXED_ROLES as Record<string, string>)[r] ?? c.roles[r];
@@ -89,8 +95,8 @@ function checkGuard(src: KitSource): LikenessGuard | undefined {
   const g = src.likenessGuard;
   if (!g) return undefined;
   const { $comment: _c, ...rest } = g as LikenessGuard & { $comment?: string };
-  for (const id of rest.grayColorways) if (!src.colorways.some((c) => c.id === id)) throw new Error(`kit v${src.version} likenessGuard: unknown colorway ${id}`);
-  if (src.colorways.every((c) => rest.grayColorways.includes(c.id))) throw new Error(`kit v${src.version} likenessGuard: every colorway is gray`);
+  for (const id of rest.grayColorways) if (!(src.colorways ?? []).some((c) => c.id === id)) throw new Error(`kit v${src.version} likenessGuard: unknown colorway ${id}`);
+  if ((src.colorways ?? []).every((c) => rest.grayColorways.includes(c.id))) throw new Error(`kit v${src.version} likenessGuard: every colorway is gray`);
   if (!rest.visorBannedPairs && !(rest.visorTallHeads && rest.visorBallAntennas)) throw new Error(`kit v${src.version} likenessGuard: needs visorBannedPairs or visorTallHeads + visorBallAntennas`);
   return rest;
 }
@@ -111,6 +117,8 @@ function ordered<T extends { id: string; file: string }>(version: number, slot: 
 const MANIFEST_SLOT: Record<string, keyof NonNullable<KitSource['manifest']>> = { head: 'head', eyes: 'eyes', mouth: 'mouth', antenna: 'antenna', body: 'body' };
 
 export function buildKit(src: KitSource): Kit {
+  if (!src.colorways) throw new Error(`kit v${src.version}: kit.json has no colorways`);
+  const colorwaysSrc = src.colorways;
   const parsed = src.parts.map((p) => parsePart(p.file, p.source)).sort((a, b) => a.file.localeCompare(b.file));
   for (const p of parsed) if (!p.file.startsWith(`kits/v${src.version}/`)) throw new Error(`${p.file} is not in kit v${src.version}`);
   const all = parsed.filter((p) => (SLOTS as readonly string[]).includes(p.slot));
@@ -167,9 +175,9 @@ export function buildKit(src: KitSource): Kit {
     if (!p0 || p0.sx !== 1 || p0.sy !== 1) throw new Error(`kit v${src.version}: proportions[0] must be the identity (sx 1, sy 1)`);
   }
   return {
-    version: src.version, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes,
+    version: src.version, hashVersion: src.version, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes,
     palette, paletteHex: new Set(Object.values(palette)),
-    colorways: src.colorways.map((c) => resolveColorway(c, `kit v${src.version} `, palette)), parts, all,
+    colorways: colorwaysSrc.map((c) => resolveColorway(c, `kit v${src.version} `, palette)), parts, all,
     bodyPool: all.filter((p) => p.slot === 'body'),
     likenessGuard: checkGuard(src),
     manifest: man, neutrals, proportions: src.proportions, headMeta: src.headMeta,
@@ -177,8 +185,31 @@ export function buildKit(src: KitSource): Kit {
   };
 }
 
+/** A style kit: the base kit's robots (same hash domain, parts, colorways, modifiers and keys), drawn with `style`. */
+export function deriveStyleKit(base: Kit, src: KitSource): Kit {
+  if (!src.style) throw new Error(`kit v${src.version}: a kit with "base" needs a "style"`);
+  if (src.parts.length) throw new Error(`kit v${src.version}: a style kit has no part files of its own (it draws kit v${base.version}'s parts)`);
+  if (base.base) throw new Error(`kit v${src.version}: base kit v${base.version} is itself a style kit`);
+  if (src.style.id !== 'mob') throw new Error(`kit v${src.version}: unknown style "${src.style.id}"`);
+  const ids = (slot: 'head' | 'antenna') => new Set(base.all.filter((p) => p.slot === slot).map((p) => p.id));
+  const ab = src.style.antiBender;
+  for (const c of ab.grayColorways) if (!base.colorways.some((x) => x.id === c)) throw new Error(`kit v${src.version} style.antiBender: no colorway "${c}" in kit v${base.version}`);
+  for (const h of [...ab.roundedHeads, ...src.style.noCigarHeads]) if (!ids('head').has(h)) throw new Error(`kit v${src.version} style: no head "${h}" in kit v${base.version}`);
+  for (const a of ab.roundTipAntennas) if (!ids('antenna').has(a)) throw new Error(`kit v${src.version} style.antiBender: no antenna "${a}" in kit v${base.version}`);
+  if (base.parts.antenna.every((p) => ab.roundTipAntennas.includes(p.id))) throw new Error(`kit v${src.version} style.antiBender: every antenna is round-tipped`);
+  return { ...base, version: src.version, hashVersion: base.hashVersion, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes, base, style: src.style };
+}
+function buildAll(sources: KitSource[]): Kit[] {
+  const plain = sources.filter((s) => s.base === undefined).map(buildKit);
+  const styled = sources.filter((s) => s.base !== undefined).map((s) => {
+    const base = plain.find((k) => k.version === s.base);
+    if (!base) throw new Error(`kit v${s.version}: base kit v${s.base} not found`);
+    return deriveStyleKit(base, s);
+  });
+  return [...plain, ...styled].sort((a, b) => a.version - b.version);
+}
 /** Every kit in kits/, released and draft, oldest first. */
-export const KITS: Kit[] = KIT_SOURCES.map(buildKit).sort((a, b) => a.version - b.version);
+export const KITS: Kit[] = buildAll(KIT_SOURCES);
 export const KIT_SETTINGS = KIT_CONFIG;
 /** Released kits: frozen by kits/lock.json and their golden SVGs. */
 export const RELEASED_KITS = KITS.filter((k) => k.status === 'released');
@@ -191,6 +222,8 @@ export const SERVED_KITS = KITS.filter((k) => k.status === 'released' || KIT_CON
  */
 export const DEFAULT_KIT: Kit = KITS.find((k) => k.name === KIT_CONFIG.defaultKit)!;
 if (!DEFAULT_KIT) throw new Error(`kits/config.json defaultKit ${KIT_CONFIG.defaultKit} not found`);
+/** The kit the generator page shows without ?kit= (kits/config.json uiKit). Page only: the API default stays DEFAULT_KIT. */
+export const UI_KIT: Kit = KITS.find((k) => k.name === KIT_CONFIG.uiKit) ?? DEFAULT_KIT;
 export const LATEST_KIT: Kit = SERVED_KITS[SERVED_KITS.length - 1] ?? DEFAULT_KIT;
 
 /** Look up a kit by "v1" / "1" / "v2" among the served kits (or all kits with includeDrafts). */

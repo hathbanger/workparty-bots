@@ -1,7 +1,8 @@
 {
   "version": 3,
-  "status": "draft",
-  "notes": "Tin Can Crew v3 DRAFT (basquiat, port-v3 export 2026-11-28 22:30 MST, polish re-sync 23:03 MST): 16 heads, 5 proportions, 11 accessories (+none), 0-2 decals, 8 moods, opt-in group mode. Hash order comes from manifest below, not from file names. Parts keep data-kit = the kit that introduced them.",
+  "status": "released",
+  "released": "2026-11-29",
+  "notes": "Tin Can Crew v3 (basquiat, port-v3 export 2026-11-28 22:30 MST, polish re-sync 23:03 MST): 16 heads, 5 proportions, 11 accessories (+none), 0-2 decals, 8 moods, opt-in group mode. Hash order comes from manifest below, not from file names. Parts keep data-kit = the kit that introduced them. Released 2026-11-29 with kit v4, which draws these parts (Andrew via basquiat, 10:11 MST).",
   "palette": {
     "tomato": "#E8492F",
     "tomatoShade": "#B8331F",

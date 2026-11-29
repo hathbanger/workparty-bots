@@ -3,11 +3,16 @@ export type ColorwaySource = { id: string; name: string; roles: Record<string, s
 export type KitSource = {
   version: number;
   status: 'released' | 'draft';
+  /** Style kit (kit v4+): draws the robots of kit `base` (same hash, parts, colorways and modifiers) through a render
+   *  style. Such a kit has no parts folder of its own; everything except the drawing comes from the base kit. */
+  base?: number;
+  style?: StyleSource;
   released?: string;
   notes?: string;
   /** Extra palette tokens this kit adds to the base palette in src/kit.ts (token -> #RRGGBB). */
   palette?: Record<string, string>;
-  colorways: ColorwaySource[];
+  /** Required, except in a style kit (which uses its base kit's colorways). */
+  colorways?: ColorwaySource[];
   /** Optional likeness guard (kit v2+), applied deterministically when a robot is resolved. */
   likenessGuard?: LikenessGuard;
   /** Hash order per slot (kit v3+). Without it, a slot's hash order is file-name order. */
@@ -39,6 +44,20 @@ export type KitManifest = {
   decals?: string[];
   moods?: string[];
 };
+/** A style kit's render style (kit v4: "mob"). Data the style layer reads; the drawing code is src/styles/. */
+export type StyleSource = {
+  $comment?: string;
+  id: 'mob';
+  /** Line weight (1 = the original heavy mob lines). */
+  weight: number;
+  /** Heavier outer edge around light fills, firmer ink edge on ink tubes. */
+  lightFix: boolean;
+  /** Anti-Bender rule: a gray, rounded head never shows a round-tip antenna (the antenna steps forward in the base
+   *  kit's antenna order until it is not round-tipped). Style kits only; the base kit's robots are unchanged. */
+  antiBender: { grayColorways: string[]; roundedHeads: string[]; roundTipAntennas: string[] };
+  /** Heads that never get a cigar (besides gray and visor robots). */
+  noCigarHeads: string[];
+};
 export type ProportionSource = { id: string; name: string; sx: number; sy: number };
 export type HeadMeta = {
   hw: number; top: number; earHw?: number; seat?: number; brow?: number; cheek?: number; sx?: number[];
@@ -66,7 +85,9 @@ export type MoodSource = {
   pose?: { barrel?: string; trash?: string };
 };
 /** kits/config.json */
-export type KitConfig = { defaultKit: string; serveDrafts: boolean };
+/** defaultKit: the API kit for requests without ?kit= (frozen once on main). uiKit: the kit the generator page shows without
+ *  ?kit= (page only; defaults to defaultKit). */
+export type KitConfig = { defaultKit: string; uiKit: string; serveDrafts: boolean };
 export type LikenessGuard = {
   $comment?: string;
   /** Eyes parts whose id starts with this are visors. */
