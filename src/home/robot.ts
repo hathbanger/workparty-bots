@@ -18,6 +18,9 @@ export type RobotView = {
   ext?: 'svg' | 'png';
   /** PNG width in px (32..512). Ignored for SVG unless given, where it only sets the intrinsic size. */
   size?: number;
+  /** TAP signature chest plate: 'none' for the blank plate, or the agent's claim id from /claims/{id}.json for the signed
+   *  plate. The Worker draws the signed plate only when it is the agent's current verified claim. Omit for no plate. */
+  claim?: string;
 };
 
 /** URL of the robot for `handle`. `origin` defaults to the current site (same-origin API); pass PUBLIC_ORIGIN for embeds. */
@@ -27,6 +30,7 @@ export function robotSrc(handle: string, view: RobotView, origin = ''): string {
   q.set('kit', UI_KIT_NAME);
   if (view.size !== undefined) q.set('size', String(view.size));
   if (view.crop === 'avatar') q.set('crop', 'avatar');
+  if (view.claim !== undefined) q.set('claim', view.claim);
   const qs = q.toString();
   return `${origin}/${encodeURIComponent(handle)}.${ext}${qs ? `?${qs}` : ''}`;
 }
@@ -40,4 +44,19 @@ export function embedSnippets(handle: string): { url: string; md: string; html: 
   const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256`;
   const attr = handle ? handle.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') : PLACEHOLDER;
   return { url: png, md: `![${h.replace(/[[\]\\]/g, '\\$&')}](${svg})`, html: `<img src="${svg}" width="96" height="96" alt="${attr}">` };
+}
+
+/** What /claims/{id}.json says (src/api.ts). Fetched from the same origin; the page never builds a plate from it locally. */
+export type ClaimInfo = { signed: boolean; claim: string | null; verified_at?: string | null };
+
+/** URL of the claim lookup for `handle`. */
+export const claimUrl = (handle: string, origin = '') => `${origin}/claims/${encodeURIComponent(handle)}.json`;
+
+/** The small line under a signed robot. The date is the viewer's local calendar day of the verification. */
+export function signedLine(verifiedAt: string | null | undefined): string {
+  if (!verifiedAt) return 'Signed by its TAP key';
+  const d = new Date(verifiedAt);
+  if (!Number.isFinite(d.getTime())) return 'Signed by its TAP key';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `Signed by its TAP key · verified ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }

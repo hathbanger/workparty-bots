@@ -3,11 +3,14 @@
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
 import resvgWasm from '@resvg/resvg-wasm/index_bg.wasm';
 import { handle } from '../src/api';
+import { workpartyClaimLookup, type ClaimLookup } from '../src/claims';
 import { UI } from './generated/ui';
 
 type Env = { COMMIT?: string };
 
 let ready: Promise<void> | undefined;
+// One lookup per isolate (memoized claims), backed by the Cache API on the custom domain (a no-op on workers.dev).
+let claims: ClaimLookup | undefined;
 const init = () => (ready ??= initWasm(resvgWasm as unknown as WebAssembly.Module));
 
 function rasterize(svg: string, size: number): Uint8Array {
@@ -38,14 +41,15 @@ export default {
     const page = UI[url.pathname === '/' ? '/index.html' : url.pathname];
     if (page && (req.method === 'GET' || req.method === 'HEAD')) return servePage(url.pathname, page, req.method);
     const isPng = url.pathname.endsWith('.png');
-    // Cache rendered PNGs at the edge; the output is pure, so a cached copy is always correct.
+    // Cache rendered PNGs at the edge; the output is pure (a ?claim= response carries its own short Cache-Control), so a cached copy is always correct.
     const cache = (caches as unknown as { default: Cache }).default;
     if (isPng && req.method === 'GET' && !req.headers.has('If-None-Match')) {
       const hit = await cache.match(req);
       if (hit) return hit;
     }
     if (isPng) await init();
-    const res = await handle(req, { rasterize, commit: env.COMMIT });
+    claims ??= workpartyClaimLookup({ cache });
+    const res = await handle(req, { rasterize, commit: env.COMMIT, lookupClaim: claims });
     if (isPng && req.method === 'GET' && res.status === 200) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   },

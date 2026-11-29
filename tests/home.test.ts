@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from '../src/home/content';
-import { MAX_HANDLE_LENGTH, PUBLIC_ORIGIN, embedSnippets, robotSrc } from '../src/home/robot';
+import { MAX_HANDLE_LENGTH, PUBLIC_ORIGIN, claimUrl, embedSnippets, robotSrc, signedLine } from '../src/home/robot';
 import { MAX_ID_LENGTH } from '../src/render';
 import { UI_KIT_NAME } from '../src/generated/ui-kit';
 import { DEFAULT_KIT, UI_KIT } from '../src/kits';
@@ -54,6 +54,26 @@ describe('home page robot URLs', () => {
   });
 });
 
+describe('home page signature plate', () => {
+  it('asks for the plate only with an explicit claim, on the page kit', () => {
+    expect(robotSrc('goozeman', { crop: 'full', claim: 'none' })).toBe('/goozeman.svg?kit=v5&claim=none');
+    expect(robotSrc('goozeman', { crop: 'avatar', size: 96, claim: '0123456789ab' })).toBe('/goozeman.svg?kit=v5&size=96&crop=avatar&claim=0123456789ab');
+    expect(robotSrc('goozeman', { crop: 'full' })).toBe('/goozeman.svg?kit=v5');
+    expect(claimUrl('a b/c')).toBe('/claims/a%20b%2Fc.json');
+    expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
+    // Examples and 'New robot' handles are unsigned: blank plate, no lookup.
+    expect(main).toContain("mode === 'live' ? await lookupClaim(handle) : { signed: false, claim: null }");
+  });
+  it("shows 'Signed by its TAP key · verified <date>' in the viewer's own time zone", () => {
+    const at = '2026-11-20T03:30:00.000Z', d = new Date(at), p = (n: number) => String(n).padStart(2, '0');
+    expect(signedLine(at)).toBe(`Signed by its TAP key · verified ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`);
+    expect(signedLine(null)).toBe('Signed by its TAP key');
+    expect(signedLine('nope')).toBe('Signed by its TAP key');
+    expect(html).toContain('id="sig-line"');
+    expect(html).toContain('id="unsigned-line"');
+  });
+});
+
 describe('home page copy', () => {
   it('uses the Visa CLI commands and prompt exactly as in setup.md', () => {
     expect(VISA_CLI_COMMANDS).toEqual(["bash -o pipefail -c 'curl -fsSL https://app.visacli.sh/cli | bash'", 'visa connect <client>']);
@@ -89,8 +109,8 @@ describe('home page New robot button', () => {
   it('wires the button in main.ts without writing into the typed input or inventing image URLs', () => {
     expect(main).toContain("from './handle'");
     expect(main).toContain('randomHandle()');
-    expect(main).toContain("robotSrc(handle, { crop: 'full' })");
-    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) })");
+    expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
+    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim })");
     expect(main).toContain("newRobot.addEventListener('click'");
     // Clicking New robot must not assign to the input; only the initial URL id does.
     const assignments = [...main.matchAll(/input\.value\s*=/g)];

@@ -2,10 +2,16 @@
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
 import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
-import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, type Crop } from './render';
+import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsPlate, type Crop } from './render';
+import { CLAIM_ID, type ClaimLookup, type ClaimResult } from './claims';
+import type { Signature } from './styles/signature';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
-export type ApiContext = { rasterize: Rasterize; commit?: string };
+export type ApiContext = {
+  rasterize: Rasterize; commit?: string;
+  /** Verified TAP claim lookup (src/claims.ts). Without it every ?claim= draws the blank plate (unavailable). */
+  lookupClaim?: ClaimLookup;
+};
 
 /**
  * The notes /kits.json serves. Released kit.json files are frozen byte for byte (kits/lock.json), so kits v1 and v2 keep
@@ -16,10 +22,14 @@ export const servedNotes = (k: Kit) => k.notes?.replace(/^Tin Can Crew\b/, 'Work
 export const IMMUTABLE = 'public, max-age=31536000, immutable';
 /** Draft (preview) kits can still change, so their images get a short cache and no immutable. */
 export const DRAFT_CACHE = 'public, max-age=300';
+/** ?claim=latest follows the agent's claim, so it is reused for the claim lookup TTL only. */
+export const CLAIM_LATEST_CACHE = 'public, max-age=300';
+/** A ?claim=<id> that is not the agent's current claim (stale, made up, unverified, lookup failed): blank plate, briefly. */
+export const CLAIM_MISMATCH_CACHE = 'public, max-age=60';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Robot-Claim, X-Robot-Claim-Id',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -39,7 +49,9 @@ function json(body: unknown, cache = 'public, max-age=300'): Response {
   return new Response(JSON.stringify(body, null, 2) + '\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
 }
 
-export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string };
+/** ?claim=: 'none' (blank plate), 'latest' (current claim) or a 12-hex claim id. Absent: no plate. */
+export type ClaimParam = 'none' | 'latest' | { id: string };
+export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; claim?: ClaimParam };
 
 /** Parse and validate an image request. Returns a Response for client errors. */
 export function parseImageRequest(url: URL): ParsedImage | Response | null {
@@ -64,7 +76,31 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
   if ((model === undefined) !== (role === undefined)) return error(400, 'model and role must be given together');
   if (model !== undefined && (model.length > MAX_ID_LENGTH || role!.length > MAX_ID_LENGTH)) return error(400, `model and role must be at most ${MAX_ID_LENGTH} characters`);
 
-  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role };
+  let claim: ClaimParam | undefined;
+  const rawClaim = q.get('claim');
+  if (rawClaim !== null) {
+    if (rawClaim === 'none' || rawClaim === 'latest') claim = rawClaim;
+    else if (CLAIM_ID.test(rawClaim)) claim = { id: rawClaim };
+    else return error(400, 'claim must be "none", "latest" or a 12-character claim id from /claims/{id}.json');
+    if (model !== undefined) return error(400, 'claim cannot be combined with model and role');
+  }
+  // Only the explicit opt-in params change the drawing; key/sig/fingerprint params are ignored like any unknown param.
+  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, claim };
+}
+
+const signatureOf = (r: ClaimResult): Signature | null => (r.kind === 'signed' ? { fingerprint: r.claim.fingerprint, signedAt: r.claim.verifiedAt ?? undefined } : null);
+
+/** GET /claims/{id}.json: the agent's verified TAP claim as the page and embeds use it (looked up, never from the URL). */
+async function claimJson(rawId: string, ctx: ApiContext): Promise<Response> {
+  let id: string;
+  try { id = decodeURIComponent(rawId); } catch { return error(400, 'id is not valid percent-encoding'); }
+  if (id.length > MAX_ID_LENGTH) return error(400, `id must be at most ${MAX_ID_LENGTH} characters`);
+  const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(id) : { kind: 'unavailable' };
+  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=v5&claim=${claim}`;
+  if (r.kind === 'signed') {
+    return json({ id, signed: true, claim: r.claim.claim, agent: r.claim.agent, handle: r.claim.handle, key_fingerprint: r.claim.fingerprint, verified_at: r.claim.verifiedAt, image: img(r.claim.claim), source: 'https://workparty.dev/v1/agents/{id}/tap-claim' });
+  }
+  return json({ id, signed: false, claim: null, ...(r.kind === 'unavailable' ? { unavailable: true } : {}), image: img('none') }, r.kind === 'unavailable' ? 'public, max-age=30' : CLAIM_LATEST_CACHE);
 }
 
 export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
@@ -86,6 +122,9 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
     });
   }
 
+  const cm = url.pathname.match(/^\/claims\/(.+)\.json$/);
+  if (cm) return claimJson(cm[1], ctx);
+
   const parsed = parseImageRequest(url);
   if (parsed === null) return error(404, 'not found: try /{id}.svg or /{id}.png');
   if (parsed instanceof Response) return parsed;
@@ -93,7 +132,33 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   const kit = parsed.kitName === undefined ? DEFAULT_KIT : getKit(parsed.kitName);
   if (!kit) return error(404, `unknown kit "${parsed.kitName}" (available: ${SERVED_KITS.map((k) => k.name).join(', ')})`);
 
-  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role });
+  // Signature plate (opt-in). The marks only ever come from a claim looked up on workparty.dev.
+  let plate: Signature | null | undefined;
+  let cache = kit.status === 'released' ? IMMUTABLE : DRAFT_CACHE;
+  const claimHeaders: Record<string, string> = {};
+  if (parsed.claim !== undefined) {
+    if (!supportsPlate(kit)) return error(400, `claim needs ?kit=v5 (the signature plate is drawn over kit v5; got kit ${kit.name})`);
+    if (parsed.claim === 'none') { plate = null; claimHeaders['X-Robot-Claim'] = 'none'; }
+    else {
+      const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(parsed.id) : { kind: 'unavailable' };
+      const status = r.kind === 'signed' ? 'verified' : r.kind;
+      if (r.kind === 'signed') claimHeaders['X-Robot-Claim-Id'] = r.claim.claim;
+      if (parsed.claim === 'latest') {
+        plate = signatureOf(r);
+        claimHeaders['X-Robot-Claim'] = status;
+        cache = kit.status === 'released' ? CLAIM_LATEST_CACHE : DRAFT_CACHE;
+      } else if (r.kind === 'signed' && r.claim.claim === parsed.claim.id) {
+        plate = signatureOf(r);
+        claimHeaders['X-Robot-Claim'] = 'verified';
+      } else {
+        plate = null;
+        claimHeaders['X-Robot-Claim'] = r.kind === 'signed' ? 'mismatch' : status;
+        cache = CLAIM_MISMATCH_CACHE;
+      }
+    }
+  }
+
+  const { svg, robot } = renderSvg({ kit, id: parsed.id, crop: parsed.crop, size: parsed.size, model: parsed.model, role: parsed.role, plate });
   const body = (parsed.ext === 'svg' ? enc.encode(svg) : ctx.rasterize(svg, parsed.size)) as Uint8Array<ArrayBuffer>;
   const etag = await etagFor(body);
   const headers: Record<string, string> = {
@@ -101,8 +166,9 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
     'Content-Type': parsed.ext === 'svg' ? 'image/svg+xml' : 'image/png',
     // Released kits are frozen (kits/lock.json + golden SVGs), so their responses are immutable, including
     // default-kit ones: the default kit is released and can never change on main (check-kits). Drafts are previews.
-    'Cache-Control': kit.status === 'released' ? IMMUTABLE : DRAFT_CACHE,
+    'Cache-Control': cache,
     'X-Robot-Kit-Status': kit.status,
+    ...claimHeaders,
     ETag: etag,
     'X-Robot-Kit': kit.name,
     'X-Robot-Key': robot.key,

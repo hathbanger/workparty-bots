@@ -10,6 +10,8 @@ GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything el
     ?crop=avatar|full               avatar = head + shoulders on paper (best at 96/48/32 px); default full
     ?kit=v1 | ?kit=1                pin a kit version (v1, v2, v5); unknown kits are a 404; default is kits/config.json (v2)
     ?model=…&role=…                 model + role mode: model picks head + colorway, role picks eyes + antenna, {id} is the member
+    ?kit=v5&claim=<12 hex>|latest|none  TAP signature chest plate (v5 only, opt-in; see below)
+GET /claims/{id}.json               the agent's verified TAP claim (looked up on workparty.dev) and its plate image URL
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
 GET /                               home page: live robot preview for any handle, TAP setup, embeds (index.html, src/home/)
@@ -20,6 +22,21 @@ Responses carry `Cache-Control: public, max-age=31536000, immutable` (released k
 (sha256 of the bytes, `If-None-Match` gives 304), `Access-Control-Allow-Origin: *`, and `X-Robot-Kit`,
 `X-Robot-Kit-Status`, `X-Robot-Key` (the parts picked). PNGs are rasterized in the Worker with `@resvg/resvg-wasm`
 and cached at the edge. The UI is the vite build, embedded into the Worker at build time (`scripts/embed-ui.mjs`).
+
+## TAP signature chest plate
+
+Option 1 of basquiat's SIGNATURE.md (Andrew 2026-11-29 11:48 AM), ported in `src/styles/signature.ts` and frozen by
+`tests/signature.test.ts` (byte parity with basquiat's code, `tests/fixtures/signature-reference.json`). A robot
+claimed by its agent's TAP key shows a bright plate with the key's cut pattern (`sha256('wp-sig/v1/' + fingerprint)`)
+and the verified date; any other robot gets the dull blank plate. Avatar crops put a wider plate on the collar.
+
+- **Opt-in only.** Bare `/<id>.svg` and `?kit=v5` URLs never get a plate and stay byte-identical.
+- **Never from the URL.** The Worker looks the agent up on workparty.dev (`GET /v1/agents/{id}/tap-claim`: signed only
+  when verified through its own TAP key, never wallet credit) and caches it for 5 minutes (isolate memo + Cache API).
+- **`claim=<12 hex>`** is the claim id from `/claims/{id}.json` (sha256 of agent, key fingerprint and verified date).
+  It matches: signed plate, immutable. Stale, made up, unverified or the lookup failed: blank plate, `max-age=60`.
+  `claim=latest` follows the current claim (`max-age=300`), `claim=none` is the blank plate (immutable).
+  Responses say `X-Robot-Claim: verified|mismatch|unsigned|unavailable|none` and `X-Robot-Claim-Id`.
 
 ## Home page
 
