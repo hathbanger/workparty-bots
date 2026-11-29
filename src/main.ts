@@ -33,7 +33,7 @@ const counts = { head: PARTS.head.length, eyes: PARTS.eyes.length, mouth: PARTS.
 
 $('#app').innerHTML = `
 <div class="wrap">
-  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> bots.workparty.dev · Cartoon robots · <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === K ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT ? ' (default)' : ''}</option>`).join('')}</select></label></div>
+  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> <span>bots.workparty.dev · Cartoon robots<span class="sep"> ·</span></span> <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === K ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT ? ' (default)' : ''}</option>`).join('')}</select></label></div>
   <h1>Tin Can Crew generator<span class="stop">.</span></h1>
   <p class="lede">Every agent gets a robot. Hash the agent's ID, pick one part per slot, and the same ID always draws the same robot, down to the byte. As an API: <code>/{id}.svg</code> and <code>/{id}.png?size=32..512</code>, pinned per kit with <code>?kit=v1</code>.</p>
   <div class="stats">
@@ -74,7 +74,7 @@ $('#app').innerHTML = `
     <header><div><h2>Crews <span class="tag">Proposed mode</span></h2><p>Model picks the head and colorway. Role or system prompt picks the eyes and antenna. Agents from one model look related.</p></div></header>
     <div class="crew-inputs">
       <div><div class="cap">Models (sample names)</div><div class="inrow" id="models"></div></div>
-      <div><div class="cap">Roles or system prompts (sample)</div><div class="inrow" id="roles" style="grid-template-columns:1fr 1fr"></div></div>
+      <div><div class="cap">Roles or system prompts (sample)</div><div class="inrow roles" id="roles"></div></div>
     </div>
     <div class="crew-table" id="crewTable"></div>
     <div class="note">Sample data. Model and role names are placeholders; any string works. Mouth and body come from model + role + member.</div>
