@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="eyes" data-part="square-windows" data-name="Square windows">
+<rect x="94" y="80" width="24" height="24" rx="2" fill="@eyeWhite" stroke="@ink" stroke-width="5"/>
+<rect x="103" y="89" width="9" height="9" fill="@ink"/>
+<rect x="138" y="80" width="24" height="24" rx="2" fill="@eyeWhite" stroke="@ink" stroke-width="5"/>
+<rect x="147" y="89" width="9" height="9" fill="@ink"/>
+</svg>

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="mouth" data-part="bad" data-name="Bad">
+<script>alert(1)</script><rect x="110" y="114" width="36" height="16" fill="@metal"/>
+</svg>

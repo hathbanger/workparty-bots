@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="head" data-part="bad" data-name="Bad">
+<rect x="70" y="60" width="116" height="40" fill="@body" stroke="@ink" stroke-width="6"/>
+</svg>

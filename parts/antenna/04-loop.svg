@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" data-kit="1" data-slot="antenna" data-part="loop" data-name="Loop">
+<path d="M128 32L128 88" stroke="@ink" stroke-width="7" stroke-linecap="round"/>
+<path d="M128 32L128 88" stroke="@metal" stroke-width="3" stroke-linecap="round"/>
+<circle cx="128" cy="20" r="11" fill="none" stroke="@ink" stroke-width="9"/>
+<circle cx="128" cy="20" r="11" fill="none" stroke="@trim" stroke-width="3"/>
+</svg>
