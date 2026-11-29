@@ -2,13 +2,19 @@
 // URL: it looks the agent up on workparty.dev (GET /v1/agents/{id}/tap-claim, hathbanger/workparty), which says
 // signed=true only for an agent verified through its own TAP key (never wallet credit), and caches the answer.
 //
-// URL scheme (opt-in; bare /<id>.svg and ?kit=v5 URLs never change):
-//   ?kit=v5&claim=none     the dull blank plate. Pure, so immutable.
-//   ?kit=v5&claim=<12 hex> the signed plate when <12 hex> is the agent's current claim id (claimIdFor below), so the URL
-//                          is tied to the exact key and verified date and can be cached immutable. Anything else (a
-//                          stale or made-up id, an unverified agent, a failed lookup) draws the blank plate with a
-//                          short cache. A forged plate is impossible: the marks come only from the looked-up claim.
-//   ?kit=v5&claim=latest   whatever the agent's claim is now, short cache, for embeds that follow the claim.
+// URL scheme (opt-in; bare /<id>.svg and ?kit=v5 URLs never change). Every plate URL carries the plate drawing version
+// pv=PLATE_VERSION (src/plate-version.ts), currently 2 (color chips):
+//   ?kit=v5&claim=none&pv=2     the unlit tray (unsigned). Pure, so immutable.
+//   ?kit=v5&claim=<12 hex>&pv=2 the signed plate when <12 hex> is the agent's current claim id (claimIdFor below), so the
+//                               URL is tied to the exact key, verified date and plate version and can be cached
+//                               immutable. Anything else (a stale or made-up id, an unverified agent, a failed lookup)
+//                               draws the unlit tray with a short cache. A forged plate is impossible: the marks come
+//                               only from the looked-up claim.
+//   ?kit=v5&claim=latest&pv=2   whatever the agent's claim is now, short cache, for embeds that follow the claim.
+// Old plate URLs (no pv, from the v1 barcode plate) never get a barcode again: claim=latest follows the claim as before
+// (now drawn with chips), and claim=none or claim=<old id> draw the unlit tray with a short cache (X-Robot-Claim: stale-url).
+import { PLATE_VERSION } from './plate-version';
+
 export const WORKPARTY_ORIGIN = 'https://workparty.dev';
 /** How long a looked-up claim (signed or unsigned) is reused, in seconds. */
 export const CLAIM_TTL = 300;
@@ -24,10 +30,11 @@ export type ClaimResult = { kind: 'signed'; claim: VerifiedClaim } | { kind: 'un
 export type ClaimLookup = (ref: string) => Promise<ClaimResult>;
 
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
-/** The claim id in the URL: the first 12 hex of sha256('wp-claim/v1/' + agent + '/' + fingerprint + '/' + verified_at).
- *  A new key, a new verified date or another agent gives a new id (and a new image URL). */
-export async function claimIdFor(agent: string, fingerprint: string, verifiedAt: string | null): Promise<string> {
-  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`wp-claim/v1/${agent}/${fingerprint}/${verifiedAt ?? ''}`));
+/** The claim id in the URL: the first 12 hex of sha256('wp-claim/v<PLATE_VERSION>/' + agent + '/' + fingerprint + '/' +
+ *  verified_at). A new key, a new verified date, another agent or a new plate drawing gives a new id (and a new image
+ *  URL). v1 ids (the barcode plate) never match again. */
+export async function claimIdFor(agent: string, fingerprint: string, verifiedAt: string | null, plateVersion = PLATE_VERSION): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`wp-claim/v${plateVersion}/${agent}/${fingerprint}/${verifiedAt ?? ''}`));
   return hex(d).slice(0, 12);
 }
 

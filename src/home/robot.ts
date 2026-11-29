@@ -6,6 +6,7 @@
 // A bare /<id>.svg still means defaultKit (v2) and is cached immutable for a year, so the page never relies on it:
 // moving uiKit gives every image (and every embed snippet) a new URL instead of a stale cached one.
 import { UI_KIT_NAME } from '../generated/ui-kit';
+import { PLATE_VERSION } from '../plate-version';
 
 /** Where people embed robots from. Snippets always point here, even when the page is served by a preview Worker. */
 export const PUBLIC_ORIGIN = 'https://bots.workparty.dev';
@@ -30,7 +31,7 @@ export function robotSrc(handle: string, view: RobotView, origin = ''): string {
   q.set('kit', UI_KIT_NAME);
   if (view.size !== undefined) q.set('size', String(view.size));
   if (view.crop === 'avatar') q.set('crop', 'avatar');
-  if (view.claim !== undefined) q.set('claim', view.claim);
+  if (view.claim !== undefined) { q.set('claim', view.claim); q.set('pv', String(PLATE_VERSION)); }
   const qs = q.toString();
   return `${origin}/${encodeURIComponent(handle)}.${ext}${qs ? `?${qs}` : ''}`;
 }

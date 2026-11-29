@@ -4,6 +4,7 @@ import { slotCounts, totalCombinations } from './generator';
 import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
 import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsPlate, type Crop } from './render';
 import { CLAIM_ID, type ClaimLookup, type ClaimResult } from './claims';
+import { PLATE_VERSION } from './plate-version';
 import type { Signature } from './styles/signature';
 
 export type Rasterize = (svg: string, size: number) => Uint8Array;
@@ -29,7 +30,7 @@ export const CLAIM_MISMATCH_CACHE = 'public, max-age=60';
 const ERROR_CACHE = 'public, max-age=300';
 const BASE_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Robot-Claim, X-Robot-Claim-Id',
+  'Access-Control-Expose-Headers': 'ETag, X-Robot-Kit, X-Robot-Kit-Status, X-Robot-Key, X-Robot-Claim, X-Robot-Claim-Id, X-Robot-Plate',
   'X-Content-Type-Options': 'nosniff',
 };
 
@@ -49,9 +50,13 @@ function json(body: unknown, cache = 'public, max-age=300'): Response {
   return new Response(JSON.stringify(body, null, 2) + '\n', { headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache } });
 }
 
-/** ?claim=: 'none' (blank plate), 'latest' (current claim) or a 12-hex claim id. Absent: no plate. */
+/** ?claim=: 'none' (unlit tray), 'latest' (current claim) or a 12-hex claim id. Absent: no plate. */
 export type ClaimParam = 'none' | 'latest' | { id: string };
-export type ParsedImage = { id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; claim?: ClaimParam };
+export type ParsedImage = {
+  id: string; ext: 'svg' | 'png'; kitName?: string; crop: Crop; size: number; model?: string; role?: string; claim?: ClaimParam;
+  /** ?pv= (plate drawing version) is current. False for an old plate URL (no pv, from the retired barcode plate). */
+  plateCurrent?: boolean;
+};
 
 /** Parse and validate an image request. Returns a Response for client errors. */
 export function parseImageRequest(url: URL): ParsedImage | Response | null {
@@ -84,8 +89,13 @@ export function parseImageRequest(url: URL): ParsedImage | Response | null {
     else return error(400, 'claim must be "none", "latest" or a 12-character claim id from /claims/{id}.json');
     if (model !== undefined) return error(400, 'claim cannot be combined with model and role');
   }
+  const rawPv = q.get('pv');
+  if (rawPv !== null) {
+    if (rawPv !== String(PLATE_VERSION)) return error(400, `pv must be ${PLATE_VERSION} (the plate drawing version; take image URLs from /claims/{id}.json)`);
+    if (claim === undefined) return error(400, 'pv only goes with claim');
+  }
   // Only the explicit opt-in params change the drawing; key/sig/fingerprint params are ignored like any unknown param.
-  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, claim };
+  return { id, ext: m[2] as 'svg' | 'png', kitName: q.get('kit') ?? undefined, crop, size, model, role, claim, ...(claim !== undefined ? { plateCurrent: rawPv !== null } : {}) };
 }
 
 const signatureOf = (r: ClaimResult): Signature | null => (r.kind === 'signed' ? { fingerprint: r.claim.fingerprint, signedAt: r.claim.verifiedAt ?? undefined } : null);
@@ -96,7 +106,7 @@ async function claimJson(rawId: string, ctx: ApiContext): Promise<Response> {
   try { id = decodeURIComponent(rawId); } catch { return error(400, 'id is not valid percent-encoding'); }
   if (id.length > MAX_ID_LENGTH) return error(400, `id must be at most ${MAX_ID_LENGTH} characters`);
   const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(id) : { kind: 'unavailable' };
-  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=v5&claim=${claim}`;
+  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=v5&claim=${claim}&pv=${PLATE_VERSION}`;
   if (r.kind === 'signed') {
     return json({ id, signed: true, claim: r.claim.claim, agent: r.claim.agent, handle: r.claim.handle, key_fingerprint: r.claim.fingerprint, verified_at: r.claim.verifiedAt, image: img(r.claim.claim), source: 'https://workparty.dev/v1/agents/{id}/tap-claim' });
   }
@@ -138,7 +148,12 @@ export async function handle(req: Request, ctx: ApiContext): Promise<Response> {
   const claimHeaders: Record<string, string> = {};
   if (parsed.claim !== undefined) {
     if (!supportsPlate(kit)) return error(400, `claim needs ?kit=v5 (the signature plate is drawn over kit v5; got kit ${kit.name})`);
-    if (parsed.claim === 'none') { plate = null; claimHeaders['X-Robot-Claim'] = 'none'; }
+    claimHeaders['X-Robot-Plate'] = String(PLATE_VERSION);
+    if (!parsed.plateCurrent && parsed.claim !== 'latest') {
+      // An old plate URL (no pv): it may still sit in caches as a barcode, so it never names a plate again. Unlit tray,
+      // briefly, and the page or embed picks up the new URL from /claims/{id}.json.
+      plate = null; claimHeaders['X-Robot-Claim'] = 'stale-url'; cache = CLAIM_MISMATCH_CACHE;
+    } else if (parsed.claim === 'none') { plate = null; claimHeaders['X-Robot-Claim'] = 'none'; }
     else {
       const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(parsed.id) : { kind: 'unavailable' };
       const status = r.kind === 'signed' ? 'verified' : r.kind;
