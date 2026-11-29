@@ -1,9 +1,10 @@
 // Single-file validator a Workparty task can run against a submitted part (structure, colors, bounds).
-import { ALLOWED_ELEMENTS, FACE_ZONES, ROLES, SLOT_BOUNDS, STROKE_WIDTHS, VIEWBOX, COLORWAYS, type Slot } from '../src/kit';
+import { ALLOWED_ELEMENTS, FACE_ZONES, ROLES, SLOT_BOUNDS, STROKE_WIDTHS, VIEWBOX, type Slot } from '../src/kit';
+import { KITS } from '../src/kits';
 import { elements, parseSvg } from './helpers';
 import { alpha, bbox, raster } from './raster';
 
-const ALLOWED_ATTRS = new Set(['xmlns', 'viewBox', 'data-kit', 'data-slot', 'data-part', 'data-name', 'd', 'x', 'y', 'width', 'height', 'rx', 'ry', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'points', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-dasharray', 'stroke-dashoffset']);
+export const ALLOWED_ATTRS = new Set(['xmlns', 'viewBox', 'data-kit', 'data-slot', 'data-part', 'data-name', 'd', 'x', 'y', 'width', 'height', 'rx', 'ry', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'points', 'fill', 'stroke', 'stroke-width', 'stroke-linejoin', 'stroke-linecap', 'stroke-dasharray', 'stroke-dashoffset']);
 
 export function validatePart(source: string, slot: Slot): string[] {
   const errs: string[] = [];
@@ -21,7 +22,7 @@ export function validatePart(source: string, slot: Slot): string[] {
     }
   }
   if (errs.length) return errs;
-  const roles = COLORWAYS[0].roles as Record<string, string>;
+  const roles = KITS[0].colorways[0].roles as Record<string, string>;
   const inner = source.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').replace(/"@([A-Za-z]+)"/g, (_, r) => `"${roles[r]}"`);
   const r = raster(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${inner}</svg>`);
   const b = bbox(r), s = SLOT_BOUNDS[slot];

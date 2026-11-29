@@ -1,7 +1,7 @@
-// Tin Can Crew kit contract. Proposed, not approved to ship.
-// Everything a part author needs: canvas, palette, color roles, slots, zones.
+// Tin Can Crew kit contract: canvas, palette, color roles, slots, zones.
+// Shared by every kit version. Parts and colorways live in kits/vN/ (see src/kits.ts).
+// Changing anything here that alters rendered output breaks the frozen golden SVGs of released kits.
 
-export const KIT_VERSION = 1;
 export const VIEWBOX = '0 0 256 256';
 export const CANVAS = 256;
 
@@ -36,28 +36,16 @@ export const ROLES = [
 ] as const;
 export type Role = (typeof ROLES)[number];
 
-const FIXED = {
-  ink: PALETTE.ink,
-  accent: PALETTE.marigold,
-  eyeWhite: PALETTE.white,
-  glass: PALETTE.purple,
-  paper: PALETTE.paper,
-} as const;
+/** Roles that are the same in every colorway of every kit. Colorways in kits/vN/kit.json set the rest. */
+export const FIXED_ROLES = {
+  ink: 'ink',
+  accent: 'marigold',
+  eyeWhite: 'white',
+  glass: 'purple',
+  paper: 'paper',
+} as const satisfies Partial<Record<Role, keyof typeof PALETTE>>;
 
 export type Colorway = { id: string; name: string; roles: Record<Role, string> };
-
-const cw = (id: string, name: string, r: Omit<Record<Role, string>, keyof typeof FIXED>): Colorway => ({
-  id, name, roles: { ...FIXED, ...r },
-});
-
-export const COLORWAYS: Colorway[] = [
-  cw('grape', 'Deep purple', { body: PALETTE.purple, shade: PALETTE.purple900, light: PALETTE.purple600, trim: PALETTE.purple400, plate: PALETTE.purple900, stripe: PALETTE.purple400, limb: PALETTE.pewter, limbShade: PALETTE.pewter700, foot: PALETTE.purple900, metal: PALETTE.pewter300 }),
-  cw('violet', 'Mid purple', { body: PALETTE.purple600, shade: PALETTE.purple, light: PALETTE.purple400, trim: PALETTE.purple200, plate: PALETTE.purple, stripe: PALETTE.purple200, limb: PALETTE.pewter, limbShade: PALETTE.pewter700, foot: PALETTE.purple, metal: PALETTE.pewter300 }),
-  cw('lilac', 'Light purple', { body: PALETTE.purple400, shade: PALETTE.purple600, light: PALETTE.purple200, trim: PALETTE.purple, plate: PALETTE.purple600, stripe: PALETTE.purple, limb: PALETTE.purple600, limbShade: PALETTE.purple, foot: PALETTE.purple, metal: PALETTE.pewter300 }),
-  cw('cream', 'Cream, purple plate', { body: PALETTE.cream, shade: PALETTE.creamShade, light: PALETTE.white, trim: PALETTE.purple, plate: PALETTE.purple, stripe: PALETTE.purple, limb: PALETTE.pewter, limbShade: PALETTE.pewter700, foot: PALETTE.purple, metal: PALETTE.pewter300 }),
-  cw('pewter', 'Pewter, purple trim', { body: PALETTE.pewter, shade: PALETTE.pewter700, light: PALETTE.pewter300, trim: PALETTE.purple400, plate: PALETTE.purple, stripe: PALETTE.purple400, limb: PALETTE.pewter300, limbShade: PALETTE.pewter700, foot: PALETTE.purple, metal: PALETTE.pewter300 }),
-  cw('marigold', 'Cream, marigold stripe', { body: PALETTE.cream, shade: PALETTE.creamShade, light: PALETTE.white, trim: PALETTE.pewter, plate: PALETTE.pewter, stripe: PALETTE.marigold, limb: PALETTE.pewter, limbShade: PALETTE.pewter700, foot: PALETTE.purple900, metal: PALETTE.pewter300 }),
-];
 
 export type Rect = { x0: number; y0: number; x1: number; y1: number };
 
@@ -76,7 +64,7 @@ export const SLOT_BOUNDS: Record<Slot, Rect> = {
   body: { x0: 8, y0: 84, x1: 248, y1: 254 },
 };
 
-/** Anchor points. Fixed for every part in kit v1. */
+/** Anchor points. Fixed for every part in every kit. */
 export const ANCHORS = {
   antennaBase: { x: 128, y: 86 }, // stalks run down to here, hidden behind the head
   eyeLine: { x: 128, y: 92 }, // eye centers sit at x 106 and 150 on this line

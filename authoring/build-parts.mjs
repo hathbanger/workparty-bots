@@ -1,11 +1,14 @@
-// Authoring helper for the v1 POC parts. It writes plain SVG files into parts/<slot>/.
+// Authoring helper for the v1 parts. It writes plain SVG files into $OUT/<slot>/ (default: shots/authoring-v1/).
+// kits/v1 is released and frozen, so this never writes into kits/. Copy any new part you draw with these
+// helpers into a draft kit (kits/vN/parts/<slot>/) by hand.
 // The SVG files are the source of truth; this script is just how the first batch was drawn
 // (shared can/arm helpers keep line weights consistent). New parts can be hand-drawn SVG.
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'parts');
+const ROOT = process.env.OUT ?? join(dirname(fileURLToPath(import.meta.url)), '..', 'shots', 'authoring-v1');
+if (/(^|[\\/])kits([\\/]|$)/.test(ROOT)) throw new Error('Refusing to write into kits/: released kits are frozen');
 const c = 128;
 const n = (v) => +v.toFixed(2);
 const INK = 'stroke="@ink" stroke-linejoin="round" stroke-linecap="round"';

@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "status": "released",
+  "released": "2026-11-28",
+  "notes": "First kit: 36 parts redrawn from the Proposed Tin Can Crew mocks, 6 colorways.",
+  "colorways": [
+    {
+      "id": "grape",
+      "name": "Deep purple",
+      "roles": {
+        "body": "purple",
+        "shade": "purple900",
+        "light": "purple600",
+        "trim": "purple400",
+        "plate": "purple900",
+        "stripe": "purple400",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "violet",
+      "name": "Mid purple",
+      "roles": {
+        "body": "purple600",
+        "shade": "purple",
+        "light": "purple400",
+        "trim": "purple200",
+        "plate": "purple",
+        "stripe": "purple200",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "lilac",
+      "name": "Light purple",
+      "roles": {
+        "body": "purple400",
+        "shade": "purple600",
+        "light": "purple200",
+        "trim": "purple",
+        "plate": "purple600",
+        "stripe": "purple",
+        "limb": "purple600",
+        "limbShade": "purple",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "cream",
+      "name": "Cream, purple plate",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "purple",
+        "plate": "purple",
+        "stripe": "purple",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "pewter",
+      "name": "Pewter, purple trim",
+      "roles": {
+        "body": "pewter",
+        "shade": "pewter700",
+        "light": "pewter300",
+        "trim": "purple400",
+        "plate": "purple",
+        "stripe": "purple400",
+        "limb": "pewter300",
+        "limbShade": "pewter700",
+        "foot": "purple",
+        "metal": "pewter300"
+      }
+    },
+    {
+      "id": "marigold",
+      "name": "Cream, marigold stripe",
+      "roles": {
+        "body": "cream",
+        "shade": "creamShade",
+        "light": "white",
+        "trim": "pewter",
+        "plate": "pewter",
+        "stripe": "marigold",
+        "limb": "pewter",
+        "limbShade": "pewter700",
+        "foot": "purple900",
+        "metal": "pewter300"
+      }
+    }
+  ]
+}

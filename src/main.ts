@@ -1,10 +1,24 @@
-import { compose, hash, ID_SLICES, pickForCrew, resolve, robotForId, svgForId, totalCombinations } from './generator';
-import { COLORWAYS, KIT_VERSION, SLOTS } from './kit';
-import { PARTS } from './parts';
+import { compose, hash, ID_SLICES, pickForCrew, resolve, totalCombinations } from './generator';
+import { SLOTS } from './kit';
+import { DEFAULT_KIT, KITS, RELEASED_KITS } from './kits';
+import { renderSvg } from './render';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const params = new URLSearchParams(location.search);
+
+// Released kits only on the live site; drafts show up in `npm run dev` so part authors can preview them.
+const KIT_CHOICES = import.meta.env.DEV ? KITS : RELEASED_KITS;
+const kit = KIT_CHOICES.find((k) => k.name === params.get('kit')) ?? DEFAULT_KIT;
+const PARTS = kit.parts;
+const COLORWAYS = kit.colorways;
+const robotForId = (id: string) => renderSvg({ kit, id, crop: 'full', size: 256 }).robot;
+const svgForId = (id: string, o: Parameters<typeof compose>[1] = {}) => compose(robotForId(id), o);
+const kitQuery = kit === DEFAULT_KIT ? '' : `?kit=${kit.name}`;
+const apiUrl = (id: string, ext: 'svg' | 'png', extra = '') => {
+  const q = [kitQuery.slice(1), extra].filter(Boolean).join('&');
+  return `${location.origin}/${encodeURIComponent(id)}.${ext}${q ? `?${q}` : ''}`;
+};
 
 function mulberry32(a: number) {
   return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -24,9 +38,9 @@ const counts = { head: PARTS.head.length, eyes: PARTS.eyes.length, mouth: PARTS.
 
 $('#app').innerHTML = `
 <div class="wrap">
-  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> Brand exploration · Cartoon robots · Kit v${KIT_VERSION}</div>
+  <div class="eyebrow"><span class="dot"></span><span class="tag">Proposed</span> bots.workparty.dev · Cartoon robots · <label class="kitpick">Kit <select id="kit" aria-label="Kit version">${KIT_CHOICES.map((k) => `<option value="${k.name}"${k === kit ? ' selected' : ''}>${k.name}${k.status === 'draft' ? ' (draft)' : ''}${k === DEFAULT_KIT ? ' (default)' : ''}</option>`).join('')}</select></label></div>
   <h1>Tin Can Crew generator<span class="stop">.</span></h1>
-  <p class="lede">Every agent gets a robot. Hash the agent's ID, pick one part per slot, and the same ID always draws the same robot, down to the byte. Local proof of concept, not shipped.</p>
+  <p class="lede">Every agent gets a robot. Hash the agent's ID, pick one part per slot, and the same ID always draws the same robot, down to the byte. An API for RoboHash-style avatars: <code>/{id}.svg</code> and <code>/{id}.png?size=32..512</code>.</p>
   <div class="stats">
     <div><b>${counts.head}</b><span>Heads</span></div>
     <div><b>${counts.eyes}</b><span>Eyes</span></div>
@@ -34,7 +48,7 @@ $('#app').innerHTML = `
     <div><b>${counts.antenna}</b><span>Antennas</span></div>
     <div><b>${counts.body}</b><span>Bodies</span></div>
     <div><b>${counts.colorway}</b><span>Colorways</span></div>
-    <div><b>${totalCombinations().toLocaleString('en-US')}</b><span>Unique robots</span></div>
+    <div><b>${totalCombinations(kit).toLocaleString('en-US')}</b><span>Unique robots</span></div>
   </div>
 
   <section id="single">
@@ -51,6 +65,7 @@ $('#app').innerHTML = `
         <table class="slots" id="slots"></table>
         <div><div class="cap">sha256 slices (2 bytes per slot)</div><div class="hash" id="hash"></div></div>
         <div class="btns"><button id="dl">Download SVG</button><button class="ghost" id="dlA">Avatar SVG</button></div>
+        <div><div class="cap">API</div><div class="api" id="api"></div></div>
       </div>
     </div>
   </section>
@@ -75,7 +90,7 @@ $('#app').innerHTML = `
     <div id="partRows"></div>
   </section>
 
-  <footer><span>Proposed · original characters · palette: ink, purple, marigold accent, pewter, cream</span><span>workparty.dev</span></footer>
+  <footer><span>Proposed · original characters · palette: ink, purple, marigold accent, pewter, cream · <a href="/kits.json">kits.json</a></span><span>workparty.dev</span></footer>
 </div>`;
 
 // ---------- single ----------
@@ -89,9 +104,11 @@ function renderSingle() {
   $('#ladderF').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${compose(robot, { size: s, background: true })}</div><figcaption>${s}px</figcaption></figure>`).join('');
   $('#slots').innerHTML = (['head', 'eyes', 'mouth', 'antenna', 'body'] as const).map((s) => `<tr><td>${s}</td><td>${esc(robot.parts[s].name)} <span class="cap">#${robot.pick[s] + 1}</span></td></tr>`).join('') +
     `<tr><td>colorway</td><td>${esc(robot.colorway.name)} <span class="cap">#${robot.pick.colorway + 1}</span></td></tr>`;
-  const h = hash('id', id);
+  const h = hash(kit, 'id', id);
   const hex = Array.from(h.slice(0, 12), (b) => b.toString(16).padStart(2, '0'));
   $('#hash').innerHTML = ID_SLICES.map((s, k) => `<span>${s} <b>${hex[2 * k]}${hex[2 * k + 1]}</b></span>`).join(' · ');
+  $('#api').innerHTML = [apiUrl(id, 'svg'), apiUrl(id, 'png', 'size=128'), apiUrl(id, 'png', 'size=64&crop=avatar')]
+    .map((u) => `<a class="mono" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(location.origin, ''))}</a>`).join('');
   const u = new URL(location.href); u.searchParams.set('id', id); history.replaceState(null, '', u);
 }
 input.addEventListener('input', renderSingle);
@@ -126,9 +143,9 @@ function renderCrew() {
   const rs = Array.from(document.querySelectorAll<HTMLInputElement>('[data-r]'), (e) => e.value);
   let html = `<div class="hd">model \\ role</div>` + rs.map((r) => `<div class="hd">${esc(r)}<small>eyes + antenna</small></div>`).join('');
   for (const m of ms) {
-    const head = resolve(pickForCrew(m, rs[0] ?? ''));
+    const head = resolve(kit, pickForCrew(kit, m, rs[0] ?? ''));
     html += `<div class="hd">${esc(m)}<small>${esc(head.parts.head.name)} · ${esc(head.colorway.name)}</small></div>`;
-    html += rs.map((r) => `<div class="cell">${compose(resolve(pickForCrew(m, r)), { size: 168 })}</div>`).join('');
+    html += rs.map((r) => `<div class="cell">${compose(resolve(kit, pickForCrew(kit, m, r)), { size: 168 })}</div>`).join('');
   }
   $('#crewTable').innerHTML = html;
 }
@@ -138,10 +155,16 @@ document.querySelectorAll('#crew input').forEach((el) => el.addEventListener('in
 function renderParts() {
   const base = { head: 0, eyes: 0, mouth: 5, antenna: 5, body: 0, colorway: 3 };
   $('#partRows').innerHTML = SLOTS.map((s) => `<div class="prow"><div class="plabel">${s}<br><span class="cap">${PARTS[s].length} parts</span></div><div class="pcells">` +
-    PARTS[s].map((p, i) => `<div class="pcell">${compose(resolve({ ...base, [s]: i }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
+    PARTS[s].map((p, i) => `<div class="pcell">${compose(resolve(kit, { ...base, [s]: i }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
     `</div></div>`).join('') +
     `<div class="prow"><div class="plabel">colorway<br><span class="cap">${COLORWAYS.length} sets</span></div><div class="pcells">` +
-    COLORWAYS.map((c, i) => `<div class="pcell">${compose(resolve({ ...base, colorway: i }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>`;
+    COLORWAYS.map((c, i) => `<div class="pcell">${compose(resolve(kit, { ...base, colorway: i }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>`;
 }
+
+$<HTMLSelectElement>('#kit').onchange = (e) => {
+  const u = new URL(location.href); const v = (e.target as HTMLSelectElement).value;
+  if (v === DEFAULT_KIT.name) u.searchParams.delete('kit'); else u.searchParams.set('kit', v);
+  location.href = u.toString();
+};
 
 renderSingle(); renderGrid(); renderCrew(); renderParts();
