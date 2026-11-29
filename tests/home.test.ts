@@ -109,7 +109,7 @@ describe('home page New robot button', () => {
   it('wires the button in main.ts without writing into the typed input or inventing image URLs', () => {
     expect(main).toContain("from './handle'");
     expect(main).toContain('randomHandle()');
-    expect(main).toContain("robotSrc(handle, { crop: 'full' })");
+    expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
     expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size) })");
     expect(main).toContain("newRobot.addEventListener('click'");
     // Clicking New robot must not assign to the input; only the initial URL id does.
