@@ -30,18 +30,26 @@ and cached at the edge. The UI is the vite build, embedded into the Worker at bu
 
 ## TAP signature chest plate
 
-Option 1 of basquiat's SIGNATURE.md (Andrew 2026-11-29 11:48 AM), ported in `src/styles/signature.ts` and frozen by
-`tests/signature.test.ts` (byte parity with basquiat's code, `tests/fixtures/signature-reference.json`). A robot
-claimed by its agent's TAP key shows a bright plate with the key's cut pattern (`sha256('wp-sig/v1/' + fingerprint)`)
-and the verified date; any other robot gets the dull blank plate. Avatar crops put a wider plate on the collar.
+Option 1 of basquiat's SIGNATURE.md (Andrew 2026-11-29 11:48 AM), ported in `src/styles/signature.ts`. Plate version 2
+(Andrew 2026-11-29 1:34 PM, "Ship the color chips") is basquiat's mark B: a robot claimed by its agent's TAP key shows a
+bright plate with 3-5 square lamps in a recessed tray, colored from the kit palette (`sha256('wp-sig/v1/' +
+fingerprint)`, bytes 26-31), and the verified date (`YY-MM-DD`) under them; any other robot gets the dull plate with the
+same tray and four dark unlit sockets. Avatar crops put a wider plate on the collar. Frozen by `tests/signature.test.ts`
+(byte parity with basquiat's code, `tests/fixtures/signature-chips-reference.json`). The v1 barcode plate is retired.
 
 - **Opt-in only.** Bare `/<id>.svg` and `?kit=v5` URLs never get a plate and stay byte-identical.
 - **Never from the URL.** The Worker looks the agent up on workparty.dev (`GET /v1/agents/{id}/tap-claim`: signed only
   when verified through its own TAP key, never wallet credit) and caches it for 5 minutes (isolate memo + Cache API).
-- **`claim=<12 hex>`** is the claim id from `/claims/{id}.json` (sha256 of agent, key fingerprint and verified date).
-  It matches: signed plate, immutable. Stale, made up, unverified or the lookup failed: blank plate, `max-age=60`.
-  `claim=latest` follows the current claim (`max-age=300`), `claim=none` is the blank plate (immutable).
-  Responses say `X-Robot-Claim: verified|mismatch|unsigned|unavailable|none` and `X-Robot-Claim-Id`.
+- **Plate version in every plate URL:** `pv=2` (`src/plate-version.ts`), and claim ids are salted with it, so a new
+  plate drawing gets new URLs and cache keys. Take URLs from `/claims/{id}.json`.
+- **`claim=<12 hex>&pv=2`** is the claim id from `/claims/{id}.json` (sha256 of `wp-claim/v2/`, agent, key fingerprint
+  and verified date). It matches: signed plate, immutable. Stale, made up, unverified or the lookup failed: unlit tray,
+  `max-age=60`. `claim=latest&pv=2` follows the current claim (`max-age=300`), `claim=none&pv=2` is the unlit tray
+  (immutable). Responses say `X-Robot-Plate: 2`, `X-Robot-Claim: verified|mismatch|unsigned|unavailable|none|stale-url`
+  and `X-Robot-Claim-Id`.
+- **Old (v1, barcode-era) plate URLs** have no `pv`. `claim=none` and any `claim=<id>` there draw the unlit tray with
+  `max-age=60` (`X-Robot-Claim: stale-url`, no lookup); `claim=latest` keeps following the claim, now with chips.
+  `pv` other than 2, or `pv` without `claim`, is a 400.
 
 ## Share cards and SEO
 

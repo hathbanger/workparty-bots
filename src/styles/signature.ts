@@ -1,27 +1,35 @@
 // TAP signature chest plate (option 1 of basquiat's SIGNATURE.md; Andrew 2026-11-29 11:48 AM: "Build the chest plate").
-// Ported from basquiat's generator src/styles/signature.ts (sha256 b66c10fd7f12dfb8, snapshot 2026-11-29 11:5x MST): the
-// plate, the cut pattern (sigBars) and the 3x5 date stamp are his code unchanged. Port changes:
-// - option 1 only: no signature color band (no new palette colors) and no antenna light;
-// - colors come from the robot's kit palette (kit v2's palette has chromeLight/chromeShade; v5 draws kit v2's robots);
+// Plate version 2, color chips (Andrew 2026-11-29 1:34 PM, "Ship the color chips"): mark B of basquiat's generator
+// src/styles/signature.ts (sha256 1578cf831608e2e0, 2026-11-29), option mark: 'chips'. The signed plate is 3-5 square
+// lamps in a recessed tray, colored from the kit palette, with the YY-MM-DD date stamp under it; the unsigned plate is
+// the same tray with four dark unlit sockets. The plate shell, rivets, tray, lamps, stamp and sigChips() are his code
+// unchanged. Port changes:
+// - chips only: no barcode (v1 plate, retired), hallmark, serial, signature color band or antenna light;
+// - colors come from the robot's kit palette (kit v2's palette; v5 draws kit v2's robots), same hex as his PALETTE;
 // - withPlate() takes the already drawn v5 SVG (src/render.ts draw()), so the plate is a render layer over the exact
 //   v5 bytes, and the robot itself (parts, colors, key) still comes from the id.
-// The marks come from sha256('wp-sig/v1/' + fingerprint). The fingerprint is never read from a URL: the API passes only a
-// claim it looked up on workparty.dev (src/claims.ts). Keep the v1 prefix frozen; a new drawing is a new prefix.
+// The marks come from sha256('wp-sig/v1/' + fingerprint) (bytes 26-31; his hash, kept so the chips match his). The
+// fingerprint is never read from a URL: the API passes only a claim it looked up on workparty.dev (src/claims.ts). The
+// plate drawing version is PLATE_VERSION (src/plate-version.ts); URLs carry it as ?pv=2, so cached barcodes stay on old URLs.
 import { sha256 } from '@noble/hashes/sha2.js';
 import type { ComposeOptions, Robot } from '../generator';
 import { shapeBox, type Box } from './geom';
-
 const f2 = (v: number) => +v.toFixed(2);
 const SHAPE_RE = /<(path|rect|circle|ellipse|polygon|polyline)\b([^>]*?)\/>/g;
 const at = (a: string, k: string) => a.match(new RegExp(`\\s${k}="([^"]*)"`))?.[1];
 
 export type Signature = { fingerprint: string; /** ISO date, shown as a tiny stamp on the plate (full body) */ signedAt?: string };
 const sigHash = (fp: string) => sha256(new TextEncoder().encode(`wp-sig/v1/${fp.trim().toLowerCase()}`));
-/** The key's machine-cut pattern: 12 bars, each 0 = gap, 1 = notch (short), 2 = full, 3 = double width. */
-export function sigBars(fp: string, n = 12): number[] {
-  const h = sigHash(fp); const out: number[] = [];
-  for (let i = 0; i < n; i++) out.push((h[1 + (i >> 1)] >> ((i & 1) * 4)) & 3);
-  if (!out.some((b) => b >= 2)) out[0] = 2;
+/** Lamp colors, by kit palette name (basquiat's CHIP_COLORS order). */
+export const CHIP_NAMES = ['marigold', 'tomato', 'teal', 'cobalt', 'rust', 'olive', 'purple', 'cream'] as const;
+/** The key's lamp row: 3-5 palette names, no two neighbors the same (bytes 26-31, his sigChips). */
+export function sigChipNames(fp: string): string[] {
+  const h = sigHash(fp), n = 3 + (h[26] % 3), out: string[] = [], C = CHIP_NAMES;
+  for (let i = 0; i < n; i++) {
+    let k = h[27 + i] % C.length, guard = 0;
+    while (out.length && out[out.length - 1] === C[k] && guard++ < C.length) k = (k + 1) % C.length;
+    out.push(C[k]);
+  }
   return out;
 }
 
@@ -33,10 +41,11 @@ function stamp(text: string, x: number, y: number, c: number, fill: string): str
   return `<path d="${o}" fill="${fill}"/>`;
 }
 
-type PlateColors = { ink: string; pewter: string; pewter700: string; chromeLight: string; chromeShade: string };
+const PLATE_KEYS = ['ink', 'white', 'pewter', 'pewter700', 'chromeLight', 'chromeShade', 'matte', ...CHIP_NAMES] as const;
+type PlateColors = Record<(typeof PLATE_KEYS)[number], string>;
 function plateColors(palette: Record<string, string>): PlateColors {
   const out = {} as PlateColors;
-  for (const k of ['ink', 'pewter', 'pewter700', 'chromeLight', 'chromeShade'] as const) {
+  for (const k of PLATE_KEYS) {
     if (!palette[k]) throw new Error(`signature plate: kit palette has no ${k}`);
     out[k] = palette[k];
   }
@@ -44,25 +53,53 @@ function plateColors(palette: Record<string, string>): PlateColors {
 }
 
 const torsoBox = (inner: string): Box | null => { let best: Box | null = null, area = 0; for (const m of inner.matchAll(SHAPE_RE)) if (at(m[2], 'fill') === '@body') { const b = shapeBox(m[1], m[2]); if (b && (b.x1 - b.x0) * (b.y1 - b.y0) > area) { area = (b.x1 - b.x0) * (b.y1 - b.y0); best = b; } } return best; };
-/** A square-cornered plate. Signed: bright metal, four rivets, the key's cut pattern in ink, notches cut in the top edge.
- *  Unsigned: a dull blank plate (darker metal, two rivets). */
-export function plate(P: PlateColors, sig: Signature | null, x: number, y: number, w: number, h: number, opts: { stamp?: boolean; bars?: number } = {}): string {
+
+function rivets(x: number, y: number, w: number, h: number, fill: string, signed: boolean): string {
+  const r = f2(w / 40);
+  if (!signed) return [x + 3.2, x + w - 3.2].map((rx) => `<circle cx="${f2(rx)}" cy="${f2(y + h / 2)}" r="${f2(w / 34)}" fill="${fill}"/>`).join('');
+  return [[x + 2.4, y + 2.4 + h * 0.1], [x + w - 2.4, y + 2.4 + h * 0.1], [x + 2.4, y + h - 2.4], [x + w - 2.4, y + h - 2.4]]
+    .map(([a, b]) => `<circle cx="${f2(a)}" cy="${f2(b)}" r="${r}" fill="${fill}"/>`).join('');
+}
+function plateShell(P: PlateColors, x: number, y: number, w: number, h: number, ow: number, fill: string, signed: boolean): string {
+  const shade = signed
+    ? `<path d="M${f2(x + ow)} ${f2(y + h - ow * 1.2)}L${f2(x + w - ow)} ${f2(y + h - ow * 1.2)}" stroke="${P.chromeShade}" stroke-width="${ow}"/>`
+    : '';
+  return `<rect x="${f2(x)}" y="${f2(y)}" width="${w}" height="${h}" fill="${fill}" stroke="${P.ink}" stroke-width="${ow}"/>` +
+    shade + rivets(x, y, w, h, signed ? P.chromeShade : P.pewter700, signed);
+}
+function dateStamp(P: PlateColors, sig: Signature, x: number, y: number, w: number, h: number, pad: number): string {
+  if (!sig.signedAt) return '';
+  return stamp(sig.signedAt.slice(2, 10), x + pad, y + h * 0.76, f2(Math.min(0.9, (w - 2 * pad) / 34)), P.pewter700);
+}
+/** Signed: the key's lamps lit in a recessed tray, the date stamp under them (full body). */
+function plateChips(P: PlateColors, sig: Signature, x: number, y: number, w: number, h: number, ow: number, stampDate: boolean): string {
+  const chips = sigChipNames(sig.fingerprint).map((k) => P[k as keyof PlateColors]), n = chips.length;
+  const trayY = y + h * (stampDate ? 0.14 : 0.22), trayH = h * (stampDate ? 0.5 : 0.56);
+  const trayX = x + w * 0.12, trayW = w * 0.76;
+  const gap = trayW * 0.08, cw = (trayW - gap * (n - 1)) / n, ch = Math.min(trayH, cw);
+  const cy = trayY + (trayH - ch) / 2;
+  let lamps = `<rect x="${f2(trayX - 1.2)}" y="${f2(trayY - 0.8)}" width="${f2(trayW + 2.4)}" height="${f2(trayH + 1.6)}" fill="${P.pewter}" stroke="${P.ink}" stroke-width="${f2(Math.max(1.2, ow * 0.7))}"/>`;
+  chips.forEach((col, i) => {
+    const lx = trayX + i * (cw + gap), gl = Math.max(0.9, cw * 0.22);
+    lamps += `<rect x="${f2(lx)}" y="${f2(cy)}" width="${f2(cw)}" height="${f2(ch)}" fill="${col}" stroke="${P.ink}" stroke-width="${f2(Math.max(1.15, ow * 0.7))}"/>`;
+    lamps += `<rect x="${f2(lx + cw * 0.14)}" y="${f2(cy + ch * 0.14)}" width="${f2(gl)}" height="${f2(gl)}" fill="${P.white}"/>`;
+  });
+  const st = stampDate ? dateStamp(P, sig, x, y, w, h, w * 0.14) : '';
+  return plateShell(P, x, y, w, h, ow, P.chromeLight, true) + lamps + st;
+}
+/** Unsigned: dull metal, two rivets, the same tray with four dark unlit sockets. */
+function blankTray(P: PlateColors, x: number, y: number, w: number, h: number, ow: number): string {
+  const n = 4, trayX = x + w * 0.12, trayW = w * 0.76, trayY = y + h * 0.22, trayH = h * 0.56;
+  const gap = trayW * 0.08, cw = (trayW - gap * (n - 1)) / n, ch = Math.min(trayH, cw), cy = trayY + (trayH - ch) / 2;
+  let inner = `<rect x="${f2(trayX - 1.2)}" y="${f2(trayY - 0.8)}" width="${f2(trayW + 2.4)}" height="${f2(trayH + 1.6)}" fill="${P.pewter700}" stroke="${P.ink}" stroke-width="${f2(Math.max(1.2, ow * 0.7))}"/>`;
+  for (let i = 0; i < n; i++) inner += `<rect x="${f2(trayX + i * (cw + gap))}" y="${f2(cy)}" width="${f2(cw)}" height="${f2(ch)}" fill="${P.matte}" stroke="${P.ink}" stroke-width="${f2(Math.max(1.15, ow * 0.7))}"/>`;
+  return plateShell(P, x, y, w, h, ow, P.pewter, false) + inner;
+}
+/** A square-cornered plate (basquiat's plate(..., { mark: 'chips' })). */
+export function plate(P: PlateColors, sig: Signature | null, x: number, y: number, w: number, h: number, opts: { stamp?: boolean } = {}): string {
   const ow = f2(Math.max(1.4, w / 26));
-  if (!sig) return `<g data-slot="sig-plate" data-signed="0"><rect x="${f2(x)}" y="${f2(y)}" width="${w}" height="${h}" fill="${P.pewter}" stroke="${P.ink}" stroke-width="${ow}"/>` +
-    [x + 3.2, x + w - 3.2].map((rx) => `<circle cx="${f2(rx)}" cy="${f2(y + h / 2)}" r="${f2(w / 34)}" fill="${P.pewter700}"/>`).join('') + `</g>`;
-  const bars = sigBars(sig.fingerprint, opts.bars ?? 12), pad = w * 0.14, bw = (w - 2 * pad) / bars.length;
-  const top = y + h * 0.2, full = h * (opts.stamp ? 0.5 : 0.6);
-  let cut = '';
-  bars.forEach((b, i) => { if (!b) return; const bx = x + pad + i * bw, wd = bw * (b === 3 ? 0.9 : 0.55), hh = b === 1 ? full * 0.55 : full; cut += `M${f2(bx)} ${f2(top + (b === 1 ? full - hh : 0))}h${f2(wd)}v${f2(hh)}h${f2(-wd)}z`; });
-  // notches in the top edge at the key's double bars
-  let notch = `M${f2(x)} ${f2(y)}`;
-  bars.forEach((b, i) => { if (b === 3) { const nx = x + pad + i * bw; notch += `L${f2(nx)} ${f2(y)}L${f2(nx)} ${f2(y + h * 0.1)}L${f2(nx + bw * 0.9)} ${f2(y + h * 0.1)}L${f2(nx + bw * 0.9)} ${f2(y)}`; } });
-  notch += `L${f2(x + w)} ${f2(y)}L${f2(x + w)} ${f2(y + h)}L${f2(x)} ${f2(y + h)}Z`;
-  const r = f2(w / 40), rv = [[x + 2.4, y + 2.4 + h * 0.1], [x + w - 2.4, y + 2.4 + h * 0.1], [x + 2.4, y + h - 2.4], [x + w - 2.4, y + h - 2.4]];
-  const st = opts.stamp && sig.signedAt ? stamp(sig.signedAt.slice(2, 10), x + pad, y + h * 0.76, f2(Math.min(0.9, (w - 2 * pad) / 34)), P.pewter700) : '';
-  return `<g data-slot="sig-plate" data-signed="1"><path d="${notch}" fill="${P.chromeLight}" stroke="${P.ink}" stroke-width="${ow}" stroke-linejoin="miter"/>` +
-    `<path d="M${f2(x + ow)} ${f2(y + h - ow * 1.2)}L${f2(x + w - ow)} ${f2(y + h - ow * 1.2)}" stroke="${P.chromeShade}" stroke-width="${ow}"/>` +
-    `<path d="${cut}" fill="${P.ink}"/>${rv.map(([a, b]) => `<circle cx="${f2(a)}" cy="${f2(b)}" r="${r}" fill="${P.chromeShade}"/>`).join('')}${st}</g>`;
+  if (!sig) return `<g data-slot="sig-plate" data-signed="0" data-mark="chips">${blankTray(P, x, y, w, h, ow)}</g>`;
+  return `<g data-slot="sig-plate" data-signed="1" data-mark="chips">${plateChips(P, sig, x, y, w, h, ow, !!opts.stamp)}</g>`;
 }
 
 /** Top-level children of an SVG body (from basquiat's src/styles/index.ts). */
@@ -79,8 +116,8 @@ const slotOf = (el: string) => el.match(/^<g data-slot="([^"]+)"/)?.[1] ?? '';
 
 export type PlateOptions = ComposeOptions & { stamp?: boolean };
 /**
- * The plate layer over an already drawn v5 robot (`svg` = draw(robot, opts)). sig = null: the dull blank plate.
- * Full body: the plate on the chest, after the body and before the head. Avatar: a wider plate (44 x 20, first 8 bars)
+ * The plate layer over an already drawn v5 robot (`svg` = draw(robot, opts)). sig = null: the unlit tray.
+ * Full body: the plate on the chest, after the body and before the head. Avatar: a wider plate (44 x 20, no stamp)
  * on the collar, after the shoulders. The root gets data-sig="plate" (signed) or "unsigned".
  */
 export function withPlate(svg: string, robot: Robot, sig: Signature | null, opts: PlateOptions = {}): string {
@@ -89,7 +126,7 @@ export function withPlate(svg: string, robot: Robot, sig: Signature | null, opts
   const open = svg.match(/^<svg[^>]*>/)![0];
   const kids = topLevel(svg.slice(open.length, -'</svg>'.length));
   let pl: string;
-  if (avatar) pl = plate(P, sig, 106, 147, 44, 20, { bars: 8 });
+  if (avatar) pl = plate(P, sig, 106, 147, 44, 20);
   else {
     const b = torsoBox(robot.parts.body.inner) ?? { x0: 88, y0: 156, x1: 168, y1: 214 };
     const w = Math.min(40, (b.x1 - b.x0) * 0.5), h = f2(w * 0.6), y = f2(b.y0 + (b.y1 - b.y0) * 0.42 - h / 2);

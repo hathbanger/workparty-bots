@@ -56,8 +56,8 @@ describe('home page robot URLs', () => {
 
 describe('home page signature plate', () => {
   it('asks for the plate only with an explicit claim, on the page kit', () => {
-    expect(robotSrc('goozeman', { crop: 'full', claim: 'none' })).toBe('/goozeman.svg?kit=v5&claim=none');
-    expect(robotSrc('goozeman', { crop: 'avatar', size: 96, claim: '0123456789ab' })).toBe('/goozeman.svg?kit=v5&size=96&crop=avatar&claim=0123456789ab');
+    expect(robotSrc('goozeman', { crop: 'full', claim: 'none' })).toBe('/goozeman.svg?kit=v5&claim=none&pv=2');
+    expect(robotSrc('goozeman', { crop: 'avatar', size: 96, claim: '0123456789ab' })).toBe('/goozeman.svg?kit=v5&size=96&crop=avatar&claim=0123456789ab&pv=2');
     expect(robotSrc('goozeman', { crop: 'full' })).toBe('/goozeman.svg?kit=v5');
     expect(claimUrl('a b/c')).toBe('/claims/a%20b%2Fc.json');
     expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
