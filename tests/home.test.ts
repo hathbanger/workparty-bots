@@ -12,15 +12,15 @@ const html = readFileSync('index.html', 'utf8');
 const main = readFileSync('src/home/main.ts', 'utf8');
 
 describe('home page robot URLs', () => {
-  it('asks for the page kit explicitly (?kit=v5), never a bare default-kit URL, with the existing render API shapes', () => {
+  it('asks for the page kit explicitly (?kit=v7), never a bare default-kit URL, with the existing render API shapes', () => {
     expect(UI_KIT_NAME).toBe(UI_KIT.name);
-    expect(UI_KIT_NAME).toBe('v5');
+    expect(UI_KIT_NAME).toBe('v7');
     expect(UI_KIT).not.toBe(DEFAULT_KIT);
-    expect(robotSrc('datboi', { crop: 'full' })).toBe('/datboi.svg?kit=v5');
-    expect(robotSrc('datboi', { crop: 'avatar', size: 48 })).toBe('/datboi.svg?kit=v5&size=48&crop=avatar');
-    expect(robotSrc('datboi', { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN)).toBe('https://bots.workparty.dev/datboi.png?kit=v5&size=256');
-    expect(robotSrc('a b/c?#', { crop: 'full' })).toBe('/a%20b%2Fc%3F%23.svg?kit=v5');
-    for (const v of [{ crop: 'full' as const }, { crop: 'avatar' as const, size: 96 }]) expect(robotSrc('x', v)).toMatch(/[?&]kit=v5(&|$)/);
+    expect(robotSrc('datboi', { crop: 'full' })).toBe('/datboi.svg?kit=v7');
+    expect(robotSrc('datboi', { crop: 'avatar', size: 48 })).toBe('/datboi.svg?kit=v7&size=48&crop=avatar');
+    expect(robotSrc('datboi', { crop: 'full', ext: 'png', size: 256 }, PUBLIC_ORIGIN)).toBe('https://bots.workparty.dev/datboi.png?kit=v7&size=256');
+    expect(robotSrc('a b/c?#', { crop: 'full' })).toBe('/a%20b%2Fc%3F%23.svg?kit=v7');
+    for (const v of [{ crop: 'full' as const }, { crop: 'avatar' as const, size: 96 }]) expect(robotSrc('x', v)).toMatch(/[?&]kit=v7(&|$)/);
   });
 
   it('the page copy names the page kit, and says what a URL without ?kit= draws', () => {
@@ -40,11 +40,11 @@ describe('home page robot URLs', () => {
 
   it('builds embeds on the public origin, with a placeholder before a handle is typed', () => {
     expect(embedSnippets('')).toEqual({
-      url: 'https://bots.workparty.dev/<handle>.png?kit=v5&size=256',
-      md: '![<handle>](https://bots.workparty.dev/<handle>.svg?kit=v5)',
-      html: '<img src="https://bots.workparty.dev/<handle>.svg?kit=v5" width="96" height="96" alt="<handle>">',
+      url: 'https://bots.workparty.dev/<handle>.png?kit=v7&size=256',
+      md: '![<handle>](https://bots.workparty.dev/<handle>.svg?kit=v7)',
+      html: '<img src="https://bots.workparty.dev/<handle>.svg?kit=v7" width="96" height="96" alt="<handle>">',
     });
-    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg?kit=v5" width="96" height="96" alt="goozeman">');
+    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg?kit=v7" width="96" height="96" alt="goozeman">');
     expect(embedSnippets('a"b').html).toContain('alt="a&quot;b"');
   });
 
@@ -56,11 +56,11 @@ describe('home page robot URLs', () => {
 
 describe('home page signature plate', () => {
   it('asks for the plate only with an explicit claim, on the page kit', () => {
-    expect(robotSrc('goozeman', { crop: 'full', claim: 'none' })).toBe('/goozeman.svg?kit=v5&claim=none&pv=2');
-    expect(robotSrc('goozeman', { crop: 'avatar', size: 96, claim: '0123456789ab' })).toBe('/goozeman.svg?kit=v5&size=96&crop=avatar&claim=0123456789ab&pv=2');
-    expect(robotSrc('goozeman', { crop: 'full' })).toBe('/goozeman.svg?kit=v5');
+    expect(robotSrc('goozeman', { crop: 'full', claim: 'none' })).toBe('/goozeman.svg?kit=v7&claim=none&pv=2');
+    expect(robotSrc('goozeman', { crop: 'avatar', size: 96, claim: '0123456789ab' })).toBe('/goozeman.svg?kit=v7&size=96&crop=avatar&claim=0123456789ab&pv=2');
+    expect(robotSrc('goozeman', { crop: 'full' })).toBe('/goozeman.svg?kit=v7');
     expect(claimUrl('a b/c')).toBe('/claims/a%20b%2Fc.json');
-    expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
+    expect(main).toContain("robotSrc(handle, { crop: 'full', claim: cardClaim, face })");
     // Examples and 'New robot' handles are unsigned: blank plate, no lookup.
     expect(main).toContain("mode === 'live' ? await lookupClaim(handle) : { signed: false, claim: null }");
   });
@@ -109,12 +109,25 @@ describe('home page New robot button', () => {
   it('wires the button in main.ts without writing into the typed input or inventing image URLs', () => {
     expect(main).toContain("from './handle'");
     expect(main).toContain('randomHandle()');
-    expect(main).toContain("robotSrc(handle, { crop: 'full', claim })");
-    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim })");
+    expect(main).toContain("robotSrc(handle, { crop: 'full', claim: cardClaim, face })");
+    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face })");
     expect(main).toContain("newRobot.addEventListener('click'");
     // Clicking New robot must not assign to the input; only the initial URL id does.
     const assignments = [...main.matchAll(/input\.value\s*=/g)];
     expect(assignments).toHaveLength(1);
     expect(main).toContain('input.value = initial;');
+  });
+});
+
+describe('home page facing toggle (kit v7)', () => {
+  it('right is the plain URL; left and front add face=', () => {
+    expect(robotSrc('goozeman', { crop: 'full', face: 'right' })).toBe('/goozeman.svg?kit=v7');
+    expect(robotSrc('goozeman', { crop: 'full', face: 'left' })).toBe('/goozeman.svg?kit=v7&face=left');
+    expect(robotSrc('goozeman', { crop: 'avatar', size: 48, claim: 'none', face: 'front' })).toBe('/goozeman.svg?kit=v7&size=48&crop=avatar&claim=none&pv=2&face=front');
+    expect(embedSnippets('goozeman', 'left').md).toBe('![goozeman](https://bots.workparty.dev/goozeman.svg?kit=v7&face=left)');
+  });
+  it('has a Right / Front / Left toggle, Right pressed', () => {
+    for (const f of ['right', 'front', 'left']) expect(html).toContain(`data-face="${f}"`);
+    expect(html).toMatch(/data-face="right" aria-pressed="true"/);
   });
 });

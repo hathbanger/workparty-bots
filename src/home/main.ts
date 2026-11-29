@@ -2,7 +2,7 @@
 // All robot images come from robotSrc() (./robot.ts); this file never builds an image URL itself.
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
 import { randomHandle } from './handle';
-import { MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, robotSrc, signedLine, type ClaimInfo } from './robot';
+import { MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, robotSrc, signedLine, type ClaimInfo, type Face } from './robot';
 import { UI_KIT_NAME } from '../generated/ui-kit';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -27,6 +27,11 @@ let current = '';
 /** Last handle from "New robot". Shown when the input is empty; never written into the input or the URL. */
 let previewHandle = '';
 let token = 0;
+/** Which way the card's robot faces (the Facing toggle). Right is the kit default and the plain URL. */
+let face: Face = 'right';
+const faceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.face-pick button[data-face]'));
+/** The claim the card last drew, so a facing change redraws without another lookup. */
+let cardClaim = 'none';
 
 function setState(state: 'empty' | 'loading' | 'loaded' | 'error' | 'invalid', text = '') {
   stage.dataset.state = state;
@@ -72,12 +77,26 @@ async function setCard(handle: string, mode: 'example' | 'live') {
   const claim = info.signed && info.claim ? info.claim : 'none';
   if (info.signed) { sig.textContent = signedLine(info.verified_at); sig.hidden = false; }
   else if (mode === 'live') unsig.hidden = false;
-  big.src = robotSrc(handle, { crop: 'full', claim });
-  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim });
+  cardClaim = claim;
+  paintRobots(handle);
 }
 
+/** Stage and avatar crop for `handle` in the current facing, with the card's plate claim. */
+function paintRobots(handle: string) {
+  big.src = robotSrc(handle, { crop: 'full', claim: cardClaim, face });
+  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face });
+}
+
+for (const b of faceButtons) b.addEventListener('click', () => {
+  face = b.dataset.face as Face;
+  for (const x of faceButtons) x.setAttribute('aria-pressed', String(x === b));
+  paintRobots(name.textContent ?? EXAMPLE);
+  syncSnippetsAndUrl(current);
+  live.textContent = `Facing ${face}.`;
+});
+
 function syncSnippetsAndUrl(handle: string) {
-  const s = snippets(handle);
+  const s = snippets(handle, face);
   for (const pre of document.querySelectorAll<HTMLElement>('[data-snip]')) pre.textContent = s[pre.dataset.snip as keyof typeof s];
   const url = new URL(location.href);
   if (handle) url.searchParams.set('id', handle); else url.searchParams.delete('id');
@@ -120,9 +139,9 @@ $<HTMLElement>('#prompt-text').innerHTML = SETUP_PROMPT.map((l) => l.replace(/&/
 const copyText: Record<string, () => string> = {
   cli: () => VISA_CLI_COMMANDS.join('\n'),
   prompt: () => SETUP_PROMPT.join('\n'),
-  url: () => snippets(current).url,
-  md: () => snippets(current).md,
-  html: () => snippets(current).html,
+  url: () => snippets(current, face).url,
+  md: () => snippets(current, face).md,
+  html: () => snippets(current, face).html,
 };
 for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
   const label = b.textContent ?? 'Copy';

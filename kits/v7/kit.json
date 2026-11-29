@@ -1,0 +1,15 @@
+{
+  "version": 7,
+  "status": "released",
+  "released": "2026-11-29",
+  "notes": "Workparty bots v7: kit v5 (kit v2 at 35% line weight with the light fix) in basquiat's PFP pose B, the three-quarter turn, facing right by default (basquiat, generator src/styles/pose.ts 2026-11-29; Andrew via basquiat 1:57 PM: \"ship pose B (the 3/4 turn) only, with every robot facing right\"). ?face=left turns it the other way and ?face=front is pose.ts's front view (kit v5's drawing); Andrew 2:01 PM: \"all the angles\". A style kit: every id gets its kit v2 robot (same parts, colorways and combinations), turned: the face wraps round the can, the near ear bolt rides onto the side of the head, the chest turns half as far, and the shade sits on the trailing side. The pose likeness guard gives gray rounded heads the square-capped coil instead of a round-tip antenna (about 9% of robots). v6 is left for basquiat's v6 draft.",
+  "base": 2,
+  "style": {
+    "$comment": "pose: kit v2's drawing posed by src/styles/pose.ts (pose 'turn', dir 'right', likeness guard), then every ink stroke through applyWeight (src/styles/weight.ts) at weight with lightFix, as in kit v5.",
+    "id": "pose",
+    "weight": 0.35,
+    "lightFix": true,
+    "pose": "turn",
+    "dir": "right"
+  }
+}

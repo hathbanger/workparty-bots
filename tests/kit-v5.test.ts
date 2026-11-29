@@ -1,5 +1,5 @@
 // Kit v5: a style kit (kits/v5/kit.json "base": 2, "style": thin 0.35 + light fix). Same robots as v2, thinner lines.
-// The page kit (uiKit) is v5; the API default for URLs without ?kit= stays v2 forever.
+// The page kit (uiKit) was v5 and is v7 since kit v7; the API default for URLs without ?kit= stays v2 forever.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { robotForCrew, robotForId, totalCombinations } from '../src/generator';
@@ -61,9 +61,9 @@ describe('kit v5 = kit v2 + style thin', () => {
 });
 
 describe('page default vs API default', () => {
-  it('uiKit is v5; defaultKit (bare /<id>.svg) is still v2', () => {
-    expect(KIT_SETTINGS.uiKit).toBe('v5');
-    expect(UI_KIT).toBe(V5);
+  it('uiKit is v7 (since v7, was v5); defaultKit (bare /<id>.svg) is still v2', () => {
+    expect(KIT_SETTINGS.uiKit).toBe('v7');
+    expect(UI_KIT.name).toBe('v7');
     expect(KIT_SETTINGS.defaultKit).toBe('v2');
     expect(DEFAULT_KIT).toBe(V2);
   });
@@ -77,10 +77,12 @@ describe('page default vs API default', () => {
     expect(body).toMatch(/^<svg data-style="thin" /);
     expect(await n5.text()).toBe(body);
   });
-  it('/kits.json: default v2, uiKit v5, v5 listed with its base and style, notes say Workparty bots', async () => {
+  it('/kits.json: default v2, uiKit v7, v5 listed with its base and style, notes say Workparty bots', async () => {
     const j = (await (await get('/kits.json')).json()) as any;
     expect(j.default).toBe('v2');
-    expect(j.uiKit).toBe('v5');
+    expect(j.uiKit).toBe('v7');
+    expect(j.latest).toBe('v7');
+    expect(j.kits.find((k: any) => k.name === 'v7')).toMatchObject({ base: 'v2', style: { id: 'pose', weight: 0.35, lightFix: true, pose: 'turn', dir: 'right' }, combinations: totalCombinations(V2) });
     const v5 = j.kits.find((k: any) => k.name === 'v5');
     expect(v5).toMatchObject({ base: 'v2', style: { id: 'thin', weight: 0.35, lightFix: true }, combinations: totalCombinations(V2) });
     for (const k of j.kits) { expect(k.notes).toMatch(/^Workparty bots v\d/); expect(k.notes).not.toMatch(/Tin Can Crew/); }

@@ -80,8 +80,8 @@ describe('URL scheme', () => {
   });
   it('/claims/{id}.json gives the claim id and image the page uses', async () => {
     const j = await (await get('/claims/signer.json')).json();
-    expect(j).toMatchObject({ id: 'signer', signed: true, claim: SIGNER_CLAIM, key_fingerprint: FP, verified_at: AT, image: `/signer.svg?kit=v5&claim=${SIGNER_CLAIM}&pv=2` });
-    expect(await (await get('/claims/plain.json')).json()).toMatchObject({ signed: false, claim: null, image: '/plain.svg?kit=v5&claim=none&pv=2' });
+    expect(j).toMatchObject({ id: 'signer', signed: true, claim: SIGNER_CLAIM, key_fingerprint: FP, verified_at: AT, image: `/signer.svg?kit=v7&claim=${SIGNER_CLAIM}&pv=2` });
+    expect(await (await get('/claims/plain.json')).json()).toMatchObject({ signed: false, claim: null, image: '/plain.svg?kit=v7&claim=none&pv=2' });
     expect(await (await get('/claims/nobody-here.json')).json()).toMatchObject({ signed: false, claim: null });
     expect(await (await get('/claims/down.json')).json()).toMatchObject({ signed: false, unavailable: true });
   });
@@ -159,8 +159,8 @@ describe('plate version 2 (color chips): every plate URL changed, old URLs never
     expect(SIGNER_CLAIM).toBe(await claimIdFor('agent-signer-id', FP, AT, 2));
   });
   it('/claims/{id}.json and the plate responses name pv=2', async () => {
-    expect((await (await get('/claims/signer.json')).json()).image).toBe(`/signer.svg?kit=v5&claim=${SIGNER_CLAIM}&pv=2`);
-    expect((await (await get('/claims/plain.json')).json()).image).toBe('/plain.svg?kit=v5&claim=none&pv=2');
+    expect((await (await get('/claims/signer.json')).json()).image).toBe(`/signer.svg?kit=v7&claim=${SIGNER_CLAIM}&pv=2`);
+    expect((await (await get('/claims/plain.json')).json()).image).toBe('/plain.svg?kit=v7&claim=none&pv=2');
     for (const q of [`claim=${SIGNER_CLAIM}&pv=2`, 'claim=none&pv=2', 'claim=latest&pv=2', 'claim=none']) expect((await get(`/signer.svg?kit=v5&${q}`)).headers.get('x-robot-plate'), q).toBe('2');
     expect((await get('/signer.svg?kit=v5')).headers.get('x-robot-plate')).toBeNull();
   });

@@ -4,7 +4,7 @@
 //
 // Reserved ids (README): og-image, og-image-generator, apple-touch-icon, favicon, icon-512, and every id under og/.
 // /og.png and /share.png stay robots: those ids were never reserved and image URLs are promised immutable.
-import { UI_KIT } from './kits';
+import { getKit } from './kits';
 import { renderSvg } from './render';
 import { LLMS_TXT, MANIFEST, ROBOTS_TXT, SITEMAP_LASTMOD, headBlock, injectHead, normalizeHandle, sitemapXml } from './seo';
 import { GENERATOR_CARD_ROBOT_IDS, SITE_CARD_ROBOT_IDS, agentCard, cardCanDraw, generatorCard, iconSvg, iconTileSvg, pickField, siteCard, type RenderPixels } from './og/templates';
@@ -49,7 +49,10 @@ function text(req: Request, body: string, type: string, cache = TEXT_CACHE, stat
 }
 const redirect = (to: string) => new Response(null, { status: 301, headers: { Location: to, 'Cache-Control': 'public, max-age=3600' } });
 
-const v5 = (id: string) => renderSvg({ kit: UI_KIT, id, crop: 'full', size: 256 }).svg;
+/** Share cards keep kit v5's straight-on robots (basquiat's card art and tests/og-pixels.test.ts are drawn for them). Moving
+ *  the cards to the page kit (v7, turned) is a separate change with an OG_TEMPLATE_VERSION bump, so card URLs change too. */
+const OG_KIT = getKit('v5')!;
+const v5 = (id: string) => renderSvg({ kit: OG_KIT, id, crop: 'full', size: 256 }).svg;
 
 /** SVG for the site default (and home) card. */
 export const siteCardSvg = () => siteCard({ robotSvgs: SITE_CARD_ROBOT_IDS.map(v5) });

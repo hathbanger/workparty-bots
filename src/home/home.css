@@ -72,6 +72,12 @@ code,.code{font-family:var(--mono);font-size:13.5px}
 .sig-line,.unsigned-line{margin:0;padding:10px 16px;border-top:1.5px solid var(--ink);background:#fff;font:500 12px/1.4 var(--mono)}
 .state-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:20px;text-align:center;font:500 14px/1.4 var(--mono);color:#9B1C1C}
 .stage .bar .name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Facing toggle (kit v7: ?face=right|front|left). */
+.face-pick{display:flex;align-items:center;gap:6px;padding:8px 16px;border-top:1.5px solid var(--ink);background:#fff;font:500 12px/1 var(--mono)}
+.face-pick .face-label{margin-right:4px;color:var(--dim,#5A5664)}
+.face-pick button{height:26px;padding:0 10px;border:1.5px solid var(--ink);background:#fff;font:600 11.5px/1 var(--ui);cursor:pointer}
+.face-pick button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.face-pick button:focus-visible{outline:2px solid var(--brand,#5A3BEA);outline-offset:2px}
 .sizes img{background:#fff}
 .stage{margin:0}
 .stage .foot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1.5px solid var(--ink);background:#fff;padding:0 0 0 16px}

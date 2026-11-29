@@ -100,6 +100,11 @@ export function deriveStyleKit(base: Kit, src: KitSource): Kit {
   if (!(STYLE_IDS as readonly string[]).includes(st.id)) throw new Error(`${where}: unknown style "${st.id}" (styles: ${STYLE_IDS.join(', ')})`);
   if (!(typeof st.weight === 'number' && st.weight > 0 && st.weight <= 1)) throw new Error(`${where}: style.weight must be in (0, 1], got ${st.weight}`);
   if (typeof st.lightFix !== 'boolean') throw new Error(`${where}: style.lightFix must be true or false`);
+  if (st.id === 'pose') {
+    if (st.pose !== 'turn') throw new Error(`${where}: style.pose must be "turn"`);
+    if (st.dir !== 'left' && st.dir !== 'right') throw new Error(`${where}: style.dir must be "left" or "right"`);
+    if (base.version !== 2) throw new Error(`${where}: the pose style is drawn for kit v2's parts (base 2)`);
+  } else if (st.pose !== undefined || st.dir !== undefined) throw new Error(`${where}: pose and dir are only for the pose style`);
   const { $comment: _c, ...style } = st;
   return { ...base, version: src.version, hashVersion: base.hashVersion, name: `v${src.version}`, status: src.status, released: src.released, notes: src.notes, base, style };
 }

@@ -38,13 +38,13 @@ describe('robots stay byte-identical (immutability promise)', () => {
       expect(sha(await bytes(r)), p).toBe((prodHashes as Record<string, string>)[p]);
     }
   });
-  it('/og.png and /share.png are still robots; defaultKit is still v2 and uiKit v5', async () => {
+  it('/og.png and /share.png are still robots; defaultKit is still v2 and uiKit v7 (page only)', async () => {
     for (const p of ['/og.png', '/share.png', '/og.svg', '/share.svg']) {
       expect(await handleSite(req(p), ctx)).toBeNull();
       expect((await get(p)).headers.get('x-robot-kit')).toBe('v2');
     }
     expect(DEFAULT_KIT.name).toBe('v2');
-    expect(UI_KIT.name).toBe('v5');
+    expect(UI_KIT.name).toBe('v7');
   });
 });
 
@@ -163,7 +163,7 @@ describe('edge meta', () => {
     expect(metaOf(h, 'name', 'twitter:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot next to its handle.']);
     expect(h).not.toContain('FAQPage');
     const ld = ldOf(h)['@graph'];
-    expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v5&size=512');
+    expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=512');
     expect(ld[2].itemListElement[1].name).toBe('goozeman');
   });
   it('escapes hostile handles everywhere (attributes, title, JSON-LD) and never breaks out of the head', () => {
