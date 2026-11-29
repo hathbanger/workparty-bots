@@ -18,13 +18,22 @@ GET /{id}.png?size=128              PNG, size 32..512 (default 256); anything el
     ?group=id2,id3,…                kit v3+ group mode: decorrelate mouths across {id} + up to 64 other ids (set semantics)
 GET /kits.json                      served kits, part counts, default
 GET /healthz                        commit + kits
-GET /  ·  /?id=basquiat              the generator UI; shows the page kit (uiKit, now v2) unless the page URL has ?kit=
+GET /                               home page: live robot preview for any handle, TAP setup, embeds (index.html, src/home/)
+GET /generator.html  ·  ?id=basquiat the generator UI; shows the page kit (uiKit, now v2) unless the page URL has ?kit=
 ```
 
 Responses carry `Cache-Control: public, max-age=31536000, immutable` (released kits), a strong `ETag`
 (sha256 of the bytes, `If-None-Match` gives 304), `Access-Control-Allow-Origin: *`, and `X-Robot-Kit`,
 `X-Robot-Kit-Status`, `X-Robot-Key` (the parts picked). PNGs are rasterized in the Worker with `@resvg/resvg-wasm`
 and cached at the edge. The UI is the vite build, embedded into the Worker at build time (`scripts/embed-ui.mjs`).
+
+## Home page
+
+`index.html` + `src/home/` (design: basquiat's "Face check", redesign/bots-tap-home). Every robot image on it comes
+from `robotSrc()` in `src/home/robot.ts`, which calls the render API with no `?kit=` (so the default kit draws it).
+When the look model changes, change that one function. Setup commands and the prompt in `src/home/content.ts` are
+copied verbatim from https://workparty.dev/agents/setup.md and pinned by `tests/home.test.ts`. There is no crew
+gallery until a real list of production-verified agents exists.
 
 ## Kits, versions and pinning
 
