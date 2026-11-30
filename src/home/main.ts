@@ -2,7 +2,7 @@
 // All robot images come from robotSrc() (./robot.ts); this file never builds an image URL itself.
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
 import { randomHandle } from './handle';
-import { MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, robotSrc, signedLine, type ClaimInfo, type Face } from './robot';
+import { FULL_BODY_FACE, MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, pfpFace, robotSrc, signedLine, type ClaimInfo, type Face } from './robot';
 import { UI_KIT_NAME } from '../generated/ui-kit';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -27,8 +27,9 @@ let current = '';
 /** Last handle from "New robot". Shown when the input is empty; never written into the input or the URL. */
 let previewHandle = '';
 let token = 0;
-/** Which way the card's robot faces (the Facing toggle). Right is the kit default and the plain URL. */
-let face: Face = 'right';
+/** Which way the card's full-body robot faces (the Facing toggle). Front by default (full body = straight on); the avatar
+ *  crops below follow Right/Left but never go front (pfp = turned), see pfpFace(). */
+let face: Face = FULL_BODY_FACE;
 const faceButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.face-pick button[data-face]'));
 /** The claim the card last drew, so a facing change redraws without another lookup. */
 let cardClaim = 'none';
@@ -81,10 +82,10 @@ async function setCard(handle: string, mode: 'example' | 'live') {
   paintRobots(handle);
 }
 
-/** Stage and avatar crop for `handle` in the current facing, with the card's plate claim. */
+/** Stage (full body, the toggle's facing) and avatar crops (turned: the toggle's left/right, right when it is front). */
 function paintRobots(handle: string) {
   big.src = robotSrc(handle, { crop: 'full', claim: cardClaim, face });
-  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face });
+  for (const img of sizes) img.src = robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face: pfpFace(face) });
 }
 
 for (const b of faceButtons) b.addEventListener('click', () => {
@@ -152,7 +153,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]'
   });
 }
 
-for (const img of document.querySelectorAll<HTMLImageElement>('[data-lineup]')) img.src = robotSrc(img.dataset.lineup!, { crop: 'full' });
+for (const img of document.querySelectorAll<HTMLImageElement>('[data-lineup]')) img.src = robotSrc(img.dataset.lineup!, { crop: 'full', face: FULL_BODY_FACE });
 
 const initial = (new URLSearchParams(location.search).get('id') ?? '').slice(0, MAX_HANDLE_LENGTH);
 input.value = initial;

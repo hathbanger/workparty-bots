@@ -62,5 +62,9 @@ export function renderSvg(p: RenderParams): { svg: string; robot: Robot } {
 /** The plate is drawn over kit v2's parts at the thin weight: v5 (thin) and v7 (thin, posed). Not v1/v2. */
 export const supportsPlate = (kit: Kit) => (kit.style?.id === 'thin' || kit.style?.id === 'pose') && kit.base?.version === 2;
 
+/** Full-body views of a pose kit face front (Andrew, Nov 29 2026, 4:56 PM: "if it's full body, keep it straight forward.
+ *  if it's pfp, left or right"). Avatar/pfp crops keep the kit's turned default (right). The API's no-face default stays
+ *  right: those URLs are immutable. Callers that draw a full body pass this explicitly. */
+export const FULL_BODY_FACE: Face = 'front';
 /** Kits that take ?face= (the pose style, v7). */
 export const supportsFace = (kit: Kit) => kit.style?.id === 'pose';

@@ -12,7 +12,7 @@ import metricsJson from './metrics.json';
 import { checkContrast } from './contrast';
 
 /** Bump whenever a card's pixels change. It is the ?v= on every og:image URL, so Slack/X/iMessage refetch. */
-export const OG_TEMPLATE_VERSION = 3;
+export const OG_TEMPLATE_VERSION = 4;
 export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 

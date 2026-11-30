@@ -1,7 +1,7 @@
 import { hash, ID_SLICES, pickForCrew, reachableCombinations, resolve, robotForId, type ComposeOptions } from './generator';
 import { SLOTS } from './kit';
 import { DEFAULT_KIT, KITS, SERVED_KITS, UI_KIT, getKit } from './kits';
-import { draw } from './render';
+import { FULL_BODY_FACE, draw, supportsFace } from './render';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -9,12 +9,19 @@ const params = new URLSearchParams(location.search);
 // Served kits only on the live site; every kit (drafts too) in `npm run dev`. ?kit=v1 or ?kit=1.
 const K = getKit(params.get('kit') ?? '', { includeDrafts: import.meta.env.DEV }) ?? UI_KIT;
 // Every drawing goes through draw() (src/render.ts), so a style kit (v5 thin) looks exactly like its API image.
-const svgForId = (kit: typeof K, id: string, o?: ComposeOptions) => draw(robotForId(kit, id), o);
+// Full-body drawings of a pose kit (v7) face front; avatar crops keep the kit's turned default (Andrew, 4:56 PM: "if it's
+// full body, keep it straight forward. if it's pfp, left or right").
+const FULL = supportsFace(K) ? FULL_BODY_FACE : undefined;
+const faceFor = (o?: ComposeOptions) => ((o?.mode ?? 'full') === 'full' ? FULL : undefined);
+const drawK = (robot: Parameters<typeof draw>[0], o?: ComposeOptions) => draw(robot, o, faceFor(o));
+const svgForId = (kit: typeof K, id: string, o?: ComposeOptions) => drawK(robotForId(kit, id), o);
 const KV = K.version;
 const KIT_CHOICES = import.meta.env.DEV ? KITS : SERVED_KITS;
 const apiUrl = (id: string, ext: 'svg' | 'png', extra = '') => {
   const q = [K === DEFAULT_KIT ? '' : `kit=${K.name}`, extra].filter(Boolean).join('&');
-  return `${location.origin}/${encodeURIComponent(id)}.${ext}${q ? `?${q}` : ''}`;
+  const f = FULL && !extra.includes('crop=avatar') ? `face=${FULL}` : '';
+  const qs = [q, f].filter(Boolean).join('&');
+  return `${location.origin}/${encodeURIComponent(id)}.${ext}${qs ? `?${qs}` : ''}`;
 };
 const PARTS = K.parts, COLORWAYS = K.colorways, KIT_VERSION = KV;
 
@@ -97,9 +104,9 @@ input.value = params.get('id') ?? 'basquiat';
 function renderSingle() {
   const id = input.value;
   const robot = robotForId(K, id);
-  $('#big').innerHTML = draw(robot, { size: 256, background: true });
-  $('#ladderA').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${draw(robot, { mode: 'avatar', size: s })}</div><figcaption>${s}px</figcaption></figure>`).join('');
-  $('#ladderF').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${draw(robot, { size: s, background: true })}</div><figcaption>${s}px</figcaption></figure>`).join('');
+  $('#big').innerHTML = drawK(robot, { size: 256, background: true });
+  $('#ladderA').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${drawK(robot, { mode: 'avatar', size: s })}</div><figcaption>${s}px</figcaption></figure>`).join('');
+  $('#ladderF').innerHTML = [96, 48, 32].map((s) => `<figure><div class="frame">${drawK(robot, { size: s, background: true })}</div><figcaption>${s}px</figcaption></figure>`).join('');
   $('#slots').innerHTML = (['head', 'eyes', 'mouth', 'antenna', 'body'] as const).map((s) => `<tr><td>${s}</td><td>${esc(robot.parts[s].name)} <span class="cap">#${robot.pick[s] + 1}</span></td></tr>`).join('') +
     `<tr><td>colorway</td><td>${esc(robot.colorway.name)} <span class="cap">#${robot.pick.colorway + 1}</span></td></tr>`;
   const h = hash(K, 'id', id);
@@ -143,7 +150,7 @@ function renderCrew() {
   for (const m of ms) {
     const head = resolve(K, pickForCrew(K, m, rs[0] ?? '', '0'));
     html += `<div class="hd">${esc(m)}<small>${esc(head.parts.head.name)} · ${esc(head.colorway.name)}</small></div>`;
-    html += rs.map((r) => `<div class="cell">${draw(resolve(K, pickForCrew(K, m, r, '0')), { size: 168 })}</div>`).join('');
+    html += rs.map((r) => `<div class="cell">${drawK(resolve(K, pickForCrew(K, m, r, '0')), { size: 168 })}</div>`).join('');
   }
   $('#crewTable').innerHTML = html;
 }
@@ -153,10 +160,10 @@ document.querySelectorAll('#crew input').forEach((el) => el.addEventListener('in
 function renderParts() {
   const base = KV === 1 ? { head: 0, eyes: 0, mouth: 5, antenna: 5, body: 0, colorway: 3 } : { head: 0, eyes: 0, mouth: 0, antenna: 0, body: 0, colorway: 6 };
   $('#partRows').innerHTML = SLOTS.map((s) => `<div class="prow"><div class="plabel">${s}<br><span class="cap">${PARTS[s].length} parts</span></div><div class="pcells">` +
-    PARTS[s].map((p, i) => `<div class="pcell">${draw(resolve(K, { ...base, [s]: i }, { guard: false }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
+    PARTS[s].map((p, i) => `<div class="pcell">${drawK(resolve(K, { ...base, [s]: i }, { guard: false }), { size: 120, mode: s === 'body' ? 'full' : 'avatar' })}<div class="cap">${esc(p.name)}</div></div>`).join('') +
     `</div></div>`).join('') +
     `<div class="prow"><div class="plabel">colorway<br><span class="cap">${COLORWAYS.length} sets</span></div><div class="pcells cw">` +
-    COLORWAYS.map((c, i) => `<div class="pcell">${draw(resolve(K, { ...base, colorway: i }, { guard: false }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>`;
+    COLORWAYS.map((c, i) => `<div class="pcell">${drawK(resolve(K, { ...base, colorway: i }, { guard: false }), { size: 120 })}<div class="cap">${esc(c.name)}</div></div>`).join('') + `</div></div>`;
 }
 
 $<HTMLSelectElement>('#kit').onchange = (e) => {

@@ -1,7 +1,7 @@
 // Share-card art (src/og/templates.ts), rendered with the Worker's rasterizer (resvg-wasm + embedded card fonts).
 // C1 (site/home) and A1 (generator) stay pixel-identical to basquiat's mocks/v3, drawn with kit v5.
-// Option B agent cards use the live /claims image (kit v7, turned, facing right), so they no longer match
-// the v5 B mocks pixel for pixel. They are pinned to tests/fixtures/og/B-v7-*.png instead.
+// Option B agent cards use the live /claims image (kit v7, full body facing front: Andrew 4:56 PM, "if it's full body,
+// keep it straight forward"). Facing front they match basquiat's B mocks pixel for pixel again.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,7 +10,7 @@ import { UI_KIT, getKit } from '../src/kits';
 import { renderSvg } from '../src/render';
 import { robotForId } from '../src/generator';
 import { needsGuard } from '../src/styles/pose';
-import { generatorCardSvg, siteCardSvg } from '../src/site';
+import { agentCardSvg, generatorCardSvg, siteCardSvg } from '../src/site';
 import { DEFAULT_FONT_FAMILY, GENERATOR_CARD_ROBOT_IDS, SAFE, SITE_CARD_ROBOT_IDS, agentCard, defaultCardOk, fieldFor, fitSafe, heroOk, inkOn, pickField, robotKeyOf } from '../src/og/templates';
 import { OG_FONT_BASE64 } from '../src/generated/og-fonts';
 import { decodePng } from './png-decode';
@@ -23,7 +23,7 @@ const card = (svg: string) => decodePng(new Resvg(svg, opts(1200)).render().asPn
 const renderPixels = (svg: string, scale: number) => new Uint8Array(new Resvg(svg, opts(Math.round(1200 * scale))).render().pixels);
 const v5 = (id: string) => renderSvg({ kit: getKit('v5')!, id, crop: 'full', size: 256 }).svg; // C1 / A1 stay on OG_KIT v5
 const claimRobot = (id: string, plate: null | { fingerprint: string; signedAt: string }) =>
-  renderSvg({ kit: UI_KIT, id, crop: 'full', size: 256, plate }).svg;
+  renderSvg({ kit: UI_KIT, id, crop: 'full', size: 256, plate, face: 'front' }).svg;
 const GOOZEMAN_PLATE = { fingerprint: 'xxpAe3ebB-Pk6NhIEbqWN_ni0HmzAiYIMn8mvxxOzWM', signedAt: '2026-11-27T22:36:35.572Z' };
 const mock = (name: string) => decodePng(readFileSync(`tests/fixtures/og/${name}.png`));
 const robotFixture = (name: string) => readFileSync(`tests/fixtures/og/${name}.svg`, 'utf8');
@@ -64,38 +64,37 @@ describe('share cards: C1/A1 stay pinned; Option B uses the v7 claim image', () 
   it('generator card = mocks/v3/A1.png (unchanged, kit v5)', () => { expect(diff(card(generatorCardSvg()), mock('A1'))).toBe(0); });
 
   for (const [handle, field, file, signed] of [
-    ['goozeman', 'purple', 'v7-goozeman-signed', true],
-    ['nai-craft', 'yellow', 'v7-nai-craft', false],
-    ['prime-orchestrator', 'purple', 'v7-prime-orchestrator', false],
+    ['goozeman', 'purple', 'v7front-goozeman-signed', true],
+    ['nai-craft', 'yellow', 'v7front-nai-craft', false],
+    ['prime-orchestrator', 'purple', 'v7front-prime-orchestrator', false],
   ] as const) {
-    it(`agent card ${handle}: v7 turned-right claim robot, fieldFor picks ${field} and passes, pinned to B-v7-${handle}.png`, () => {
+    it(`agent card ${handle}: v7 full body facing front, fieldFor picks ${field} and passes, pinned to basquiat's B-${handle}.png mock`, () => {
       const robotSvg = robotFixture(file);
       expect(robotSvg).toContain('data-kit="7"');
-      expect(robotSvg).toContain('data-pose="turn"');
-      expect(robotSvg).toContain('data-dir="right"');
-      expect(robotSvg).not.toContain('data-dir="front"');
+      expect(robotSvg).not.toContain('data-pose=');
+      expect(robotSvg).not.toContain('data-dir=');
       const picked = fieldFor(robotSvg, renderPixels);
       expect(picked.field).toBe(field);
       expect(picked.tried.find((t) => t.field === field)?.pass).toBe(true);
       expect(pickField(robotSvg, renderPixels).field).toBe(field);
       const svg = agentCard({ handle, robotSvg, field: picked.field, signed });
-      expect(diff(card(svg), mock(`B-v7-${handle}`))).toBe(0);
-      // The v5 B mocks no longer match — the robot is now the turned v7 claim image.
-      expect(diff(card(svg), mock(`B-${handle}`))).toBeGreaterThan(0);
+      // Facing front, these are pixel-identical to basquiat's original Option B mocks (mocks/v4-square/B-*.png): v7 front
+      // is the v5 drawing (none of these three needs the pose guard) with the same plate.
+      expect(diff(card(svg), mock(`B-${handle}`))).toBe(0);
     });
   }
 
-  it('turned robot + full handle stay inside x 285 to 915 (main, guarded, and long handles); fieldFor passes', () => {
+  it('front robot + full handle stay inside x 285 to 915 (main, guarded, and long handles); fieldFor passes', () => {
     const passing = [
-      { handle: 'goozeman', robotSvg: robotFixture('v7-goozeman-signed'), signed: true },
-      { handle: 'nai-craft', robotSvg: robotFixture('v7-nai-craft'), signed: false },
-      { handle: 'prime-orchestrator', robotSvg: robotFixture('v7-prime-orchestrator'), signed: false },
-      { handle: 'agent-6855fc3c-32', robotSvg: robotFixture('v7-agent-6855fc3c-32'), signed: false },
+      { handle: 'goozeman', robotSvg: robotFixture('v7front-goozeman-signed'), signed: true },
+      { handle: 'nai-craft', robotSvg: robotFixture('v7front-nai-craft'), signed: false },
+      { handle: 'prime-orchestrator', robotSvg: robotFixture('v7front-prime-orchestrator'), signed: false },
+      { handle: 'agent-6855fc3c-32', robotSvg: robotFixture('v7front-agent-6855fc3c-32'), signed: false },
     ] as const;
     expect(needsGuard(robotForId(UI_KIT, 'agent-6855fc3c-32'))).toBe(true);
     for (const c of passing) {
       expect(c.robotSvg, c.handle).toContain('data-kit="7"');
-      expect(c.robotSvg, c.handle).toContain('data-dir="right"');
+      expect(c.robotSvg, c.handle).not.toContain('data-dir=');
       const picked = fieldFor(c.robotSvg, renderPixels);
       expect(picked.tried.find((t) => t.field === picked.field)?.pass, `${c.handle} fieldFor ${picked.field}`).toBe(true);
       const b = contentBounds(c.handle, c.robotSvg, picked.field, c.signed);
@@ -121,6 +120,17 @@ describe('share cards: C1/A1 stay pinned; Option B uses the v7 claim image', () 
     expect(def).toBe(right);
     expect(def).not.toBe(front);
     expect(def).toBe(robotFixture('v7-goozeman-signed'));
+    expect(front).toBe(robotFixture('v7front-goozeman-signed'));
+  });
+
+  it('agentCardSvg draws the full-body claim robot facing front (live plate), never the turned one', async () => {
+    const at = '2026-11-27T22:36:35.572Z';
+    const lookup = async () => ({ kind: 'signed' as const, claim: { agent: 'a', handle: 'goozeman', fingerprint: GOOZEMAN_PLATE.fingerprint, verifiedAt: at, claim: '0123456789ab' } });
+    const svg = (await agentCardSvg('goozeman', renderPixels, lookup))!;
+    expect(diff(card(svg), mock('B-goozeman'))).toBe(0);
+    expect(svg).not.toContain('data-dir=');
+    const unsigned = (await agentCardSvg('nai-craft', renderPixels, async () => ({ kind: 'unsigned' as const })))!;
+    expect(diff(card(unsigned), mock('B-nai-craft'))).toBe(0);
   });
 
   it('production agent cards carry no SAMPLE tag', () => {

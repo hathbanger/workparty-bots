@@ -173,7 +173,8 @@ describe('edge meta', () => {
     expect(metaOf(h, 'name', 'twitter:image:alt')).toEqual(['goozeman&#39;s Workparty robot, a cartoon robot next to its handle.']);
     expect(h).not.toContain('FAQPage');
     const ld = ldOf(h)['@graph'];
-    expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=512');
+    expect(ld[1].contentUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=512&face=front');
+    expect(ld[1].thumbnailUrl).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=256&crop=avatar');
     expect(ld[2].itemListElement[1].name).toBe('goozeman');
   });
   it('escapes hostile handles everywhere (attributes, title, JSON-LD) and never breaks out of the head', () => {
