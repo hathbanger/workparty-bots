@@ -139,6 +139,6 @@ describe('home page facing toggle (kit v7)', () => {
     expect(pfpFace('left')).toBe('left');
     expect(embedSnippets('goozeman').url).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=256&face=front');
     expect(embedSnippets('goozeman', 'right').url).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=256');
-    expect(main).toContain("robotSrc(img.dataset.lineup!, { crop: 'full', face: FULL_BODY_FACE })");
+    expect(readFileSync('src/home/board.ts', 'utf8')).toContain("robotSrc(el.dataset.bot!, { crop: 'full', face: FULL_BODY_FACE })");
   });
 });

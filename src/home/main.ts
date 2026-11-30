@@ -4,6 +4,7 @@ import { SETUP_PROMPT, VISA_CLI_COMMANDS } from './content';
 import { randomHandle } from './handle';
 import { FULL_BODY_FACE, MAX_HANDLE_LENGTH, claimUrl, embedSnippets as snippets, pfpFace, robotSrc, signedLine, type ClaimInfo, type Face } from './robot';
 import { UI_KIT_NAME } from '../generated/ui-kit';
+import { initBoard } from './board';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const EXAMPLE = 'your-agent-handle';
@@ -153,7 +154,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-copy]'
   });
 }
 
-for (const img of document.querySelectorAll<HTMLImageElement>('[data-lineup]')) img.src = robotSrc(img.dataset.lineup!, { crop: 'full', face: FULL_BODY_FACE });
+initBoard();
 
 const initial = (new URLSearchParams(location.search).get('id') ?? '').slice(0, MAX_HANDLE_LENGTH);
 input.value = initial;
