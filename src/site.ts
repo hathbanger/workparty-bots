@@ -6,7 +6,7 @@
 // /og.png and /share.png stay robots: those ids were never reserved and image URLs are promised immutable.
 import { type ClaimLookup, type ClaimResult } from './claims';
 import { UI_KIT, getKit } from './kits';
-import { renderSvg } from './render';
+import { FULL_BODY_FACE, renderSvg, supportsFace } from './render';
 import { LLMS_TXT, MANIFEST, ROBOTS_TXT, SITEMAP_LASTMOD, headBlock, injectHead, normalizeHandle, sitemapXml } from './seo';
 import { GENERATOR_CARD_ROBOT_IDS, SITE_CARD_ROBOT_IDS, agentCard, cardCanDraw, generatorCard, iconSvg, iconTileSvg, pickField, siteCard, type RenderPixels } from './og/templates';
 import type { Signature } from './styles/signature';
@@ -66,13 +66,13 @@ export const siteCardSvg = () => siteCard({ robotSvgs: SITE_CARD_ROBOT_IDS.map(v
 /** SVG for the generator page card. */
 export const generatorCardSvg = () => generatorCard({ robotSvgs: GENERATOR_CARD_ROBOT_IDS.map(v5) });
 /** SVG for a handle's card, or null when the handle can't be drawn (callers serve the site card instead).
- *  The robot is the live /claims/{id}.json image: UI_KIT (v7, turned, facing right by default — no face= pin)
- *  plus the looked-up plate. This overrides #13's OG_KIT=v5 pin for the agent card only. */
+ *  The robot is the live /claims/{id}.json image: UI_KIT (v7) full body facing front (face=front, Andrew 4:56 PM: full
+ *  body straight on) plus the looked-up plate. This overrides #13's OG_KIT=v5 pin for the agent card only. */
 export async function agentCardSvg(rawHandle: string | null, render: RenderPixels, lookupClaim?: ClaimLookup): Promise<string | null> {
   const h = normalizeHandle(rawHandle);
   if (!h || !cardCanDraw(h)) return null;
   const r: ClaimResult = lookupClaim ? await lookupClaim(h) : { kind: 'unavailable' };
-  const robotSvg = renderSvg({ kit: UI_KIT, id: h, crop: 'full', size: 256, plate: signatureOf(r) }).svg;
+  const robotSvg = renderSvg({ kit: UI_KIT, id: h, crop: 'full', size: 256, plate: signatureOf(r), ...(supportsFace(UI_KIT) ? { face: FULL_BODY_FACE } : {}) }).svg;
   return agentCard({ handle: h, robotSvg, field: pickField(robotSvg, render).field, signed: r.kind === 'signed' });
 }
 

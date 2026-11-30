@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SETUP_PROMPT, VISA_CLI_COMMANDS } from '../src/home/content';
-import { MAX_HANDLE_LENGTH, PUBLIC_ORIGIN, claimUrl, embedSnippets, robotSrc, signedLine } from '../src/home/robot';
+import { FULL_BODY_FACE, MAX_HANDLE_LENGTH, PUBLIC_ORIGIN, claimUrl, embedSnippets, pfpFace, robotSrc, signedLine } from '../src/home/robot';
 import { MAX_ID_LENGTH } from '../src/render';
 import { UI_KIT_NAME } from '../src/generated/ui-kit';
 import { DEFAULT_KIT, UI_KIT } from '../src/kits';
@@ -40,11 +40,11 @@ describe('home page robot URLs', () => {
 
   it('builds embeds on the public origin, with a placeholder before a handle is typed', () => {
     expect(embedSnippets('')).toEqual({
-      url: 'https://bots.workparty.dev/<handle>.png?kit=v7&size=256',
-      md: '![<handle>](https://bots.workparty.dev/<handle>.svg?kit=v7)',
-      html: '<img src="https://bots.workparty.dev/<handle>.svg?kit=v7" width="96" height="96" alt="<handle>">',
+      url: 'https://bots.workparty.dev/<handle>.png?kit=v7&size=256&face=front',
+      md: '![<handle>](https://bots.workparty.dev/<handle>.svg?kit=v7&face=front)',
+      html: '<img src="https://bots.workparty.dev/<handle>.svg?kit=v7&face=front" width="96" height="96" alt="<handle>">',
     });
-    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg?kit=v7" width="96" height="96" alt="goozeman">');
+    expect(embedSnippets('goozeman').html).toBe('<img src="https://bots.workparty.dev/goozeman.svg?kit=v7&face=front" width="96" height="96" alt="goozeman">');
     expect(embedSnippets('a"b').html).toContain('alt="a&quot;b"');
   });
 
@@ -110,7 +110,7 @@ describe('home page New robot button', () => {
     expect(main).toContain("from './handle'");
     expect(main).toContain('randomHandle()');
     expect(main).toContain("robotSrc(handle, { crop: 'full', claim: cardClaim, face })");
-    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face })");
+    expect(main).toContain("robotSrc(handle, { crop: 'avatar', size: Number(img.dataset.size), claim: cardClaim, face: pfpFace(face) })");
     expect(main).toContain("newRobot.addEventListener('click'");
     // Clicking New robot must not assign to the input; only the initial URL id does.
     const assignments = [...main.matchAll(/input\.value\s*=/g)];
@@ -126,8 +126,19 @@ describe('home page facing toggle (kit v7)', () => {
     expect(robotSrc('goozeman', { crop: 'avatar', size: 48, claim: 'none', face: 'front' })).toBe('/goozeman.svg?kit=v7&size=48&crop=avatar&claim=none&pv=2&face=front');
     expect(embedSnippets('goozeman', 'left').md).toBe('![goozeman](https://bots.workparty.dev/goozeman.svg?kit=v7&face=left)');
   });
-  it('has a Right / Front / Left toggle, Right pressed', () => {
+  it('has a Front / Right / Left toggle, Front pressed (full body = straight on)', () => {
     for (const f of ['right', 'front', 'left']) expect(html).toContain(`data-face="${f}"`);
-    expect(html).toMatch(/data-face="right" aria-pressed="true"/);
+    expect(html).toMatch(/data-face="front" aria-pressed="true"/);
+    expect(html).not.toMatch(/data-face="(right|left)" aria-pressed="true"/);
+    expect(main).toContain('let face: Face = FULL_BODY_FACE;');
+  });
+  it('full body defaults to front; pfp/avatar crops stay turned (front falls back to right)', () => {
+    expect(FULL_BODY_FACE).toBe('front');
+    expect(pfpFace('front')).toBe('right');
+    expect(pfpFace('right')).toBe('right');
+    expect(pfpFace('left')).toBe('left');
+    expect(embedSnippets('goozeman').url).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=256&face=front');
+    expect(embedSnippets('goozeman', 'right').url).toBe('https://bots.workparty.dev/goozeman.png?kit=v7&size=256');
+    expect(main).toContain("robotSrc(img.dataset.lineup!, { crop: 'full', face: FULL_BODY_FACE })");
   });
 });

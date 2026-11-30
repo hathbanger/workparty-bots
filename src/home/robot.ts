@@ -26,6 +26,11 @@ export type RobotView = {
   face?: Face;
 };
 export type Face = 'right' | 'left' | 'front';
+/** Andrew (Nov 29, 2026, 4:56 PM): "if it's full body, keep it straight forward. if it's pfp, left or right".
+ *  Full-body views (crop=full) default to front; avatar/pfp crops stay turned (right by default, or left). */
+export const FULL_BODY_FACE: Face = 'front';
+/** The facing for a pfp/avatar crop given the page toggle: never front, so front falls back to the kit's right. */
+export const pfpFace = (f: Face): Face => (f === 'front' ? 'right' : f);
 
 /** URL of the robot for `handle`. `origin` defaults to the current site (same-origin API); pass PUBLIC_ORIGIN for embeds. */
 export function robotSrc(handle: string, view: RobotView, origin = ''): string {
@@ -43,10 +48,10 @@ export function robotSrc(handle: string, view: RobotView, origin = ''): string {
 const PLACEHOLDER = '<handle>';
 
 /** Copy-paste embeds for a handle (or the <handle> placeholder before one is typed). Always on PUBLIC_ORIGIN. */
-export function embedSnippets(handle: string, face?: Face): { url: string; md: string; html: string } {
+export function embedSnippets(handle: string, face: Face = FULL_BODY_FACE): { url: string; md: string; html: string } {
   const h = handle || PLACEHOLDER;
-  const svg = handle ? robotSrc(handle, { crop: 'full', face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg?kit=${UI_KIT_NAME}`;
-  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256, face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256`;
+  const svg = handle ? robotSrc(handle, { crop: 'full', face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.svg?kit=${UI_KIT_NAME}${face !== 'right' ? `&face=${face}` : ''}`;
+  const png = handle ? robotSrc(handle, { crop: 'full', ext: 'png', size: 256, face }, PUBLIC_ORIGIN) : `${PUBLIC_ORIGIN}/${PLACEHOLDER}.png?kit=${UI_KIT_NAME}&size=256${face !== 'right' ? `&face=${face}` : ''}`;
   const attr = handle ? handle.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;') : PLACEHOLDER;
   return { url: png, md: `![${h.replace(/[[\]\\]/g, '\\$&')}](${svg})`, html: `<img src="${svg}" width="96" height="96" alt="${attr}">` };
 }

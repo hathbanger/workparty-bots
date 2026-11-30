@@ -2,7 +2,7 @@
 // Copy is Vox's (vox/bots-workparty-seo-copy-2026-11-29.md) with basquiat's spec changes (redesign/bots-seo/SPEC.md).
 // Every page stays noindex until launch (Andrew, Nov 29: "keep noindex until launch").
 import { UI_KIT } from './kits';
-import { MAX_ID_LENGTH } from './render';
+import { FULL_BODY_FACE, MAX_ID_LENGTH, supportsFace } from './render';
 import { OG_TEMPLATE_VERSION, cardCanDraw } from './og/templates';
 
 export const ORIGIN = 'https://bots.workparty.dev';
@@ -88,7 +88,7 @@ function handleMeta(h: string): Meta {
     imageAlt: drawable ? `${h}'s Workparty robot, a cartoon robot next to its handle.` : DEFAULT_IMAGE_ALT,
     ld: { '@context': 'https://schema.org', '@graph': [
       { '@type': 'WebPage', '@id': `${url}#page`, url, name: title, isPartOf: { '@id': `${ORIGIN}/#website` }, primaryImageOfPage: { '@id': `${url}#robot` } },
-      { '@type': 'ImageObject', '@id': `${url}#robot`, contentUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=512`, thumbnailUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=256&crop=avatar`, encodingFormat: 'image/png', width: 512, height: 512, caption: `${h}'s Workparty robot`, creator: PUBLISHER, creditText: SITE_NAME },
+      { '@type': 'ImageObject', '@id': `${url}#robot`, contentUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=512${supportsFace(UI_KIT) ? `&face=${FULL_BODY_FACE}` : ''}`, thumbnailUrl: `${ORIGIN}/${enc}.png?kit=${UI_KIT.name}&size=256&crop=avatar`, encodingFormat: 'image/png', width: 512, height: 512, caption: `${h}'s Workparty robot`, creator: PUBLISHER, creditText: SITE_NAME },
       { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${ORIGIN}/` }, { '@type': 'ListItem', position: 2, name: h, item: url }] },
     ] },
   };
@@ -221,7 +221,8 @@ bots.workparty.dev draws a deterministic cartoon robot for a Workparty handle, o
 - GET https://bots.workparty.dev/{id}.svg
 - GET https://bots.workparty.dev/{id}.png?size=32..512
 - Square avatar crop: &crop=avatar
-- Pin a kit: ?kit=v1, ?kit=v2, or ?kit=v5. No ?kit= means v2. The home page previews v5.
+- Pin a kit: ?kit=v1, ?kit=v2, ?kit=v5 or ?kit=v7. No ?kit= means v2. The home page previews v7.
+- Kit v7 facing: &face=right (the default), left or front. The site draws full bodies front and avatar crops turned.
 - Kit list: https://bots.workparty.dev/kits.json
 - Example: https://bots.workparty.dev/puff.png?kit=v5&size=256&crop=avatar
 

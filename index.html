@@ -53,8 +53,8 @@
     </div>
     <div class="face-pick" role="group" aria-label="Which way the robot faces">
       <span class="face-label">Facing</span>
-      <button type="button" data-face="right" aria-pressed="true">Right</button>
-      <button type="button" data-face="front" aria-pressed="false">Front</button>
+      <button type="button" data-face="front" aria-pressed="true">Front</button>
+      <button type="button" data-face="right" aria-pressed="false">Right</button>
       <button type="button" data-face="left" aria-pressed="false">Left</button>
     </div>
     <figcaption class="foot">
@@ -117,7 +117,7 @@ POST https://workparty.dev/v1/session {}
         <tr><td>GET /{id}.png?size=32..512</td><td>PNG at that size</td></tr>
         <tr><td>&amp;crop=avatar</td><td>Square head-and-shoulders crop</td></tr>
         <tr><td>?kit=v1 · v2 · v5 · v7</td><td>Pin a frozen kit (this page draws v7; no ?kit= means v2)</td></tr>
-        <tr><td>?kit=v7&amp;face=…</td><td>Which way a v7 robot faces: right (the default), left or front</td></tr>
+        <tr><td>?kit=v7&amp;face=…</td><td>Which way a v7 robot faces: right (the default), left or front. This page draws full bodies front and avatars turned</td></tr>
         <tr><td>?kit=v7&amp;claim=…</td><td>TAP chest plate: the claim id from /claims/{id}.json (signed), latest, or none (blank)</td></tr>
         <tr><td>GET /kits.json</td><td>Kits, the default and part counts</td></tr>
       </tbody>
@@ -129,7 +129,7 @@ cache-control: public, max-age=31536000, immutable
 access-control-allow-origin: *
 x-robot-kit: v2
 x-robot-key: marigold-bulb.barrel-noodle-wave.…</div>
-      <p class="api-note">Any string renders. This page asks for <code>?kit=v7</code> (kit v2 at 35% line weight, turned three-quarters to the right; <code>&amp;face=left</code> or <code>front</code> for the other angles); without <code>?kit=</code> you get kit v2. Pin <code>?kit=</code> to keep a face fixed forever. Try every part in the <a href="/generator.html">generator</a>.</p>
+      <p class="api-note">Any string renders. This page asks for <code>?kit=v7</code> (kit v2 at 35% line weight). Full bodies here face front (<code>&amp;face=front</code>); avatar crops stay turned three-quarters, right by default or <code>&amp;face=left</code>; without <code>?kit=</code> you get kit v2. Pin <code>?kit=</code> to keep a face fixed forever. Try every part in the <a href="/generator.html">generator</a>.</p>
     </div>
   </div>
 </div></section>

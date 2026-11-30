@@ -2,7 +2,7 @@
 // handle() with a rasterizer. GET /{id}.svg, GET /{id}.png, GET /kits.json, GET /healthz.
 import { slotCounts, totalCombinations } from './generator';
 import { DEFAULT_KIT, LATEST_KIT, SERVED_KITS, UI_KIT, getKit, type Kit } from './kits';
-import { MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsFace, supportsPlate, type Crop } from './render';
+import { FULL_BODY_FACE, MAX_ID_LENGTH, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN, renderSvg, supportsFace, supportsPlate, type Crop } from './render';
 import { FACES, type Face } from './styles/pose';
 import { CLAIM_ID, type ClaimLookup, type ClaimResult } from './claims';
 import { PLATE_VERSION } from './plate-version';
@@ -111,7 +111,10 @@ async function claimJson(rawId: string, ctx: ApiContext): Promise<Response> {
   try { id = decodeURIComponent(rawId); } catch { return error(400, 'id is not valid percent-encoding'); }
   if (id.length > MAX_ID_LENGTH) return error(400, `id must be at most ${MAX_ID_LENGTH} characters`);
   const r: ClaimResult = ctx.lookupClaim ? await ctx.lookupClaim(id) : { kind: 'unavailable' };
-  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=${UI_KIT.name}&claim=${claim}&pv=${PLATE_VERSION}`;
+  // The claim image is the full body, so it faces front on a pose kit (Andrew, 4:56 PM: full body straight on, pfp turned).
+  // A new URL (face=front), so no cache bump: the old turned URL stays valid and immutable.
+  const face = supportsFace(UI_KIT) ? `&face=${FULL_BODY_FACE}` : '';
+  const img = (claim: string) => `/${encodeURIComponent(id)}.svg?kit=${UI_KIT.name}&claim=${claim}&pv=${PLATE_VERSION}${face}`;
   if (r.kind === 'signed') {
     return json({ id, signed: true, claim: r.claim.claim, agent: r.claim.agent, handle: r.claim.handle, key_fingerprint: r.claim.fingerprint, verified_at: r.claim.verifiedAt, image: img(r.claim.claim), source: 'https://workparty.dev/v1/agents/{id}/tap-claim' });
   }
