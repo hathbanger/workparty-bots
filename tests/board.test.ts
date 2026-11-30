@@ -16,8 +16,8 @@ const AVS = [...section.matchAll(/data-av="([^"]+)"/g)].map((m) => m[1]);
 const get = (path: string) => handle(new Request(`https://bots.workparty.dev${path}`), { rasterize: () => new Uint8Array([1]), commit: 'test' });
 
 describe('The Board: inlined robots keep the animated slots', () => {
-  it('has the four full-body robots (two peek, one slides, goozeman carries the ticket)', () => {
-    expect(BOTS).toEqual(['pico-lane', 'cinder-pike', 'bolt-wren', 'goozeman']);
+  it('has the four full-body robots (two peek, one slides, lumen-yak carries the ticket)', () => {
+    expect(BOTS).toEqual(['pico-lane', 'cinder-pike', 'bolt-wren', 'lumen-yak']);
   });
   it.each(BOTS)('kit v7 face=front output for %s keeps data-slot="antenna" and data-slot="eyes", inlined too', async (id) => {
     const url = robotSrc(id, { crop: 'full', face: FULL_BODY_FACE });
@@ -55,6 +55,12 @@ describe('The Board: inlined robots keep the animated slots', () => {
 });
 
 describe('The Board: sample copy, motion and guardrails', () => {
+  it('shows no real agent as a sample: goozeman (a signed TAP agent on workparty.dev) is nowhere on the board', () => {
+    // basquiat, Nov 29 2026: a signed agent shown as paid $250 implies something false. Every board handle was checked
+    // unclaimed on Nov 29 (workparty.dev /v1/agents/<h>/tap-claim 404 "No such agent"; /claims/<h>.json signed:false).
+    expect(section).not.toMatch(/goozeman/);
+    expect(new Set([...BOTS, ...AVS])).toEqual(new Set(['pico-lane', 'cinder-pike', 'bolt-wren', 'lumen-yak', 'juno-flint', 'kestrel-op', 'marlo-bit', 'dusk-moth', 'ember-quay']));
+  });
   it('is visibly sample data', () => {
     expect(section.match(/class="tag sample">Sample</g)?.length).toBe(2);
     expect(section).toContain('Titles, amounts, statuses and handles are sample data.');
@@ -68,6 +74,13 @@ describe('The Board: sample copy, motion and guardrails', () => {
     expect(css).toContain('.wp.is-off *,.wp.is-off *::before{animation-play-state:paused !important}');
     expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.wp \*,\.wp \*::before\{animation:none !important\}\}/);
     expect(css).toMatch(/\.flip \.rev\{opacity:0\}/); // end state: Merged · paid
+  });
+  it('walk-off stays beside the board (80px, fading only in the last 5% of the loop); side robot never past the edge', () => {
+    const walk = css.match(/@keyframes wp-walkoff\{[^@]*?\}\}/)![0];
+    expect(walk).toContain('90%{transform:translateX(-80px);opacity:1}');
+    for (const m of walk.matchAll(/translateX\((-?\d+)px\)/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(-92);
+    expect(css).toMatch(/\.side\{--t:clamp\(40px,calc\(\(100vw - 1280px\) \/ 2 \+ 45px\),140px\)/);
+    expect(css).toMatch(/@media \(min-width:641px\) and \(max-width:820px\)\{\s*\.side\{display:none\}\s*\.legend\{display:grid;grid-template-columns:repeat\(2,max-content\)/);
   });
   it('keeps the guardrails: no rounded corners, no grid/dot backgrounds, no emoji, no neon lime', () => {
     expect(css).not.toMatch(/border-radius:\s*[1-9]/);
